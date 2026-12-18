@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twosum: live mental maths duels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+
+  /* nav */
+  .nav { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px) saturate(140%); background: rgba(7,9,15,.72); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; height: 68px; gap: 40px; }
+  .nav .links { display: flex; gap: 28px; font-size: 14.5px; color: var(--muted); }
+  .nav .links a:hover { color: var(--text); }
+  .nav .right { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 14.5px; }
+  .nav .right .signin { color: var(--muted); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 84px 0 0; }
+  .hero::before { content: ""; position: absolute; inset: 0; background:
+      radial-gradient(640px 480px at 18% 62%, rgba(76,125,255,.22), transparent 70%),
+      radial-gradient(640px 480px at 82% 62%, rgba(255,91,58,.18), transparent 70%); pointer-events: none; }
+  .hero .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 340px; background:
+      linear-gradient(180deg, transparent, rgba(7,9,15,.0) 30%, var(--bg)),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 120px);
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%, transparent);
+              mask-image: linear-gradient(180deg, transparent, #000 40%, transparent);
+      transform: perspective(600px) rotateX(58deg); transform-origin: 50% 100%; }
+  .hero .head { position: relative; text-align: center; max-width: 1120px; margin: 0 auto; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-2); padding: 7px 12px 7px 10px; border-radius: 999px; background: rgba(255,255,255,.02); }
+  .eyebrow .live { width: 7px; height: 7px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 0 rgba(255,91,58,.6); animation: livePulse 1.8s infinite; }
+  @keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(255,91,58,.55); } 70% { box-shadow: 0 0 0 9px rgba(255,91,58,0); } 100% { box-shadow: 0 0 0 0 rgba(255,91,58,0); } }
+  .hero h1 { font-stretch: 125%; font-weight: 800; font-size: clamp(44px, 6.4vw, 88px); line-height: .98; letter-spacing: -.035em; margin-top: 26px; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--blue) 0%, #8FA9FF 38%, #FF9C84 66%, var(--ember) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .sub { font-size: 19px; line-height: 1.55; color: var(--muted-2); max-width: 640px; margin: 24px auto 0; }
+  .ctas { display: flex; gap: 12px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 14px; font-weight: 600; font-size: 15.5px; letter-spacing: -.005em; transition: transform .15s ease, background .15s ease; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--text); color: #0A0D16; box-shadow: 0 10px 30px -10px rgba(255,255,255,.35); }
+  .btn.primary:hover { background: #fff; }
+  .btn.ghost { border: 1px solid var(--line-2); color: var(--text); background: rgba(255,255,255,.03); }
+  .btn.ghost:hover { background: rgba(255,255,255,.07); }
+  .fine { font-size: 13px; color: var(--muted); margin-top: 14px; }
+
+  .stage { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; margin-top: 64px; padding-bottom: 0; }
+  .plate { position: relative; display: flex; flex-direction: column; gap: 18px; }
+  .plate.you { align-items: flex-end; text-align: right; }
+  .plate .who { display: flex; align-items: center; gap: 12px; }
+  .plate.you .who { flex-direction: row-reverse; }
+  .plate .av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; font-stretch: 110%; }
+  .plate.you .av { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px rgba(76,125,255,.18); }
+  .plate.opp .av { background: var(--ember); color: #fff; box-shadow: 0 0 0 4px rgba(255,91,58,.18); }
+  .plate .name { font-weight: 600; font-size: 17px; }
+  .plate .rt { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .plate .big { font-stretch: 125%; font-weight: 800; font-size: 148px; line-height: .8; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .plate.you .big { color: var(--blue); text-shadow: 0 0 60px rgba(76,125,255,.35); }
+  .plate.opp .big { color: var(--ember); text-shadow: 0 0 60px rgba(255,91,58,.3); }
+  .plate .of { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .plate .lane { width: min(320px, 100%); height: 8px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; position: relative; }
+  .plate .lane i { position: absolute; top: 0; bottom: 0; border-radius: 99px; transition: width .5s cubic-bezier(.2,.9,.3,1.2); }
+  .plate.you .lane i { right: 0; background: linear-gradient(270deg, var(--blue), #8FAEFF); }
+  .plate.opp .lane i { left: 0; background: linear-gradient(90deg, var(--ember), #FF9A7E); }
+  .plate .tag { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .plate .tag b { color: var(--text); font-weight: 500; }
+  .plate .pop { position: absolute; top: 76px; font-stretch: 112%; font-weight: 700; font-size: 18px; color: var(--mint); opacity: 0; }
+  .plate.you .pop { right: 0; }
+  .plate.opp .pop { left: 0; }
+  .plate .pop.go { animation: rise .9s ease-out; }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+
+  .hero-phone { position: relative; z-index: 2; }
+  .hero-phone .phone { box-shadow: inset 0 0 0 1.5px #3a3f4a, 0 0 0 1px #000, 0 60px 120px -30px rgba(0,0,0,.9), 0 0 140px -20px rgba(76,125,255,.25); }
+  .vs { position: absolute; left: 50%; top: -30px; translate: -50% 0; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--muted); z-index: 3; }
+  .hero-bottom { height: 120px; }
+
+  /* sample strip */
+  .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #0A0D15; overflow: hidden; position: relative; }
+  .strip .lab { position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; display: flex; align-items: center; padding: 0 28px 0 40px; background: #0A0D15; border-right: 1px solid var(--line); box-shadow: 24px 0 24px #0A0D15; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .strip .track { display: flex; gap: 48px; padding: 18px 0; width: max-content; animation: ticker 60s linear infinite; padding-left: 220px; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  .strip .res { display: flex; align-items: center; gap: 12px; font-size: 14px; white-space: nowrap; color: var(--muted-2); }
+  .strip .res b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; font-stretch: 112%; }
+  .strip .res .m { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line-2); padding: 2px 7px; border-radius: 6px; }
+  .strip .res .d { font-family: var(--mono); font-size: 12px; color: var(--mint); }
+
+  /* sections */
+  section.block { padding: 112px 0; position: relative; }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .kicker::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--blue) 50%, var(--ember) 50%); }
+  h2 { font-stretch: 118%; font-weight: 750; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.02; letter-spacing: -.03em; margin-top: 18px; max-width: 820px; }
+  .shead { display: grid; grid-template-columns: 1.25fr 1fr; gap: 64px; align-items: end; }
+  .shead .lede { margin-top: 0; padding-bottom: 6px; }
+  .lede { font-size: 18px; line-height: 1.6; color: var(--muted-2); max-width: 620px; margin-top: 20px; }
+
+  /* timeline */
+  .timeline { margin-top: 72px; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: linear-gradient(90deg, rgba(255,255,255,.14), rgba(255,255,255,.14)); }
+  .timeline .fill { position: absolute; left: 0; top: 13px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--blue), #9DB6FF 50%, var(--ember)); transform-origin: 0 0; transform: scaleX(0); transition: transform 1.6s cubic-bezier(.3,.7,.2,1); }
+  .timeline.in .fill { transform: scaleX(1); }
+  .step { padding-right: 48px; position: relative; }
+  .step .t { display: inline-flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .step .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 2px solid rgba(255,255,255,.22); display: grid; place-items: center; }
+  .step .dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+  .step .clock { font-family: var(--mono); font-size: 13px; color: var(--text); background: var(--bg); padding: 0 10px; }
+  .step h3 { font-stretch: 112%; font-weight: 700; font-size: 24px; letter-spacing: -.02em; margin-top: 30px; }
+  .step p { color: var(--muted-2); font-size: 16px; line-height: 1.6; margin-top: 12px; }
+  .step .vis { margin-top: 28px; height: 150px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); position: relative; overflow: hidden; }
+
+  /* step visuals */
+  .v-match { display: grid; place-items: center; }
+  .v-match .win { position: relative; width: 82%; height: 10px; border-radius: 99px; background: rgba(255,255,255,.06); }
+  .v-match .win .band { position: absolute; top: 0; bottom: 0; left: 38%; right: 38%; border-radius: 99px; background: linear-gradient(90deg, rgba(76,125,255,.0), rgba(76,125,255,.55), rgba(76,125,255,0)); animation: widen 3.2s ease-in-out infinite; }
+  @keyframes widen { 0%, 10% { left: 42%; right: 42%; } 80%, 100% { left: 14%; right: 14%; } }
+  .v-match .win .me { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; translate: -50% -50%; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px rgba(76,125,255,.25); }
+  .v-match .win .them { position: absolute; left: 64%; top: 50%; width: 14px; height: 14px; translate: -50% -50%; border-radius: 50%; background: var(--ember); opacity: 0; animation: appear 3.2s ease-in-out infinite; }
+  @keyframes appear { 0%, 62% { opacity: 0; transform: scale(.4); } 72%, 100% { opacity: 1; transform: scale(1); } }
+  .v-match .scale { position: absolute; left: 9%; right: 9%; bottom: 30px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .v-match .cap { position: absolute; top: 22px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .v-race { padding: 26px 24px; display: flex; flex-direction: column; gap: 18px; justify-content: center; }
+  .v-race .row { display: grid; grid-template-columns: 56px 1fr 26px; gap: 12px; align-items: center; font-size: 13px; }
+  .v-race .row span { color: var(--muted-2); }
+  .v-race .row b { font-variant-numeric: tabular-nums; text-align: right; font-stretch: 112%; }
+  .v-race .segs { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; }
+  .v-race .segs i { height: 12px; border-radius: 3px; background: rgba(255,255,255,.06); }
+  .v-race .row.a .segs i.on { background: var(--blue); }
+  .v-race .row.b .segs i.on { background: var(--ember); }
+  .v-race .note { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  .v-result { padding: 20px 24px; display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; align-items: end; }
+  .v-result .delta { font-stretch: 125%; font-weight: 800; font-size: 54px; letter-spacing: -.04em; color: var(--mint); line-height: .9; grid-row: span 2; }
+  .v-result .from { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .v-result .bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; }
+  .v-result .bars i { flex: 1; border-radius: 3px 3px 1px 1px; background: rgba(76,125,255,.55); }
+  .v-result .bars i.slow { background: var(--ember); }
+  .v-result .lg { grid-column: span 2; font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; gap: 16px; margin-top: 8px; }
+  .v-result .lg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+
+  /* modes */
+  .modes { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mode { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; min-height: 470px; position: relative; overflow: hidden; }
+  .mode::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px 220px at 50% 0%, rgba(255,255,255,.04), transparent 70%); }
+  .mode .n { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+  .mode h3 { font-stretch: 120%; font-weight: 750; font-size: 34px; letter-spacing: -.03em; margin-top: 18px; }
+  .mode p { color: var(--muted-2); font-size: 15.5px; line-height: 1.6; margin-top: 10px; }
+  .mode .rules { margin-top: auto; padding-top: 22px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mode .rules div { font-size: 13px; color: var(--muted); }
+  .mode .rules b { display: block; color: var(--text); font-weight: 600; font-size: 15px; font-stretch: 110%; margin-top: 3px; }
+  .mode .art { height: 170px; margin: 26px 0 24px; position: relative; display: grid; place-items: center; }
+
+  .art-sprint .q { font-stretch: 125%; font-weight: 800; font-size: 54px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; position: relative; }
+  .art-sprint .stack { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .art-sprint .prev { font-stretch: 112%; font-weight: 600; font-size: 17px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  .art-sprint .prev .ok { color: var(--mint); font-family: var(--mono); font-size: 12px; }
+  .art-sprint .prev.p2 { opacity: .45; font-size: 15px; }
+  .art-sprint .ans { font-family: var(--mono); font-size: 16px; color: var(--blue-2); margin-top: 4px; }
+
+  .art-reach .target { font-stretch: 125%; font-weight: 800; font-size: 58px; letter-spacing: -.03em; line-height: 1; }
+  .art-reach .tl { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; text-align: center; margin-bottom: 6px; }
+  .art-reach .tiles { display: flex; gap: 8px; margin-top: 18px; justify-content: center; }
+  .art-reach .tiles span { width: 46px; height: 46px; border-radius: 12px; background: #161C2C; border: 1px solid var(--line-2); display: grid; place-items: center; font-weight: 700; font-stretch: 112%; font-size: 17px; }
+  .art-reach .tiles span.used { opacity: .35; }
+  .art-reach .tiles span.hl { background: rgba(76,125,255,.16); border-color: rgba(76,125,255,.6); color: #CFDBFF; }
+
+  .art-recall .flash { width: 132px; height: 132px; border-radius: 30px; border: 1px solid var(--line-2); background: #111726; display: grid; place-items: center; position: relative; }
+  .art-recall .flash span { position: absolute; font-stretch: 125%; font-weight: 800; font-size: 60px; letter-spacing: -.04em; opacity: 0; animation: flashn 4.8s infinite; }
+  .art-recall .flash span:nth-child(2) { animation-delay: 1.2s; }
+  .art-recall .flash span:nth-child(3) { animation-delay: 2.4s; }
+  .art-recall .flash span:nth-child(4) { animation-delay: 3.6s; }
+  @keyframes flashn { 0% { opacity: 0; transform: scale(.85); } 5%, 18% { opacity: 1; transform: scale(1); } 25%, 100% { opacity: 0; transform: scale(1.05); } }
+  .art-recall .dots { position: absolute; bottom: 4px; display: flex; gap: 6px; }
+  .art-recall .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); }
+
+  .extras { margin-top: 16px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  .extra { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 28px 30px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .extra h3 { font-stretch: 118%; font-weight: 700; font-size: 24px; letter-spacing: -.02em; }
+  .extra p { color: var(--muted-2); font-size: 15px; line-height: 1.6; margin-top: 8px; max-width: 420px; }
+  .grid-share { display: grid; grid-template-columns: repeat(5, 18px); gap: 4px; }
+  .grid-share i { width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,.08); }
+  .grid-share i.b { background: var(--blue); } .grid-share i.e { background: var(--ember); } .grid-share i.m { background: var(--mint); }
+  .room-code { font-family: var(--mono); font-size: 22px; letter-spacing: .18em; padding: 12px 16px; border-radius: 12px; border: 1px dashed rgba(255,255,255,.22); color: var(--text); }
+
+  /* rating */
+  .rating { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-top: 64px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 28px; position: relative; overflow: hidden; }
+  .card .cl { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .chart-head { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 14px; }
+  .chart-head .now { font-stretch: 125%; font-weight: 800; font-size: 64px; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; }
+  .chart-head .chg { font-family: var(--mono); font-size: 13px; color: var(--mint); }
+  .chart-head .side { text-align: right; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .chart-head .side b { color: var(--text); font-weight: 600; }
+  .chart { margin-top: 18px; }
+  .chart path.line { stroke-dasharray: 1400; stroke-dashoffset: 1400; transition: stroke-dashoffset 2.2s cubic-bezier(.3,.7,.2,1); }
+  .in .chart path.line { stroke-dashoffset: 0; }
+  .maths { margin-top: 18px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding-top: 18px; }
+  .maths div { font-size: 12.5px; color: var(--muted); }
+  .maths b { display: block; font-size: 20px; color: var(--text); font-weight: 650; font-stretch: 112%; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .ladder { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+  .rung { display: grid; grid-template-columns: 14px 110px 1fr auto; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 12px; font-size: 14.5px; }
+  .rung .gem { width: 12px; height: 12px; border-radius: 3px; transform: rotate(45deg); }
+  .rung .range { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .rung .bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.06); position: relative; overflow: hidden; }
+  .rung.on { background: rgba(245,196,81,.08); box-shadow: inset 0 0 0 1px rgba(245,196,81,.28); }
+  .rung.on .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 14%; background: #F5C451; border-radius: 4px; }
+  .rung .you { font-family: var(--mono); font-size: 11px; color: #F5C451; }
+
+  .league { margin-top: 16px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+  .ltable { display: flex; flex-direction: column; margin-top: 16px; }
+  .lrow { display: grid; grid-template-columns: 30px 30px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .lrow .pos { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .lrow .a { width: 26px; height: 26px; border-radius: 50%; font-size: 11px; font-weight: 700; display: grid; place-items: center; color: #fff; }
+  .lrow .pts { font-variant-numeric: tabular-nums; font-weight: 600; font-stretch: 110%; }
+  .lrow.me { background: rgba(76,125,255,.1); margin: 0 -12px; padding: 9px 12px; border-radius: 10px; border-bottom-color: transparent; }
+  .promo { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--mint); letter-spacing: .06em; text-transform: uppercase; padding: 8px 0; }
+  .promo::before, .promo::after { content: ""; flex: 1; height: 1px; background: repeating-linear-gradient(90deg, rgba(61,220,151,.5) 0 4px, transparent 4px 8px); }
+  .bigtext { display: flex; flex-direction: column; justify-content: space-between; }
+  .bigtext .k { font-stretch: 125%; font-weight: 800; font-size: 120px; letter-spacing: -.05em; line-height: .85; background: linear-gradient(180deg, #fff, rgba(255,255,255,.35)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bigtext h3 { font-stretch: 115%; font-weight: 700; font-size: 26px; letter-spacing: -.02em; }
+  .bigtext p { color: var(--muted-2); font-size: 15.5px; line-height: 1.6; margin-top: 10px; }
+
+  /* fair play */
+  .fair { margin-top: 64px; display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); }
+  .fair .item { padding: 36px 40px 40px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
+  .fair .item:nth-child(2n) { padding-left: 40px; padding-right: 0; border-left: 1px solid var(--line); }
+  .fair .ico { width: 44px; height: 44px; border-radius: 12px; background: #121828; border: 1px solid var(--line-2); display: grid; place-items: center; }
+  .fair h3 { font-stretch: 112%; font-weight: 700; font-size: 21px; letter-spacing: -.015em; }
+  .fair p { color: var(--muted-2); font-size: 15.5px; line-height: 1.6; margin-top: 8px; }
+
+  /* pricing */
+  .plans { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .plan { border-radius: 28px; padding: 36px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; }
+  .plan.pro { background: linear-gradient(160deg, #152043 0%, #0E1323 55%, #1E1220 100%); border-color: rgba(122,152,255,.3); }
+  .plan .pn { display: flex; justify-content: space-between; align-items: center; }
+  .plan .pn b { font-stretch: 118%; font-weight: 750; font-size: 26px; letter-spacing: -.02em; }
+  .plan .price { margin-top: 22px; display: flex; align-items: baseline; gap: 10px; }
+  .plan .price .amt { font-stretch: 125%; font-weight: 800; font-size: 64px; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .plan .price .per { color: var(--muted); font-size: 15px; }
+  .plan .desc { color: var(--muted-2); font-size: 15.5px; line-height: 1.6; margin-top: 10px; min-height: 50px; }
+  .plan ul { list-style: none; margin-top: 26px; display: flex; flex-direction: column; gap: 13px; flex: 1; }
+  .plan li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 15px; line-height: 1.45; }
+  .plan li svg { margin-top: 2px; }
+  .plan .btn { margin-top: 30px; justify-content: center; }
+  .toggle { display: inline-flex; background: rgba(255,255,255,.06); border-radius: 10px; padding: 3px; font-size: 13px; }
+  .toggle button { border: 0; background: none; color: var(--muted-2); font: inherit; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .toggle button.on { background: rgba(255,255,255,.12); color: var(--text); }
+  .plans-note { margin-top: 22px; color: var(--muted); font-size: 14px; text-align: center; }
+
+  /* download */
+  .download { padding: 40px 0 120px; }
+  .dl { border-radius: 36px; overflow: hidden; position: relative; padding: 80px 72px; background: linear-gradient(120deg, #1A3BC4 0%, #2A50E8 40%, #FF5B3A 100%); display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+  .dl::before { content: "20"; position: absolute; right: -30px; bottom: -120px; font-stretch: 125%; font-weight: 900; font-size: 460px; letter-spacing: -.06em; color: rgba(255,255,255,.08); line-height: 1; }
+  .dl h2 { margin-top: 0; color: #fff; }
+  .dl p { color: rgba(255,255,255,.82); font-size: 18px; line-height: 1.6; margin-top: 18px; max-width: 520px; }
+  .badges { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px 0 16px; border-radius: 14px; background: #05060A; color: #fff; }
+  .badge small { display: block; font-size: 10.5px; color: rgba(255,255,255,.7); line-height: 1.1; }
+  .badge b { display: block; font-size: 18px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
+  .browser { position: relative; z-index: 1; background: rgba(5,6,10,.35); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.2); border-radius: 22px; padding: 26px; color: #fff; }
+  .browser .bar { display: flex; gap: 6px; margin-bottom: 18px; }
+  .browser .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.3); }
+  .browser .url { margin-left: 10px; flex: 1; height: 22px; border-radius: 7px; background: rgba(255,255,255,.12); font-family: var(--mono); font-size: 11px; display: flex; align-items: center; padding: 0 10px; color: rgba(255,255,255,.8); }
+  .browser h4 { font-stretch: 115%; font-weight: 700; font-size: 22px; letter-spacing: -.02em; }
+  .browser p { font-size: 15px; margin-top: 8px; color: rgba(255,255,255,.8); }
+  .browser .go { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; background: #fff; color: #0A0D16; border-radius: 14px; height: 52px; padding: 0 20px; font-weight: 600; }
+
+  footer { border-top: 1px solid var(--line); padding: 56px 0 48px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
+  footer h5 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 16px; }
+  footer ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; color: var(--muted-2); }
+  footer .about { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 16px; max-width: 300px; }
+  footer .copy { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; padding-top: 32px; margin-top: 16px; border-top: 1px solid var(--line); }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1080px) {
+    .shead { grid-template-columns: 1fr; gap: 20px; }
+    .stage { grid-template-columns: 1fr; gap: 0; }
+    .plate { display: none; }
+    .modes { grid-template-columns: 1fr; }
+    .mode { min-height: 0; }
+    .rating, .league, .extras, .plans, .dl { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 20px; }
+    .nav .links, .nav .right .signin { display: none; }
+    .hero { padding-top: 56px; }
+    .hero .sub { font-size: 17px; }
+    .ctas .btn { width: 100%; justify-content: center; }
+    .hero-phone .phone { zoom: .86; }
+    .timeline { grid-template-columns: 1fr; gap: 48px; }
+    .timeline::before, .timeline .fill { display: none; }
+    .step { padding-right: 0; }
+    section.block { padding: 88px 0; }
+    .fair { grid-template-columns: 1fr; }
+    .fair .item, .fair .item:nth-child(2n) { padding: 28px 0; border-left: 0; grid-template-columns: 56px 1fr; }
+    .extra { grid-template-columns: 1fr; }
+    .maths { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .bigtext .k { font-size: 88px; }
+    .dl { padding: 44px 24px; border-radius: 26px; }
+    .dl::before { font-size: 280px; bottom: -60px; }
+    .plan { padding: 28px 24px; }
+    footer .wrap { grid-template-columns: 1fr 1fr; }
+    footer .wrap > div:first-child { grid-column: 1 / -1; }
+    footer .copy { flex-direction: column; gap: 8px; }
+    .strip .lab { display: none; }
+    .strip .track { padding-left: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction A · Twosum</span><div class="seg"><a class="on" href="index.html">Site</a><a href="app.html">App screens</a></div></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#" class="logo"><span class="mark"><i></i><i></i></span>twosum</a>
+    <nav class="links"><a href="#how">How it works</a><a href="#modes">Modes</a><a href="#ratings">Ratings</a><a href="#fair">Fair play</a><a href="#pricing">Pricing</a></nav>
+    <div class="right"><a class="signin" href="#">Sign in</a><a class="btn primary" style="height:40px;padding:0 16px;font-size:14px;border-radius:11px" href="#download">Get the app</a></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="floor"></div>
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow"><span class="live"></span>Live 1v1 mental maths</span>
+      <h1>Arithmetic duels against <em>real players</em></h1>
+      <p class="sub">You and another player answer the same questions at the same time. The first to 20 correct answers wins. A duel takes about 90 seconds and moves your rating.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#download">Play a duel in your browser
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn ghost" href="#download">Download for iPhone or Android</a>
+      </div>
+      <p class="fine">Your first duel needs no account.</p>
+    </div>
+
+    <div class="stage">
+      <div class="plate you">
+        <div class="who"><span class="av">AO</span><div><div class="name">amara_o</div><div class="rt">1412 · Gold</div></div></div>
+        <div class="big" id="pYou">12</div>
+        <div class="lane"><i id="lYou" style="width:60%"></i></div>
+        <div class="tag"><span>Combo</span><b id="pCombo">3 in a row</b></div>
+        <div class="pop" id="popYou">+1</div>
+      </div>
+
+      <div class="hero-phone">
+        <div class="phone">
+          <div class="screen ts-app">
+            <div class="island"></div>
+            <div class="sb"></div>
+            <div class="duel" id="heroDuel">
+              <div class="d-top">
+                <span class="d-mode">Sprint · Rated</span>
+                <span class="d-timer"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 5.5V8l1.6 1.2M5.5 1.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b id="hTimer">0:52</b></span>
+                <span class="d-quit">Resign</span>
+              </div>
+              <div class="d-tbar"><i id="hTbar" style="width:58%"></i></div>
+              <div class="d-players">
+                <div class="d-p you"><span class="av">AO</span><div class="nm"><b>You</b><small>1412</small></div><span class="sc" id="hYou">12</span></div>
+                <div class="d-vs">20</div>
+                <div class="d-p opp"><span class="sc" id="hOpp">10</span><div class="nm"><b>maya_k</b><small>1418</small></div><span class="av">MK</span></div>
+              </div>
+              <div class="d-lanes">
+                <div class="segs you" id="hSegYou"></div>
+                <div class="segs opp" id="hSegOpp"></div>
+              </div>
+              <div class="d-feed">
+                <span class="d-combo" id="hCombo"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6.8 1 2.5 7h3l-.8 4L9.5 5h-3z" fill="currentColor"/></svg><span id="hComboT">3 in a row</span></span>
+                <span class="d-last" id="hLast">36 + 58 = 94 · 1.1s</span>
+              </div>
+              <div class="d-q">
+                <div class="d-expr" id="hExpr">47 × 6</div>
+                <div class="d-ans"><span id="hAns"></span><i class="caret"></i></div>
+                <div class="d-hint">Submits when correct</div>
+              </div>
+              <div class="d-pad" id="hPad">
+                <button>1</button><button>2</button><button>3</button>
+                <button>4</button><button>5</button><button>6</button>
+                <button>7</button><button>8</button><button>9</button>
+                <button class="fn">−</button><button>0</button><button class="fn"><svg width="22" height="16" viewBox="0 0 22 16"><path d="M7 1h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7L1 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m10 5 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+              </div>
+            </div>
+            <div class="home"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plate opp">
+        <div class="who"><span class="av">MK</span><div><div class="name">maya_k</div><div class="rt">1418 · Gold</div></div></div>
+        <div class="big" id="pOpp">10</div>
+        <div class="lane"><i id="lOpp" style="width:50%"></i></div>
+        <div class="tag"><span>Last answer</span><b id="pOppLast">1.4s</b></div>
+        <div class="pop" id="popOpp">+1</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bottom"></div>
+</section>
+
+<div class="strip" aria-label="Sample results">
+  <div class="lab">Sample results</div>
+  <div class="track" id="ticker"></div>
+</div>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="shead"><div><div class="kicker">How a duel works</div>
+    <h2>Ninety seconds from Play to a new rating</h2></div>
+    <p class="lede">Every duel follows the same three steps. The timings below are typical for a Sprint duel near 1400.</p></div>
+
+    <div class="timeline reveal" id="tl">
+      <div class="fill"></div>
+      <div class="step">
+        <div class="t"><span class="dot"><i></i></span><span class="clock">0:00</span></div>
+        <h3>Matched near your rating</h3>
+        <p>Tap Play and Twosum looks for someone close to your rating, widening the range every few seconds. If nobody is in range after 8 seconds, you can play a ghost: a recorded run by a real player, labelled as one.</p>
+        <div class="vis v-match">
+          <div class="cap">Search range, widening</div>
+          <div class="win"><span class="band"></span><span class="me"></span><span class="them"></span></div>
+          <div class="scale"><span>1300</span><span>1412</span><span>1520</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="t"><span class="dot"><i></i></span><span class="clock">0:04</span></div>
+        <h3>Same questions, live</h3>
+        <p>The keypad submits as soon as your answer is right, so there's no enter key. A wrong answer locks it for one second. You see the other player's progress, and they see yours.</p>
+        <div class="vis v-race">
+          <div class="row a"><span>You</span><div class="segs" data-n="13"></div><b>13</b></div>
+          <div class="row b"><span>maya_k</span><div class="segs" data-n="11"></div><b>11</b></div>
+          <div class="note"><span>First to 20</span><span>0:41 left</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="t"><span class="dot"><i></i></span><span class="clock">1:34</span></div>
+        <h3>See where the time went</h3>
+        <p>The result shows your rating change and the maths behind it, how long each question took, and the question type that slowed you down most.</p>
+        <div class="vis v-result">
+          <div class="delta">+15</div>
+          <div class="from">Sprint 1412 → 1427</div>
+          <div class="bars" id="rbars"></div>
+          <div class="lg"><span><i style="background:rgba(76,125,255,.55)"></i>Seconds per question</span><span><i style="background:var(--ember)"></i>Slower than usual</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="modes" style="padding-top:40px">
+  <div class="wrap">
+    <div class="shead"><div><div class="kicker">Modes</div>
+    <h2>Three duel modes, each with its own rating</h2></div>
+    <p class="lede">A strong Sprint player isn't automatically strong at Reach, so each mode keeps a separate rating and division.</p></div>
+
+    <div class="modes">
+      <article class="mode reveal">
+        <div class="n"><span>01</span><span>Speed</span></div>
+        <h3>Sprint</h3>
+        <p>Addition, subtraction, multiplication and division, scaled to both players' ratings. First to 20 correct answers wins.</p>
+        <div class="art art-sprint">
+          <div class="stack">
+            <div class="prev p2">128 ÷ 4 = 32</div>
+            <div class="prev">36 + 58 = 94 <span class="ok">1.1s</span></div>
+            <div class="q">47 × 6</div>
+            <div class="ans">= 28_</div>
+          </div>
+        </div>
+        <div class="rules"><div>Length<b>90 seconds</b></div><div>Wrong answer<b>1s keypad lock</b></div></div>
+      </article>
+      <article class="mode reveal">
+        <div class="n"><span>02</span><span>Planning</span></div>
+        <h3>Reach</h3>
+        <p>Combine five numbers with + − × ÷ to hit the target exactly. Each number can be used once. First valid answer takes the round.</p>
+        <div class="art art-reach">
+          <div>
+            <div class="tl">Target</div>
+            <div class="target" style="text-align:center">467</div>
+            <div class="tiles"><span class="hl">75</span><span class="hl">6</span><span>25</span><span>8</span><span>3</span></div>
+          </div>
+        </div>
+        <div class="rules"><div>Format<b>Best of 5 rounds</b></div><div>Round limit<b>40 seconds</b></div></div>
+      </article>
+      <article class="mode reveal">
+        <div class="n"><span>03</span><span>Memory</span></div>
+        <h3>Recall</h3>
+        <p>Numbers flash one at a time. Type their sum. Each round adds a number and speeds up until one player misses.</p>
+        <div class="art art-recall">
+          <div class="flash"><span>17</span><span>8</span><span>34</span><span>9</span></div>
+          <div class="dots"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="rules"><div>Format<b>Sudden death</b></div><div>This example<b>17 + 8 + 34 + 9 = 68</b></div></div>
+      </article>
+    </div>
+
+    <div class="extras">
+      <div class="extra reveal">
+        <div><h3>The daily puzzle</h3><p>One Reach puzzle a day, the same for everyone, plus a five-question Sprint set. Your result shares as a small grid that shows your path without giving the answer away.</p></div>
+        <div class="grid-share"><i class="b"></i><i class="b"></i><i class="m"></i><i></i><i></i><i class="b"></i><i class="e"></i><i class="b"></i><i class="m"></i><i></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="m"></i><i class="m"></i></div>
+      </div>
+      <div class="extra reveal">
+        <div><h3>Friend rooms</h3><p>Share a six-letter code. The host picks the mode, length and whether it's rated.</p></div>
+        <div class="room-code">KQ7·M2P</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="ratings" style="padding-top:40px">
+  <div class="wrap">
+    <div class="shead"><div><div class="kicker">Ratings and leagues</div>
+    <h2>A rating you can check yourself</h2></div>
+    <p class="lede">Twosum uses Glicko-2 for each mode, starting at 1200. Your first ten duels move it quickly while it settles, and it's marked with a ? until then. Every result screen shows the numbers behind the change.</p></div>
+
+    <div class="rating">
+      <div class="card reveal">
+        <div class="cl">Sprint rating, last 60 duels</div>
+        <div class="chart-head">
+          <div><div class="now">1427</div><div class="chg">+15 after the last duel</div></div>
+          <div class="side">Rating deviation <b>55</b><br>Peak <b>1441</b></div>
+        </div>
+        <svg class="chart" viewBox="0 0 560 190" width="100%" height="190" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C7DFF" stop-opacity=".22"/><stop offset="1" stop-color="#4C7DFF" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g stroke="rgba(255,255,255,.06)"><line x1="0" y1="40" x2="560" y2="40"/><line x1="0" y1="95" x2="560" y2="95"/><line x1="0" y1="150" x2="560" y2="150"/></g>
+          <path d="M0 170 C40 158 60 120 100 128 S160 100 190 108 S250 70 280 84 S330 96 360 76 S420 58 450 66 S510 44 560 36 L560 190 L0 190Z" fill="url(#band)"/>
+          <path class="line" d="M0 170 C40 158 60 120 100 128 S160 100 190 108 S250 70 280 84 S330 96 360 76 S420 58 450 66 S510 44 560 36" fill="none" stroke="#4C7DFF" stroke-width="2.5"/>
+          <circle cx="560" cy="36" r="5" fill="#4C7DFF" stroke="#0E121C" stroke-width="3"/>
+          <g font-family="JetBrains Mono" font-size="10" fill="#6E7891"><text x="4" y="36">1450</text><text x="4" y="91">1350</text><text x="4" y="146">1250</text></g>
+        </svg>
+        <div class="maths">
+          <div>Opponent<b>1418</b></div>
+          <div>Expected score<b>0.46</b></div>
+          <div>Result<b>Win, 20–16</b></div>
+          <div>Change<b style="color:var(--mint)">+15</b></div>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="cl">Divisions</div>
+        <div class="ladder">
+          <div class="rung"><span class="gem" style="background:#B9F2FF"></span><span>Diamond</span><span class="bar"></span><span class="range">1800+</span></div>
+          <div class="rung"><span class="gem" style="background:#9FB4C8"></span><span>Platinum</span><span class="bar"></span><span class="range">1600–1799</span></div>
+          <div class="rung on"><span class="gem" style="background:#F5C451"></span><span>Gold</span><span class="bar"><i></i></span><span class="range"><span class="you">You · 1427</span></span></div>
+          <div class="rung"><span class="gem" style="background:#C9CDD6"></span><span>Silver</span><span class="bar"></span><span class="range">1200–1399</span></div>
+          <div class="rung"><span class="gem" style="background:#C98A55"></span><span>Bronze</span><span class="bar"></span><span class="range">1000–1199</span></div>
+          <div class="rung"><span class="gem" style="background:#B5653A"></span><span>Copper</span><span class="bar"></span><span class="range">Under 1000</span></div>
+        </div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:18px">Above Diamond, each region has a top-100 table. Ghost duels count for half the usual change.</p>
+      </div>
+    </div>
+
+    <div class="league">
+      <div class="card bigtext reveal">
+        <div class="k">30</div>
+        <div><h3>A weekly league of 30 players near your level</h3><p>Duels and the daily earn league points. On Sunday night the top seven move up a division and the bottom five move down.</p></div>
+      </div>
+      <div class="card reveal">
+        <div class="cl" style="display:flex;justify-content:space-between"><span>Gold league · week 51</span><span>Ends Sunday, 21:00</span></div>
+        <div class="ltable">
+          <div class="lrow"><span class="pos">1</span><span class="a" style="background:#7A5CFF">HT</span><span>haruto</span><span class="pts">612</span></div>
+          <div class="lrow"><span class="pos">2</span><span class="a" style="background:#16A085">PV</span><span>priya.v</span><span class="pts">580</span></div>
+          <div class="lrow"><span class="pos">3</span><span class="a" style="background:#D35400">TR</span><span>tomasz.r</span><span class="pts">551</span></div>
+          <div class="lrow"><span class="pos">4</span><span class="a" style="background:#2C82C9">LM</span><span>lena.m</span><span class="pts">530</span></div>
+          <div class="lrow me"><span class="pos" style="color:var(--text)">5</span><span class="a" style="background:var(--blue)">AO</span><span>amara_o <span style="color:var(--muted);font-size:12.5px">you</span></span><span class="pts">514</span></div>
+          <div class="lrow"><span class="pos">6</span><span class="a" style="background:#C0392B">SO</span><span>sam_okafor</span><span class="pts">498</span></div>
+          <div class="lrow" style="border-bottom:0"><span class="pos">7</span><span class="a" style="background:#8E44AD">NR</span><span>noor.r</span><span class="pts">471</span></div>
+          <div class="promo">Promotion to Platinum</div>
+          <div class="lrow"><span class="pos">8</span><span class="a" style="background:#27AE60">DO</span><span>devon_ok</span><span class="pts">466</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="fair" style="padding-top:40px">
+  <div class="wrap">
+    <div class="shead"><div><div class="kicker">Fair play</div>
+    <h2>Rules that apply to every player</h2></div></div>
+    <div class="fair">
+      <div class="item reveal">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EEF1F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5v11l9-5.5z"/></svg></span>
+        <div><h3>Play before you sign up</h3><p>Your first duel runs without an account or payment. You create an account afterwards if you want to keep the rating.</p></div>
+      </div>
+      <div class="item reveal">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EEF1F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="9" r="5.5"/><path d="M7.5 16.5h5M8 9h.01M12 9h.01"/></svg></span>
+        <div><h3>Ghosts are labelled</h3><p>When the queue is quiet you may play a recording of a real player's run. The duel screen says so, and it counts for half the rating change.</p></div>
+      </div>
+      <div class="item reveal">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EEF1F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14M10 3v14" opacity=".35"/><rect x="4" y="4" width="12" height="12" rx="3"/><path d="m4 16 12-12"/></svg></span>
+        <div><h3>Nothing rated is for sale</h3><p>No paid streak freezes, boosts or skips. Freezes are earned by playing. Pro adds analysis and practice tools, and none of them change a rating.</p></div>
+      </div>
+      <div class="item reveal">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EEF1F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5 4 5v4.5c0 4 2.6 6.8 6 8 3.4-1.2 6-4 6-8V5z"/><path d="m7.5 10 1.8 1.8L13 8"/></svg></span>
+        <div><h3>Checks run on the server</h3><p>Game state lives on our servers. Solve times are checked for plausibility, reports are reviewed by a person, and nobody is banned without that review.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pricing" style="padding-top:40px">
+  <div class="wrap">
+    <div class="shead"><div><div class="kicker">Pricing</div>
+    <h2>Free to play, with Pro for deeper practice</h2></div>
+    <p class="lede">Every duel mode, the daily puzzle and leagues are free with no daily limit. Pro adds history, analysis and practice plans.</p></div>
+    <div class="plans">
+      <div class="plan reveal">
+        <div class="pn"><b>Free</b></div>
+        <div class="price"><span class="amt">$0</span><span class="per">always</span></div>
+        <p class="desc">Everything you need to play and climb.</p>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(61,220,151,.14)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#3DDC97" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Sprint, Reach and Recall, rated and unrated, with no limit</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(61,220,151,.14)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#3DDC97" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>The daily puzzle and the weekly league</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(61,220,151,.14)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#3DDC97" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Friends, and rooms for up to 4 players</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(61,220,151,.14)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#3DDC97" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Result screen with per-question timing and rating maths</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(61,220,151,.14)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#3DDC97" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Streak freezes, earned by playing</li>
+        </ul>
+        <a class="btn ghost" href="#download">Play now</a>
+      </div>
+      <div class="plan pro reveal">
+        <div class="pn"><b>Pro</b><div class="toggle" id="bill"><button class="on" data-p="m">Monthly</button><button data-p="y">Yearly</button></div></div>
+        <div class="price"><span class="amt" id="amt">$5.99</span><span class="per" id="per">per month</span></div>
+        <p class="desc" id="pdesc">7-day free trial, started from inside the app when you choose. Cancel in your store settings.</p>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(122,152,255,.18)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#9DB6FF" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Free</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(122,152,255,.18)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#9DB6FF" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Full duel history with trends per question type</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(122,152,255,.18)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#9DB6FF" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Practice plans built from your slowest question types</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(122,152,255,.18)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#9DB6FF" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>The full daily puzzle archive</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(122,152,255,.18)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#9DB6FF" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Rooms for up to 8 players with custom settings</li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="rgba(122,152,255,.18)"/><path d="m5.5 9.2 2.2 2.2 4.8-4.8" stroke="#9DB6FF" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Profile themes</li>
+        </ul>
+        <a class="btn primary" href="#download">Start in the app</a>
+      </div>
+    </div>
+    <p class="plans-note">No ads. Nothing that affects a rating is for sale on either plan.</p>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <div class="wrap">
+    <div class="dl">
+      <div style="position:relative;z-index:1">
+        <h2>Play your first duel</h2>
+        <p>Twosum is on iPhone and Android. Your first duel also runs in the browser, and you only need an account if you want to keep the rating.</p>
+        <div class="badges">
+          <a class="badge" href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+          <a class="badge" href="#"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M1.2.6 12.4 12 1.2 23.4c-.4-.2-.7-.7-.7-1.3V1.9c0-.6.3-1.1.7-1.3z" fill="#2FBEFF"/><path d="M16 8.3 12.4 12 1.2.6c.2-.1.6-.1.9.1z" fill="#3DDC84"/><path d="M16 15.7 2.1 23.3c-.3.2-.7.2-.9.1L12.4 12z" fill="#FF3D57"/><path d="m16 8.3 4.2 2.4c1 .6 1 2 0 2.6L16 15.7 12.4 12z" fill="#FFC928"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+        </div>
+      </div>
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span class="url">twosum.app/play</span></div>
+        <h4>Play in your browser</h4>
+        <p>A Sprint duel against a ghost near 1200. Takes about 90 seconds.</p>
+        <a class="go" href="#">Start a duel <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><a href="#" class="logo"><span class="mark"><i></i><i></i></span>twosum</a><p class="about">Live mental-arithmetic duels with a rating for each mode.</p></div>
+    <div><h5>Product</h5><ul><li>Modes</li><li>Daily puzzle</li><li>Leagues</li><li>Pricing</li></ul></div>
+    <div><h5>Company</h5><ul><li>About</li><li>Fair play policy</li><li>Contact</li></ul></div>
+    <div><h5>Legal</h5><ul><li>Terms</li><li>Privacy</li><li>Community rules</li></ul></div>
+    <div class="copy"><span>© 2026 Twosum</span><span>Players and results on this page are examples.</span></div>
+  </div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+  // ticker
+  const res = [["maya_k","20–17","tomasz.r","Sprint","+14"],["haruto","3–1","lena.m","Reach","+11"],["priya.v","20–12","devon_ok","Sprint","+9"],["sam_okafor","Round 9","ilyas","Recall","+16"],["noor.r","20–19","jun.park","Sprint","+12"],["kofi.a","3–2","marta_s","Reach","+8"],["ines.c","20–15","olek","Sprint","+10"],["ravi_n","Round 7","yuki.t","Recall","+13"]];
+  const html = res.map(r => `<span class="res"><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span><span class="m">${r[3]}</span><span class="d">${r[4]}</span></span>`).join("");
+  document.getElementById("ticker").innerHTML = html + html;
+
+  // timeline visuals
+  document.querySelectorAll(".v-race .segs").forEach(s => { const n = +s.dataset.n; s.innerHTML = Array.from({length:20}, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join(""); });
+  const times = [1.2,0.9,1.4,1.1,2.8,1.0,1.3,0.8,1.6,3.1,1.2,1.0,1.5,0.9,2.6,1.1,1.3,1.0,1.2,0.9];
+  document.getElementById("rbars").innerHTML = times.map(t => `<i class="${t > 2.4 ? "slow" : ""}" style="height:${t / 3.2 * 100}%"></i>`).join("");
+
+  // billing toggle
+  document.querySelectorAll("#bill button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#bill button").forEach(x => x.classList.toggle("on", x === b));
+    const y = b.dataset.p === "y";
+    document.getElementById("amt").textContent = y ? "$39.99" : "$5.99";
+    document.getElementById("per").textContent = y ? "per year, about $3.33 a month" : "per month";
+  });
+
+  // live hero duel
+  TS.runDuel({
+    expr: "hExpr", ans: "hAns", you: "hYou", opp: "hOpp", segYou: "hSegYou", segOpp: "hSegOpp",
+    timer: "hTimer", tbar: "hTbar", combo: "hComboT", comboEl: "hCombo", last: "hLast", pad: "hPad",
+    mirror: { you: "pYou", opp: "pOpp", laneYou: "lYou", laneOpp: "lOpp", combo: "pCombo", oppLast: "pOppLast", popYou: "popYou", popOpp: "popOpp" }
+  });
+
+  // reveal
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .2 });
+  document.querySelectorAll(".reveal, .card").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

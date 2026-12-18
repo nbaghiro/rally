@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twosum: app screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: #05070C; color: var(--text); }
+  .canvas { padding: 72px 32px 120px; background:
+    radial-gradient(900px 600px at 15% 0%, rgba(76,125,255,.12), transparent 70%),
+    radial-gradient(900px 600px at 90% 10%, rgba(255,91,58,.09), transparent 70%); }
+  .intro { max-width: 1680px; margin: 0 auto 64px; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .intro h1 { font-stretch: 120%; font-weight: 750; font-size: 44px; letter-spacing: -.03em; margin-top: 18px; }
+  .intro p { color: var(--muted-2); font-size: 16px; line-height: 1.6; max-width: 520px; }
+  .shots { max-width: 1760px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 72px 40px; justify-content: center; }
+  figure { display: flex; flex-direction: column; gap: 22px; }
+  figcaption { width: 397px; display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; }
+  figcaption .n { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+  figcaption b { font-stretch: 112%; font-weight: 700; font-size: 18px; letter-spacing: -.015em; }
+  figcaption p { grid-column: 2; color: var(--muted-2); font-size: 14px; line-height: 1.5; }
+  figure.hero .phone { box-shadow: inset 0 0 0 1.5px #3a3f4a, 0 0 0 1px #000, 0 50px 100px -30px rgba(0,0,0,.8), 0 0 120px -10px rgba(76,125,255,.28); }
+
+  /* shared app bits */
+  .pad-x { padding: 0 20px; }
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 86px; padding: 10px 26px 0; display: flex; justify-content: space-between; background: rgba(9,12,20,.92); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+  .tabbar a { width: 64px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .tabbar a.on { color: var(--text); }
+  .tabbar a.on svg { color: var(--blue-2); }
+  .hdr { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px 14px; }
+  .hdr h2 { font-stretch: 118%; font-weight: 750; font-size: 26px; letter-spacing: -.03em; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; background: rgba(255,255,255,.06); font-size: 13px; font-weight: 600; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; }
+  .lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .btnp { height: 56px; border-radius: 16px; background: var(--text); color: #090C14; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-stretch: 108%; }
+  .btns { height: 52px; border-radius: 16px; background: rgba(255,255,255,.07); font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+
+  /* 1 lobby */
+  .lob-top { display: flex; align-items: center; gap: 12px; padding: 4px 20px 18px; }
+  .lob-top .av { width: 40px; height: 40px; background: var(--blue); font-size: 14px; }
+  .lob-top .who b { display: block; font-size: 15px; font-weight: 600; }
+  .lob-top .who small { font-size: 12.5px; color: var(--muted); }
+  .lob-top .chip { margin-left: auto; color: var(--gold); background: rgba(245,196,81,.1); }
+  .rate-card { margin: 0 16px; padding: 20px; border-radius: 26px; background: linear-gradient(150deg, #18255A 0%, #101730 50%, #1C1222 100%); border: 1px solid rgba(122,152,255,.22); position: relative; overflow: hidden; }
+  .modes-seg { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(0,0,0,.3); border-radius: 12px; padding: 3px; font-size: 13.5px; font-weight: 600; text-align: center; }
+  .modes-seg span { padding: 8px 0; border-radius: 9px; color: var(--muted-2); }
+  .modes-seg span.on { background: rgba(255,255,255,.12); color: #fff; }
+  .rate-card .num { display: flex; align-items: baseline; gap: 10px; margin-top: 22px; }
+  .rate-card .num b { font-stretch: 125%; font-weight: 800; font-size: 56px; letter-spacing: -.045em; line-height: 1; }
+  .rate-card .num span { font-size: 13px; color: var(--mint); font-family: var(--mono); }
+  .rate-card .meta { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; color: var(--muted-2); }
+  .rate-card .meta i { color: var(--gold); font-style: normal; }
+  .rate-card .btnp { margin-top: 20px; position: relative; z-index: 1; }
+  .rate-card .sub { margin-top: 10px; text-align: center; font-size: 12px; color: var(--muted); position: relative; z-index: 1; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 16px 0; }
+  .duo .tile { padding: 16px; height: 128px; display: flex; flex-direction: column; }
+  .duo .tile b { font-size: 15px; font-weight: 650; margin-top: auto; }
+  .duo .tile small { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .recent { margin: 20px 20px 0; }
+  .recent .r { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .recent .r .res { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .recent .r .res.w { background: rgba(61,220,151,.14); color: var(--mint); }
+  .recent .r .res.l { background: rgba(255,91,58,.14); color: #FF8A73; }
+  .recent .r small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .recent .r .d { font-family: var(--mono); font-size: 12.5px; }
+
+  /* 2 matchmaking */
+  .mm { height: calc(100% - 54px); display: flex; flex-direction: column; }
+  .mm-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 20px; font-size: 14px; color: var(--muted-2); }
+  .mm-title { text-align: center; margin-top: 22px; }
+  .mm-title h3 { font-stretch: 115%; font-weight: 700; font-size: 24px; letter-spacing: -.02em; }
+  .mm-title p { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+  .radar { position: relative; width: 260px; height: 260px; margin: 22px auto 0; display: grid; place-items: center; }
+  .radar .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(76,125,255,.35); animation: ring 2.8s cubic-bezier(.2,.6,.4,1) infinite; opacity: 0; }
+  .radar .ring:nth-child(2) { animation-delay: .93s; }
+  .radar .ring:nth-child(3) { animation-delay: 1.86s; }
+  @keyframes ring { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
+  .radar .static { position: absolute; inset: 30px; border-radius: 50%; border: 1px dashed rgba(255,255,255,.08); }
+  .radar .static.s2 { inset: 70px; }
+  .radar .me { width: 76px; height: 76px; border-radius: 50%; background: var(--blue); display: grid; place-items: center; font-weight: 800; font-size: 22px; font-stretch: 115%; box-shadow: 0 0 0 8px rgba(76,125,255,.15), 0 0 60px rgba(76,125,255,.5); position: relative; z-index: 1; }
+  .radar .blip { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .radar .blip.g { width: 30px; height: 30px; border: 1.5px dashed rgba(255,255,255,.55); background: rgba(255,255,255,.06); display: grid; place-items: center; font-size: 9px; font-weight: 700; color: #fff; }
+  .window { margin: 26px 28px 0; }
+  .window .bar { position: relative; height: 8px; border-radius: 8px; background: rgba(255,255,255,.06); }
+  .window .bar i { position: absolute; top: 0; bottom: 0; left: 30%; right: 30%; border-radius: 8px; background: linear-gradient(90deg, rgba(76,125,255,.25), var(--blue), rgba(76,125,255,.25)); animation: grow 4s ease-out infinite alternate; }
+  @keyframes grow { from { left: 38%; right: 38%; } to { left: 26%; right: 26%; } }
+  .window .bar b { position: absolute; left: 50%; top: 50%; width: 3px; height: 18px; translate: -50% -50%; background: #fff; border-radius: 2px; }
+  .window .sc { display: flex; justify-content: space-between; margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .window .sc b { color: var(--text); font-weight: 500; }
+  .sheet { margin-top: auto; background: #121828; border-top: 1px solid var(--line-2); border-radius: 28px 28px 0 0; padding: 12px 20px 40px; box-shadow: 0 -30px 60px rgba(0,0,0,.5); animation: sheet .6s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+  .sheet .grab { width: 38px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); margin: 0 auto 16px; }
+  .sheet .row { display: flex; gap: 14px; align-items: flex-start; }
+  .sheet .gav { width: 46px; height: 46px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.5); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; background: rgba(255,255,255,.04); }
+  .sheet h4 { font-size: 16px; font-weight: 650; }
+  .sheet p { font-size: 13.5px; color: var(--muted-2); line-height: 1.5; margin-top: 4px; }
+  .sheet .tag { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,.08); color: var(--muted-2); margin-left: 6px; vertical-align: 2px; }
+  .sheet .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+
+  /* 4 result */
+  .res-top { display: flex; justify-content: space-between; padding: 6px 20px; font-size: 13px; color: var(--muted); }
+  .res-head { text-align: center; padding: 14px 20px 0; }
+  .res-head .won { font-stretch: 125%; font-weight: 800; font-size: 40px; letter-spacing: -.035em; }
+  .res-head .score { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; font-size: 14px; color: var(--muted-2); }
+  .res-head .score b { font-stretch: 120%; font-weight: 750; font-size: 24px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .res-head .score .av { width: 28px; height: 28px; font-size: 10px; }
+  .rc { margin: 18px 16px 0; padding: 18px; border-radius: 22px; background: linear-gradient(160deg, rgba(61,220,151,.12), rgba(61,220,151,.02)); border: 1px solid rgba(61,220,151,.22); }
+  .rc .top { display: flex; justify-content: space-between; align-items: center; }
+  .rc .big { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+  .rc .big b { font-stretch: 125%; font-weight: 800; font-size: 44px; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .rc .big s { text-decoration: none; color: var(--muted); font-size: 18px; font-stretch: 112%; font-weight: 600; }
+  .rc .big em { font-style: normal; color: var(--mint); font-stretch: 115%; font-weight: 750; font-size: 22px; margin-left: auto; }
+  .rc .mx { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(61,220,151,.16); font-size: 11.5px; color: var(--muted-2); }
+  .rc .mx b { display: block; color: var(--text); font-size: 14px; font-weight: 600; margin-top: 2px; font-family: var(--mono); }
+  .qt { margin: 12px 16px 0; padding: 16px 16px 12px; }
+  .qt .top { display: flex; justify-content: space-between; align-items: center; }
+  .qt .lg { display: flex; gap: 12px; font-size: 11px; color: var(--muted); }
+  .qt .lg i { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; }
+  .qbars { display: flex; align-items: flex-end; gap: 4px; height: 86px; margin-top: 14px; position: relative; }
+  .qbars .c { flex: 1; position: relative; height: 100%; display: flex; align-items: flex-end; }
+  .qbars .c i { width: 100%; border-radius: 3px 3px 1px 1px; background: rgba(76,125,255,.6); }
+  .qbars .c i.slow { background: var(--gold); }
+  .qbars .c i.miss { background: var(--ember); }
+  .qbars .c u { position: absolute; left: -1px; right: -1px; height: 2px; background: #FF9A7E; border-radius: 2px; text-decoration: none; }
+  .qt .ax { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 6px; }
+  .insight { margin: 10px 16px 0; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+  .insight b { font-size: 14px; font-weight: 650; }
+  .insight p { font-size: 12.5px; color: var(--muted-2); margin-top: 3px; line-height: 1.45; }
+  .insight .go { height: 36px; padding: 0 14px; border-radius: 11px; background: rgba(76,125,255,.16); color: var(--blue-2); font-size: 13px; font-weight: 650; display: grid; place-items: center; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px 16px 0; text-align: center; }
+  .stats3 div { padding: 10px 0; }
+  .stats3 div + div { border-left: 1px solid var(--line); }
+  .stats3 b { display: block; font-stretch: 118%; font-weight: 750; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stats3 span { font-size: 11.5px; color: var(--muted); }
+  .res-acts { position: absolute; left: 16px; right: 16px; bottom: 34px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+
+  /* 5 daily */
+  .dy-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 20px 0; }
+  .dy-top h3 { font-stretch: 115%; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+  .dy-top small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .target { margin: 26px 16px 0; padding: 22px 20px; border-radius: 24px; background: radial-gradient(260px 140px at 50% 0%, rgba(76,125,255,.2), transparent 75%), var(--panel); border: 1px solid var(--line); text-align: center; }
+  .target b { display: block; font-stretch: 125%; font-weight: 800; font-size: 76px; letter-spacing: -.05em; line-height: 1; margin-top: 8px; }
+  .steps { margin: 16px 20px 0; display: flex; flex-direction: column; gap: 8px; }
+  .steps .s { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 14px; border-radius: 14px; background: rgba(255,255,255,.04); font-stretch: 110%; font-weight: 600; font-size: 17px; }
+  .steps .s small { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; }
+  .steps .s.cur { background: transparent; border: 1.5px dashed rgba(76,125,255,.6); color: var(--blue-2); }
+  .steps .s.cur .q { color: var(--muted); }
+  .numtiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 16px 0; }
+  .numtiles span { height: 62px; border-radius: 16px; background: #182037; border: 1px solid var(--line-2); display: grid; place-items: center; font-stretch: 115%; font-weight: 750; font-size: 21px; }
+  .numtiles span.used { opacity: .25; }
+  .numtiles span.sel { background: rgba(76,125,255,.2); border-color: var(--blue); color: #DCE5FF; box-shadow: 0 0 0 4px rgba(76,125,255,.15); }
+  .numtiles span.new { background: linear-gradient(160deg, #26356B, #1B2445); border-color: rgba(143,174,255,.5); }
+  .ops { display: grid; grid-template-columns: repeat(4, 1fr) 1.2fr; gap: 8px; margin: 10px 16px 0; }
+  .ops span { height: 50px; border-radius: 14px; background: rgba(255,255,255,.05); display: grid; place-items: center; font-size: 22px; font-weight: 600; color: var(--muted-2); }
+  .ops span.on { background: var(--blue); color: #fff; }
+  .ops span.undo { font-size: 13px; font-weight: 600; }
+  .shareprev { margin: 18px 16px 0; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .shareprev .gs { display: grid; grid-template-columns: repeat(5, 11px); gap: 3px; }
+  .shareprev .gs i { width: 11px; height: 11px; border-radius: 3px; background: rgba(255,255,255,.1); }
+  .gs i.b { background: var(--blue) !important; } .gs i.m { background: var(--mint) !important; } .gs i.e { background: var(--ember) !important; }
+  .shareprev b { font-size: 13.5px; font-weight: 600; }
+  .shareprev p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* 6 league */
+  .lg-head { margin: 0 16px; padding: 18px; border-radius: 22px; background: linear-gradient(150deg, rgba(245,196,81,.16), rgba(245,196,81,.03)); border: 1px solid rgba(245,196,81,.22); display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+  .lg-head .gem { width: 44px; height: 44px; display: grid; place-items: center; }
+  .lg-head b { font-size: 16px; font-weight: 650; display: block; }
+  .lg-head small { font-size: 12.5px; color: var(--muted-2); }
+  .lg-head .pos { text-align: right; }
+  .lg-head .pos b { font-stretch: 125%; font-weight: 800; font-size: 28px; letter-spacing: -.03em; }
+  .rows { margin: 14px 16px 0; }
+  .rw { display: grid; grid-template-columns: 22px 30px 1fr auto 40px; gap: 10px; align-items: center; height: 42px; padding: 0 10px; font-size: 14px; border-radius: 12px; }
+  .rw .p { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .rw .av { width: 28px; height: 28px; font-size: 10px; }
+  .rw .rt { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .rw .pt { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; font-stretch: 110%; }
+  .rw.me { background: rgba(76,125,255,.14); box-shadow: inset 0 0 0 1px rgba(76,125,255,.35); }
+  .rw.me .p { color: var(--text); }
+  .zone { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; padding: 6px 10px; }
+  .zone::after { content: ""; flex: 1; height: 1px; }
+  .zone.up { color: var(--mint); } .zone.up::after { background: repeating-linear-gradient(90deg, rgba(61,220,151,.5) 0 4px, transparent 4px 8px); }
+  .zone.down { color: #FF8A73; } .zone.down::after { background: repeating-linear-gradient(90deg, rgba(255,91,58,.5) 0 4px, transparent 4px 8px); }
+  .gap { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .3em; padding: 2px 0; }
+
+  /* 7 profile */
+  .pf { display: flex; align-items: center; gap: 14px; padding: 4px 20px 0; }
+  .pf .av { width: 60px; height: 60px; background: var(--blue); font-size: 20px; box-shadow: 0 0 0 3px #090C14, 0 0 0 5px rgba(76,125,255,.5); }
+  .pf b { font-stretch: 112%; font-weight: 700; font-size: 20px; letter-spacing: -.015em; display: block; }
+  .pf small { color: var(--muted); font-size: 13px; }
+  .streak { margin: 18px 16px 0; padding: 16px; }
+  .streak .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .streak .n { display: flex; align-items: baseline; gap: 8px; }
+  .streak .n b { font-stretch: 125%; font-weight: 800; font-size: 40px; letter-spacing: -.04em; line-height: 1; color: var(--gold); }
+  .streak .n span { font-size: 14px; color: var(--muted-2); }
+  .streak .fz { font-size: 12px; color: var(--muted-2); text-align: right; line-height: 1.5; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 14px; }
+  .cal i { aspect-ratio: 2.6; border-radius: 5px; background: rgba(255,255,255,.05); }
+  .cal i.p { background: rgba(245,196,81,.75); } .cal i.p2 { background: rgba(245,196,81,.45); } .cal i.f { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(143,174,255,.6); } .cal i.t { background: var(--gold); box-shadow: 0 0 0 2px #090C14, 0 0 0 3.5px var(--gold); }
+  .cal .d { font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-align: center; }
+  .ratings { margin: 10px 16px 0; padding: 6px 16px; }
+  .ratings .r { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ratings .r:last-child { border-bottom: 0; }
+  .ratings .r b { font-stretch: 115%; font-weight: 750; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .ratings .div { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-2); width: 70px; }
+  .ratings .div i { width: 8px; height: 8px; transform: rotate(45deg); border-radius: 2px; }
+  .ratings .r.ov { grid-template-columns: 1fr auto; }
+  .ratings .r.ov small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction A · Twosum</span><div class="seg"><a href="index.html">Site</a><a class="on" href="app.html">App screens</a></div></div>
+
+<div class="canvas">
+  <div class="intro">
+    <div><a class="logo"><span class="mark"><i></i><i></i></span>twosum</a><h1>App screens</h1></div>
+    <p>Seven core screens for iPhone, shown at 375 × 812. Blue is always you and ember is always the other player, on every screen that shows both.</p>
+  </div>
+
+  <div class="shots">
+
+    <!-- 1 Lobby -->
+    <figure>
+      <div class="phone"><div class="screen ts-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="lob-top">
+          <span class="av">AO</span>
+          <div class="who"><b>amara_o</b><small>Gold · 5th in league</small></div>
+          <span class="chip"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M6 0c.5 2.4 4.8 4.4 4.8 8.4A4.8 4.8 0 0 1 1.2 8.4C1.2 6.6 2.3 5.3 3 4.6c0 1.4.6 2.3 1.4 2.6C4.2 4.6 5.2 2 6 0z"/></svg>23</span>
+        </div>
+        <div class="rate-card">
+          <div class="modes-seg"><span class="on">Sprint</span><span>Reach</span><span>Recall</span></div>
+          <div class="num"><b>1427</b><span>+15 today</span></div>
+          <div class="meta"><span><i>◆</i> Gold</span><span>Rating deviation 55</span></div>
+          <a class="btnp">Play rated Sprint
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg></a>
+          <div class="sub">First to 20 correct · about 90 seconds</div>
+        </div>
+        <div class="duo">
+          <div class="tile">
+            <span class="lbl">Daily No. 214</span>
+            <div class="gs" style="display:grid;grid-template-columns:repeat(5,9px);gap:3px;margin-top:12px"><i></i><i></i><i></i><i></i><i></i></div>
+            <b>Not played yet</b><small>New puzzle in 6h 12m</small>
+          </div>
+          <div class="tile">
+            <span class="lbl">Friends</span>
+            <div style="display:flex;margin-top:10px"><span class="av" style="width:26px;height:26px;font-size:9px;background:#16A085">PV</span><span class="av" style="width:26px;height:26px;font-size:9px;background:#D35400;margin-left:-7px;box-shadow:0 0 0 2px var(--panel)">TR</span><span class="av" style="width:26px;height:26px;font-size:9px;background:#7A5CFF;margin-left:-7px;box-shadow:0 0 0 2px var(--panel)">HT</span></div>
+            <b>Create a room</b><small>3 friends online</small>
+          </div>
+        </div>
+        <div class="recent">
+          <div class="lbl">Recent</div>
+          <div class="r"><span class="res w">W</span><div>maya_k <small>Sprint · 20–16</small></div><span class="d" style="color:var(--mint)">+15</span></div>
+          <div class="r"><span class="res l">L</span><div>tomasz.r <small>Sprint · 17–20</small></div><span class="d" style="color:#FF8A73">−11</span></div>
+        </div>
+        <div class="tabbar">
+          <a class="on"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 5v12l10-6z" fill="currentColor"/></svg>Play</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="16" height="15" rx="3"/><path d="M3 9h16M8 2v4M14 2v4"/></svg>Daily</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h10v5a5 5 0 0 1-10 0zM11 13v4M7 19h8M6 5H3v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="8" r="4"/><path d="M3.5 19c1.4-3.2 4.2-5 7.5-5s6.1 1.8 7.5 5"/></svg>Profile</a>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption><span class="n">01</span><b>Lobby</b><p>One Play button per mode, with today's change, the daily and friends one tap away.</p></figcaption>
+    </figure>
+
+    <!-- 2 Matchmaking -->
+    <figure>
+      <div class="phone"><div class="screen ts-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="mm">
+          <div class="mm-top"><span>Cancel</span><span class="chip" style="font-family:var(--mono);font-weight:500">0:08</span></div>
+          <div class="mm-title"><h3>Finding a player</h3><p>Sprint · rated · near 1427</p></div>
+          <div class="radar">
+            <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+            <span class="static"></span><span class="static s2"></span>
+            <span class="blip" style="left:18%;top:30%"></span><span class="blip" style="right:12%;top:58%;opacity:.6"></span><span class="blip" style="left:40%;bottom:6%;opacity:.4"></span>
+            <span class="blip g" style="right:20%;top:16%">PV</span>
+            <span class="me">AO</span>
+          </div>
+          <div class="window">
+            <div class="bar"><i></i><b></b></div>
+            <div class="sc"><span>1347</span><b>Range ±80</b><span>1507</span></div>
+          </div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="row">
+              <span class="gav">PV</span>
+              <div><h4>Nobody in range yet<span class="tag">Ghost</span></h4><p>You can play a recorded run by priya.v (1409) from this week. It's labelled as a ghost and counts for half the rating change.</p></div>
+            </div>
+            <div class="acts"><span class="btns">Keep searching</span><span class="btnp" style="height:52px;font-size:15px">Play ghost</span></div>
+          </div>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption><span class="n">02</span><b>Matchmaking</b><p>The range widens every few seconds. After 8 seconds a labelled ghost is offered, and searching continues if you decline.</p></figcaption>
+    </figure>
+
+    <!-- 3 Live duel -->
+    <figure class="hero">
+      <div class="phone"><div class="screen ts-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="duel">
+          <div class="d-top">
+            <span class="d-mode">Sprint · Rated</span>
+            <span class="d-timer"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 5.5V8l1.6 1.2M5.5 1.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b>0:41</b></span>
+            <span class="d-quit">Resign</span>
+          </div>
+          <div class="d-tbar"><i style="width:45.5%"></i></div>
+          <div class="d-players">
+            <div class="d-p you"><span class="av">AO</span><div class="nm"><b>You</b><small>1412</small></div><span class="sc">13</span></div>
+            <div class="d-vs">20</div>
+            <div class="d-p opp"><span class="sc">11</span><div class="nm"><b>maya_k</b><small>1418</small></div><span class="av">MK</span></div>
+          </div>
+          <div class="d-lanes"><div class="segs you" id="aSegYou"></div><div class="segs opp" id="aSegOpp"></div></div>
+          <div class="d-feed">
+            <span class="d-combo hot"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6.8 1 2.5 7h3l-.8 4L9.5 5h-3z" fill="currentColor"/></svg>4 in a row</span>
+            <span class="d-last">36 + 58 = 94 · 1.1s</span>
+          </div>
+          <div class="d-q">
+            <div class="d-expr">47 × 6</div>
+            <div class="d-ans"><span>28</span><i class="caret"></i></div>
+            <div class="d-hint">Submits when correct</div>
+          </div>
+          <div class="d-pad">
+            <button>1</button><button>2</button><button>3</button>
+            <button>4</button><button>5</button><button>6</button>
+            <button>7</button><button class="press">8</button><button>9</button>
+            <button class="fn">−</button><button>0</button><button class="fn"><svg width="22" height="16" viewBox="0 0 22 16"><path d="M7 1h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7L1 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m10 5 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption><span class="n">03</span><b>Live duel</b><p>Both players' progress sits above the question. The answer submits as soon as it's right; a wrong digit locks the pad for one second.</p></figcaption>
+    </figure>
+
+    <!-- 4 Result -->
+    <figure>
+      <div class="phone"><div class="screen ts-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="res-top"><span>Sprint · Rated</span><span>Share</span></div>
+        <div class="res-head">
+          <div class="won">You won</div>
+          <div class="score"><span class="av" style="background:var(--blue)">AO</span><b>20 – 16</b><span class="av" style="background:var(--ember)">MK</span></div>
+        </div>
+        <div class="rc">
+          <div class="top"><span class="lbl" style="color:#8FE3BE">Sprint rating</span><span class="lbl">Gold</span></div>
+          <div class="big"><s>1412 →</s><b>1427</b><em>+15</em></div>
+          <div class="mx"><div>Expected score<b>0.46</b></div><div>Opponent<b>1418</b></div><div>Deviation<b>58 → 55</b></div></div>
+        </div>
+        <div class="tile qt">
+          <div class="top"><span class="lbl">Time per question</span><span class="lg"><span><i style="background:rgba(76,125,255,.6)"></i>You</span><span><i style="background:#FF9A7E"></i>maya_k</span></span></div>
+          <div class="qbars" id="qbars"></div>
+          <div class="ax"><span>Q1</span><span>Q10</span><span>Q20</span></div>
+        </div>
+        <div class="tile insight">
+          <div><b>Slowest: two-digit × one-digit</b><p>2.6s on average today. Your usual is 1.8s.</p></div>
+          <span class="go">Drill, 2 min</span>
+        </div>
+        <div class="stats3"><div><b>20/21</b><span>Accuracy</span></div><div><b>1.4s</b><span>Average</span></div><div><b>9</b><span>Best combo</span></div></div>
+        <div class="res-acts"><span class="btns">Rematch</span><span class="btnp" style="height:52px">Next duel</span></div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption><span class="n">04</span><b>Result</b><p>The rating change with the numbers behind it, time per question for both players and one suggested drill.</p></figcaption>
+    </figure>
+
+    <!-- 5 Daily -->
+    <figure>
+      <div class="phone"><div class="screen ts-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="dy-top"><div><h3>Daily No. 214</h3><small>Friday 18 December · Reach</small></div><span class="chip" style="font-family:var(--mono);font-weight:500">1:12</span></div>
+        <div class="target"><span class="lbl">Make exactly</span><b>467</b></div>
+        <div class="steps">
+          <div class="s"><span>75 × 6 = 450</span><small>Step 1</small></div>
+          <div class="s cur"><span>450 + 25 <span class="q">= ?</span></span><small>Step 2</small></div>
+        </div>
+        <div class="numtiles"><span class="new sel">450</span><span class="sel">25</span><span>8</span><span>3</span></div>
+        <div class="ops"><span class="on">+</span><span>−</span><span>×</span><span>÷</span><span class="undo">Undo</span></div>
+        <div class="tile shareprev">
+          <div class="gs"><i class="b"></i><i class="b"></i><i class="m"></i><i></i><i></i><i class="b"></i><i class="e"></i><i class="b"></i><i class="m"></i><i></i></div>
+          <div><b>Yesterday: solved in 2:04</b><p>3 steps · 1 undo · 61st percentile time</p></div>
+        </div>
+        <div class="tile shareprev" style="margin-top:10px">
+          <div style="width:58px;height:34px;border-radius:10px;background:rgba(76,125,255,.14);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--blue-2)">0/5</div>
+          <div><b>Five a day</b><p>Five Sprint questions after the puzzle, about a minute</p></div>
+        </div>
+        <div class="tabbar">
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 5v12l10-6z"/></svg>Play</a>
+          <a class="on"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="16" height="15" rx="3" fill="rgba(143,174,255,.2)"/><path d="M3 9h16M8 2v4M14 2v4"/></svg>Daily</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h10v5a5 5 0 0 1-10 0zM11 13v4M7 19h8M6 5H3v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="8" r="4"/><path d="M3.5 19c1.4-3.2 4.2-5 7.5-5s6.1 1.8 7.5 5"/></svg>Profile</a>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption><span class="n">05</span><b>Daily puzzle</b><p>Each step turns two numbers into one new tile. Here 75 × 6 = 450, then 450 + 25 = 475 and 475 − 8 = 467.</p></figcaption>
+    </figure>
+
+    <!-- 6 League -->
+    <figure>
+      <div class="phone"><div class="screen ts-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="hdr"><h2>League</h2><span class="chip" style="font-family:var(--mono);font-weight:500;font-size:12px">Ends in 2d 6h</span></div>
+        <div class="lg-head">
+          <span class="gem"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 36 20 20 37 4 20z" fill="#F5C451"/><path d="M20 3 36 20H4z" fill="#FFE29A" opacity=".55"/><path d="M20 11 28 20 20 29 12 20z" fill="#C8952A" opacity=".5"/></svg></span>
+          <div><b>Gold league</b><small>Week 51 · 30 players</small></div>
+          <div class="pos"><b>5th</b><small style="display:block">514 pts</small></div>
+        </div>
+        <div class="rows">
+          <div class="rw"><span class="p">1</span><span class="av" style="background:#7A5CFF">HT</span><span>haruto</span><span class="rt">1468</span><span class="pt">612</span></div>
+          <div class="rw"><span class="p">2</span><span class="av" style="background:#16A085">PV</span><span>priya.v</span><span class="rt">1409</span><span class="pt">580</span></div>
+          <div class="rw"><span class="p">3</span><span class="av" style="background:#D35400">TR</span><span>tomasz.r</span><span class="rt">1451</span><span class="pt">551</span></div>
+          <div class="rw"><span class="p">4</span><span class="av" style="background:#2C82C9">LM</span><span>lena.m</span><span class="rt">1433</span><span class="pt">530</span></div>
+          <div class="rw me"><span class="p">5</span><span class="av" style="background:var(--blue)">AO</span><span>You</span><span class="rt">1427</span><span class="pt">514</span></div>
+          <div class="rw"><span class="p">6</span><span class="av" style="background:#C0392B">SO</span><span>sam_okafor</span><span class="rt">1440</span><span class="pt">498</span></div>
+          <div class="rw"><span class="p">7</span><span class="av" style="background:#8E44AD">NR</span><span>noor.r</span><span class="rt">1415</span><span class="pt">471</span></div>
+          <div class="zone up">Move up to Platinum</div>
+          <div class="rw"><span class="p">8</span><span class="av" style="background:#27AE60">DO</span><span>devon_ok</span><span class="rt">1402</span><span class="pt">466</span></div>
+          <div class="rw"><span class="p">9</span><span class="av" style="background:#E67E22">IC</span><span>ines.c</span><span class="rt">1421</span><span class="pt">452</span></div>
+          <div class="gap">· · ·</div>
+          <div class="zone down">Move down to Silver</div>
+          <div class="rw"><span class="p">26</span><span class="av" style="background:#34495E">OL</span><span>olek</span><span class="rt">1406</span><span class="pt">118</span></div>
+        </div>
+        <div class="tabbar">
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 5v12l10-6z"/></svg>Play</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="16" height="15" rx="3"/><path d="M3 9h16M8 2v4M14 2v4"/></svg>Daily</a>
+          <a class="on"><svg width="22" height="22" viewBox="0 0 22 22" fill="rgba(143,174,255,.2)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h10v5a5 5 0 0 1-10 0zM11 13v4M7 19h8M6 5H3v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="8" r="4"/><path d="M3.5 19c1.4-3.2 4.2-5 7.5-5s6.1 1.8 7.5 5"/></svg>Profile</a>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption><span class="n">06</span><b>League</b><p>Thirty players near your level. The top seven move up on Sunday at 21:00 and the bottom five move down.</p></figcaption>
+    </figure>
+
+    <!-- 7 Profile -->
+    <figure>
+      <div class="phone"><div class="screen ts-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="hdr" style="padding-bottom:8px"><h2>Profile</h2><span style="color:var(--muted)"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="3"/><path d="M11 2.5v2.2M11 17.3v2.2M2.5 11h2.2M17.3 11h2.2M5 5l1.6 1.6M15.4 15.4 17 17M5 17l1.6-1.6M15.4 6.6 17 5"/></svg></span></div>
+        <div class="pf"><span class="av">AO</span><div><b>amara_o</b><small>Playing since March 2026 · 412 duels</small></div></div>
+        <div class="tile streak">
+          <div class="top">
+            <div><span class="lbl">Streak</span><div class="n" style="margin-top:6px"><b>23</b><span>days</span></div></div>
+            <div class="fz">2 freezes earned<br><span style="color:var(--muted)">Next at 30 days</span></div>
+          </div>
+          <div class="cal" id="cal"></div>
+        </div>
+        <div class="tile ratings">
+          <div class="r"><span>Sprint</span><span class="div"><i style="background:#F5C451"></i>Gold</span><b>1427</b></div>
+          <div class="r"><span>Reach</span><span class="div"><i style="background:#C9CDD6"></i>Silver</span><b>1388</b></div>
+          <div class="r"><span>Recall</span><span class="div"><i style="background:#C9CDD6"></i>Silver</span><b>1302</b></div>
+          <div class="r ov"><span>Overall<small>Weighted 50% Sprint, 30% Reach, 20% Recall</small></span><b style="color:var(--blue-2)">1390</b></div>
+        </div>
+        <div class="recent" style="margin-top:14px">
+          <div class="lbl">Recent duels</div>
+          <div class="r" style="border-bottom:0"><span class="res w">W</span><div>priya.v <span style="font-family:var(--mono);font-size:10px;color:var(--muted);border:1px dashed rgba(255,255,255,.3);padding:1px 5px;border-radius:5px;margin-left:4px">GHOST</span><small>Sprint · 20–18 · half change</small></div><span class="d" style="color:var(--mint)">+6</span></div>
+        </div>
+        <div class="tabbar">
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 5v12l10-6z"/></svg>Play</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="16" height="15" rx="3"/><path d="M3 9h16M8 2v4M14 2v4"/></svg>Daily</a>
+          <a><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h10v5a5 5 0 0 1-10 0zM11 13v4M7 19h8M6 5H3v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+          <a class="on"><svg width="22" height="22" viewBox="0 0 22 22" fill="rgba(143,174,255,.2)" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="8" r="4"/><path d="M3.5 19c1.4-3.2 4.2-5 7.5-5s6.1 1.8 7.5 5"/></svg>Profile</a>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption><span class="n">07</span><b>Profile and streak</b><p>A separate rating per mode, with the overall rating shown as the weighted average it is.</p></figcaption>
+    </figure>
+
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  TS.segs("aSegYou", 13); TS.segs("aSegOpp", 11);
+  // per-question times: you (bar), opponent (tick)
+  const me = [1.2,0.9,1.4,1.1,2.8,1.0,1.3,0.8,1.6,3.1,1.2,1.0,1.5,0.9,2.6,1.1,1.3,1.0,1.2,0.9];
+  const op = [1.4,1.3,1.6,1.2,2.1,1.5,1.7,1.1,1.4,2.4,1.6,1.4,1.9,1.2,2.2,1.5,null,null,null,null];
+  const max = 3.4;
+  document.getElementById("qbars").innerHTML = me.map((t, i) => `<span class="c"><i class="${t > 2.4 ? "slow" : ""}" style="height:${t / max * 100}%"></i>${op[i] ? `<u style="bottom:${op[i] / max * 100}%"></u>` : ""}</span>`).join("");
+  // 5 weeks, Mon-Sun; streak of 23 ends today (Friday of week 5)
+  const days = ["M","T","W","T","F","S","S"];
+  let cal = days.map(d => `<span class="d">${d}</span>`).join("");
+  for (let w = 0; w < 5; w++) for (let d = 0; d < 7; d++) {
+    const idx = w * 7 + d, today = 4 * 7 + 4, start = today - 22;
+    let c = "";
+    if (idx > today) c = "";
+    else if (idx === today) c = "t";
+    else if (idx >= start) c = (idx === start + 9) ? "f" : (idx % 3 ? "p" : "p2");
+    else if ([1, 3, 4].includes(idx)) c = "p2";
+    cal += `<i class="${c}"></i>`;
+  }
+  document.getElementById("cal").innerHTML = cal;
+</script>
+</body>
+</html>

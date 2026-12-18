@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumu: live mental maths duels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&family=Doto:wght@600..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+  body { background: var(--alu); }
+
+  .nav { position: sticky; top: 0; z-index: 40; background: rgba(230,231,234,.82); backdrop-filter: blur(14px) saturate(150%); border-bottom: 1px solid rgba(20,21,24,.06); }
+  .nav .wrap { display: flex; align-items: center; height: 70px; gap: 40px; }
+  .nav .links { display: flex; gap: 26px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+  .nav .links a:hover { color: var(--ink); }
+  .nav .right { margin-left: auto; display: flex; gap: 18px; align-items: center; font-size: 14.5px; font-weight: 500; }
+  .kbtn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px; font-weight: 650; font-size: 15.5px; border-radius: 15px; letter-spacing: -.01em; }
+  .kbtn.sm { height: 40px; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+  .kbtn:active { transform: translateY(3px); }
+
+  /* hero */
+  .hero { padding: 72px 0 40px; position: relative; overflow: hidden; }
+  .hero .grid { display: grid; grid-template-columns: 1fr 660px; gap: 32px; align-items: center; }
+  .hero .lbl { display: inline-flex; align-items: center; gap: 8px; }
+  .hero .lbl i { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 8px var(--orange); animation: pulse 1.2s infinite; }
+  .hero h1 { font-weight: 700; font-size: clamp(46px, 6.4vw, 92px); line-height: .94; letter-spacing: -.055em; margin-top: 22px; }
+  .hero h1 span { color: var(--muted); }
+  .hero .sub { font-size: 19px; line-height: 1.55; color: var(--ink-2); margin-top: 26px; max-width: 520px; }
+  .hero .ctas { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
+  .hero .fine { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 18px; }
+
+  .art { position: relative; height: 860px; }
+  .art .phone { position: absolute; left: 60px; top: 10px; z-index: 2; }
+  .cap3d { position: absolute; z-index: 1; width: 120px; height: 120px; border-radius: 30px; font-size: 54px; font-weight: 600; animation: float 6s ease-in-out infinite; }
+  .cap3d.k1 { left: -10px; top: 120px; rotate: -14deg; }
+  .cap3d.k2 { left: 6px; top: 560px; rotate: 10deg; width: 104px; height: 104px; font-size: 46px; animation-delay: -2s; }
+  .cap3d.k3 { right: 6px; top: 690px; rotate: -8deg; animation-delay: -4s; z-index: 3; }
+  @keyframes float { 50% { transform: translateY(-12px); } }
+  .callout { position: absolute; left: 470px; z-index: 4; width: 190px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+  .callout b { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+  .callout::before { content: ""; position: absolute; right: calc(100% + 10px); top: 8px; width: 70px; border-top: 1px solid var(--ink); }
+  .callout::after { content: ""; position: absolute; right: calc(100% + 76px); top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--alu); box-shadow: 0 0 0 1.5px var(--ink); }
+  .callout.c1 { top: 128px; } .callout.c2 { top: 300px; } .callout.c3 { top: 560px; }
+
+  /* spec strip */
+  .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+  .spec { padding: 20px 22px 18px; border-radius: 22px; }
+  .spec .v { font-family: var(--dot); font-weight: 900; font-size: 58px; line-height: 1; color: var(--orange); text-shadow: 0 0 14px rgba(255,90,31,.5); position: relative; z-index: 1; }
+  .spec .v small { font-size: 28px; }
+  .spec p { font-size: 13.5px; color: rgba(255,255,255,.62); margin-top: 12px; position: relative; z-index: 1; line-height: 1.45; }
+
+  section.s { padding: 128px 0 0; }
+  .shead { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: end; }
+  .shead .lbl { margin-bottom: 18px; display: block; }
+  h2 { font-weight: 700; font-size: clamp(36px, 4.4vw, 58px); line-height: 1; letter-spacing: -.05em; }
+  .lede { font-size: 17.5px; line-height: 1.6; color: var(--ink-2); max-width: 520px; padding-bottom: 4px; }
+
+  /* modules */
+  .panel { background: linear-gradient(180deg, #F7F7F8, #EDEEF0); border-radius: 26px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(20,21,24,.07), 0 20px 40px -24px rgba(20,21,24,.3); position: relative; }
+  .screws::before, .screws::after { content: ""; position: absolute; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #B8BBC2 70%); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+  .screws::before { left: 14px; } .screws::after { right: 14px; }
+  .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+  .mod { padding: 34px 28px 30px; }
+  .mod .lcd { height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px; }
+  .mod .lcd .big { font-family: var(--dot); font-weight: 900; font-size: 52px; color: var(--orange); position: relative; z-index: 1; }
+  .mod .lcd .small { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.45); position: relative; z-index: 1; margin-top: 6px; }
+  .mod .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 24px; }
+  .mod h3 { font-weight: 650; font-size: 22px; letter-spacing: -.03em; }
+  .mod p { font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 10px; }
+  .sweep { display: flex; align-items: center; gap: 6px; position: relative; z-index: 1; }
+  .sweep i { width: 8px; height: 20px; border-radius: 2px; background: rgba(255,255,255,.1); animation: sweep 1.6s infinite; }
+  .sweep i:nth-child(2) { animation-delay: .1s; } .sweep i:nth-child(3) { animation-delay: .2s; } .sweep i:nth-child(4) { animation-delay: .3s; } .sweep i:nth-child(5) { animation-delay: .4s; } .sweep i:nth-child(6) { animation-delay: .5s; } .sweep i:nth-child(7) { animation-delay: .6s; }
+  @keyframes sweep { 0%, 100% { background: rgba(255,255,255,.1); } 20% { background: var(--orange); box-shadow: 0 0 8px var(--orange); } }
+
+  /* modes */
+  .modes { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; margin-top: 56px; }
+  .mode { padding: 14px 14px 26px; display: flex; flex-direction: column; }
+  .mode .lcd { height: 230px; display: grid; place-items: center; }
+  .mode .body { padding: 22px 12px 0; flex: 1; display: flex; flex-direction: column; }
+  .mode h3 { font-weight: 700; font-size: 30px; letter-spacing: -.045em; }
+  .mode p { font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+  .mode .specrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 20px; }
+  .chip { font-family: var(--mono); font-size: 11.5px; padding: 6px 10px; border-radius: 8px; background: var(--white); box-shadow: 0 0 0 1px var(--line); color: var(--ink-2); }
+  .s-expr { font-family: var(--dot); font-weight: 900; font-size: 70px; color: var(--orange); text-shadow: 0 0 16px rgba(255,90,31,.5); position: relative; z-index: 1; text-align: center; line-height: 1; }
+  .s-expr small { display: block; font-size: 26px; color: #F1F2F4; text-shadow: none; margin-top: 14px; opacity: .85; }
+  .r-wrap { position: relative; z-index: 1; text-align: center; }
+  .r-wrap .t { font-family: var(--dot); font-weight: 900; font-size: 64px; color: var(--orange); text-shadow: 0 0 16px rgba(255,90,31,.5); line-height: 1; }
+  .r-wrap .tiles { display: flex; gap: 6px; margin-top: 18px; }
+  .r-wrap .tiles span { width: 40px; height: 40px; border-radius: 10px; font-size: 16px; font-weight: 700; }
+  .rc { position: relative; z-index: 1; width: 120px; height: 100px; }
+  .rc span { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--dot); font-weight: 900; font-size: 76px; color: #F1F2F4; opacity: 0; animation: fl 4.8s steps(1) infinite; text-shadow: 0 0 12px rgba(255,255,255,.35); }
+  .rc span:nth-child(2) { animation-delay: 1.2s; } .rc span:nth-child(3) { animation-delay: 2.4s; } .rc span:nth-child(4) { animation-delay: 3.6s; }
+  @keyframes fl { 0% { opacity: 1; } 22% { opacity: 0; } 100% { opacity: 0; } }
+  .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .extra { padding: 28px 30px; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; }
+  .extra h3 { font-weight: 700; font-size: 22px; letter-spacing: -.035em; }
+  .extra p { font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 6px; }
+  .share { display: grid; grid-template-columns: repeat(5, 16px); gap: 4px; padding: 14px; border-radius: 14px; }
+  .share i { width: 16px; height: 16px; border-radius: 4px; background: rgba(255,255,255,.1); position: relative; z-index: 1; }
+  .share i.o { background: var(--orange); box-shadow: 0 0 6px rgba(255,90,31,.6); } .share i.w { background: #EDEEF0; }
+  .codekeys { display: flex; gap: 5px; }
+  .codekeys span { width: 36px; height: 42px; border-radius: 10px; font-family: var(--mono); font-weight: 600; font-size: 16px; }
+
+  /* ratings */
+  .rate { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-top: 56px; align-items: start; }
+  .rpanel { padding: 14px; }
+  .rpanel .lcd { padding: 26px 26px 22px; }
+  .rtop { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
+  .rtop .n { font-family: var(--dot); font-weight: 900; font-size: 92px; line-height: .9; color: var(--orange); text-shadow: 0 0 18px rgba(255,90,31,.5); }
+  .rtop .meta { text-align: right; font-family: var(--mono); font-size: 11.5px; color: rgba(255,255,255,.5); line-height: 1.8; }
+  .rtop .meta b { color: #F1F2F4; font-weight: 500; }
+  .rtop .meta .up { color: #4BE38D; }
+  .dotchart { margin-top: 18px; position: relative; z-index: 1; }
+  .rmath { display: grid; grid-template-columns: repeat(4, 1fr); padding: 18px 12px 8px; }
+  .rmath div { font-size: 12.5px; color: var(--muted); }
+  .rmath b { display: block; font-family: var(--mono); font-size: 17px; color: var(--ink); font-weight: 600; margin-top: 4px; }
+  .divs { display: flex; gap: 6px; padding: 14px 12px 6px; flex-wrap: wrap; }
+  .divs span { font-family: var(--mono); font-size: 11px; padding: 6px 8px; border-radius: 8px; background: var(--white); box-shadow: 0 0 0 1px var(--line); color: var(--ink-2); }
+  .divs span.on { background: var(--orange); color: #fff; box-shadow: none; }
+
+  .receipt { background: #fff; padding: 30px 28px 40px; font-family: var(--mono); font-size: 13px; color: var(--ink); position: relative; box-shadow: 0 24px 40px -24px rgba(20,21,24,.35), 0 0 0 1px rgba(20,21,24,.05); transform: rotate(1.2deg); margin-top: 18px;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%; }
+  .receipt .hd { text-align: center; border-bottom: 1px dashed var(--line-2); padding-bottom: 14px; }
+  .receipt .hd b { display: block; font-family: var(--sans); font-weight: 700; font-size: 20px; letter-spacing: -.03em; }
+  .receipt .hd span { font-size: 11px; color: var(--muted); }
+  .receipt .ln { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 7px 0; }
+  .receipt .ln.me { background: #FFE9DF; margin: 0 -10px; padding: 7px 10px; font-weight: 600; }
+  .receipt .cut { text-align: center; color: var(--ok); font-size: 11px; letter-spacing: .06em; padding: 6px 0; border-top: 1px dashed var(--ok); border-bottom: 1px dashed var(--ok); margin: 6px 0; }
+  .receipt .ft { border-top: 1px dashed var(--line-2); margin-top: 10px; padding-top: 12px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+  /* fair */
+  .fair { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px; }
+  .rule { padding: 30px 26px; }
+  .rule .ic { width: 52px; height: 52px; border-radius: 14px; font-size: 20px; }
+  .rule h3 { font-weight: 650; font-size: 19px; letter-spacing: -.03em; margin-top: 26px; }
+  .rule p { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+
+  /* pricing */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
+  .plan { padding: 36px; display: flex; flex-direction: column; border-radius: 28px; }
+  .plan.pro { background: linear-gradient(180deg, #24262B, #16171A); color: #F1F2F4; box-shadow: 0 0 0 1px #000, 0 30px 50px -24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08); }
+  .plan .nm { display: flex; justify-content: space-between; align-items: center; }
+  .plan .nm b { font-weight: 700; font-size: 26px; letter-spacing: -.04em; }
+  .plan .pr { display: flex; align-items: baseline; gap: 10px; margin-top: 20px; }
+  .plan .pr .a { font-weight: 700; font-size: 68px; line-height: 1; letter-spacing: -.05em; }
+  .plan.pro .pr .a { color: var(--orange-2); }
+  .plan .pr span { font-size: 15px; color: var(--muted); }
+  .plan.pro .pr span, .plan.pro .d { color: rgba(255,255,255,.6); }
+  .plan .d { font-size: 15px; color: var(--ink-2); margin-top: 10px; line-height: 1.55; min-height: 48px; }
+  .plan ul { list-style: none; margin-top: 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .plan li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; font-size: 15px; line-height: 1.45; }
+  .plan li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--ink); margin-top: 5px; }
+  .plan.pro li::before { background: var(--orange); box-shadow: 0 0 6px rgba(255,90,31,.6); }
+  .plan .kbtn { margin-top: 30px; }
+  .bill { display: inline-flex; padding: 3px; border-radius: 11px; background: rgba(255,255,255,.08); font-size: 13px; }
+  .bill button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; color: rgba(255,255,255,.6); cursor: pointer; }
+  .bill button.on { background: rgba(255,255,255,.16); color: #fff; }
+  .pnote { text-align: center; font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-top: 22px; }
+
+  /* download */
+  .dl { margin-top: 128px; background: var(--graphite); color: #F1F2F4; padding: 100px 0; position: relative; overflow: hidden; }
+  .dl::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.05) 1px, transparent 1.5px) 0 0 / 7px 7px; pointer-events: none; }
+  .dl .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; position: relative; z-index: 1; }
+  .dl h2 { color: #fff; }
+  .dl p { font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.65); margin-top: 18px; max-width: 520px; }
+  .badges { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px 0 18px; border-radius: 14px; background: #000; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.16); }
+  .badge small { display: block; font-size: 10.5px; opacity: .7; line-height: 1.1; }
+  .badge b { display: block; font-size: 18px; font-weight: 600; line-height: 1.15; }
+  .bigkeys { display: grid; grid-template-columns: repeat(3, 110px); gap: 14px; justify-content: center; }
+  .bigkeys .key { height: 110px; border-radius: 26px; font-size: 40px; }
+  .bigkeys .key.wide { display: flex; grid-column: span 3; width: auto; font-size: 22px; font-weight: 700; letter-spacing: -.02em; gap: 12px; }
+
+  footer { padding: 64px 0 40px; }
+  footer .top { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 32px; }
+  footer h5 { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 14px; }
+  footer ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; color: var(--ink-2); }
+  footer .about { font-size: 14.5px; color: var(--ink-2); margin-top: 14px; max-width: 300px; line-height: 1.6; }
+  footer .bot { display: flex; justify-content: space-between; margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1180px) {
+    .hero .grid { grid-template-columns: 1fr; }
+    .art { width: 660px; margin: 0 auto; }
+    .specs { grid-template-columns: repeat(2, 1fr); }
+    .mods, .modes, .fair { grid-template-columns: 1fr 1fr; }
+    .rate, .extras, .plans, .dl .wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 18px; }
+    .nav .links, .nav .right .si { display: none; }
+    .hero { padding-top: 44px; }
+    .hero .sub { font-size: 17px; }
+    .hero .ctas .kbtn { width: 100%; }
+    .art { width: auto; height: 700px; margin: 0 -18px; }
+    .art .phone { zoom: .8; left: 50%; translate: -50% 0; top: 16px; }
+    .callout { display: none; }
+    .cap3d.k1 { left: -40px; top: 40px; width: 96px; height: 96px; font-size: 42px; } .cap3d.k2 { left: auto; right: -40px; top: 200px; width: 90px; height: 90px; } .cap3d.k3 { display: none; }
+    .specs { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .spec { padding: 16px; }
+    .spec .v { font-size: 42px; }
+    section.s { padding-top: 88px; }
+    .shead { grid-template-columns: 1fr; gap: 18px; }
+    .mods, .modes, .fair { grid-template-columns: 1fr; }
+    .extra { grid-template-columns: 1fr; }
+    .rtop .n { font-size: 64px; }
+    .rmath { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .plan { padding: 26px 22px; }
+    .dl { padding: 72px 0; margin-top: 88px; }
+    .bigkeys { grid-template-columns: repeat(3, 84px); }
+    .bigkeys .key { height: 84px; border-radius: 20px; font-size: 32px; }
+    footer .top { grid-template-columns: 1fr 1fr; }
+    footer .top > div:first-child { grid-column: 1 / -1; }
+    footer .bot { flex-direction: column; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction C · Sumu</span><div class="seg"><a class="on" href="index.html">Site</a><a href="app.html">App screens</a></div></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#"><span class="mk"><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i></span>sumu</a>
+    <nav class="links"><a href="#how">How it works</a><a href="#modes">Modes</a><a href="#ratings">Ratings</a><a href="#fair">Fair play</a><a href="#pricing">Pricing</a></nav>
+    <div class="right"><a class="si" href="#">Sign in</a><a class="key o kbtn sm" href="#download">Get the app</a></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="lbl"><i></i>Live 1v1 mental maths</span>
+      <h1>Mental maths duels <span>against real people</span></h1>
+      <p class="sub">Sumu matches you with someone near your rating. You both get the same questions, and the first to 20 correct answers wins. The keypad submits as soon as your answer is right.</p>
+      <div class="ctas">
+        <a class="key o kbtn" href="#download">Play a duel in your browser</a>
+        <a class="key kbtn" href="#download">Get the app</a>
+      </div>
+      <p class="fine">No account needed for your first duel.</p>
+    </div>
+
+    <div class="art">
+      <span class="key cap3d k1">7</span>
+      <span class="key g cap3d k2">×</span>
+      <span class="key o cap3d k3">=</span>
+      <div class="phone"><div class="screen su-app">
+        <div class="island"></div><div class="sb"></div>
+        <div class="duel">
+          <div class="d-top"><span>Sprint · rated</span><span class="tm"><i></i><span id="hTimer">0:52</span></span><span>Resign</span></div>
+          <div class="lcd d-lcd">
+            <div class="d-score">
+              <div class="you">You · 1412<span class="n" id="hYou">12</span></div>
+              <div class="mid">to 20</div>
+              <div class="opp r">maya_k · 1418<span class="n" id="hOpp">10</span></div>
+            </div>
+            <div class="segs you" id="hSegYou"></div>
+            <div class="segs opp" id="hSegOpp" style="margin-top:4px"></div>
+            <div class="d-qwrap">
+              <div class="d-expr" id="hExpr">47×6</div>
+              <div class="d-ans"><span id="hAns"></span><i class="caret"></i></div>
+              <div class="d-hint">Submits when correct</div>
+            </div>
+          </div>
+          <div class="d-feed"><span class="d-combo" id="hCombo"><span class="pips" id="hPips"></span><span id="hComboT">3 in a row</span></span><span class="d-last" id="hLast">36+58=94 · 1.1s</span></div>
+          <div class="d-pad" id="hPad">
+            <button class="key">1</button><button class="key">2</button><button class="key">3</button><button class="key">4</button><button class="key">5</button><button class="key">6</button><button class="key">7</button><button class="key">8</button><button class="key">9</button>
+            <button class="key fn">−</button><button class="key">0</button><button class="key g fn" style="color:#fff"><svg width="22" height="16" viewBox="0 0 22 16"><path d="M7 1h13a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7L1 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m10 5 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <div class="callout c1"><b>Opponent, live</b>Both progress rows update as each correct answer lands.</div>
+      <div class="callout c2"><b>No enter key</b>The answer submits the moment it's right.</div>
+      <div class="callout c3"><b>1 second lock</b>A wrong digit pauses the keypad, so guessing costs time.</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="specs">
+      <div class="lcd spec reveal"><div class="v">90<small>s</small></div><p>Length of a Sprint duel, or less if someone reaches 20 first.</p></div>
+      <div class="lcd spec reveal"><div class="v">20</div><p>Correct answers to win. Both players get the same questions.</p></div>
+      <div class="lcd spec reveal"><div class="v">1<small>s</small></div><p>Keypad lock after a wrong answer.</p></div>
+      <div class="lcd spec reveal"><div class="v">1200</div><p>Starting rating in each mode, using Glicko-2.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="how">
+  <div class="wrap">
+    <div class="shead"><div><span class="lbl">How it works</span><h2>Match, duel, then see where the time went</h2></div><p class="lede">Every duel follows the same three steps. Typical timings for a Sprint duel near 1400 are shown on each readout.</p></div>
+    <div class="mods">
+      <div class="panel screws mod reveal">
+        <div class="lcd"><div class="sweep"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="small">Range 1372 to 1452</div></div>
+        <div class="row"><h3>Matched near your rating</h3><span class="lbl">0:00</span></div>
+        <p>The search range widens every few seconds. After 8 seconds without a match, you can play a ghost: a labelled recording of a real player's run.</p>
+      </div>
+      <div class="panel screws mod reveal">
+        <div class="lcd"><div class="big glow">13-11</div><div class="small">You lead · 0:41 left</div></div>
+        <div class="row"><h3>The same questions, live</h3><span class="lbl">0:04</span></div>
+        <p>You see the other player's progress and they see yours. First to 20 correct wins, or the higher count after 90 seconds.</p>
+      </div>
+      <div class="panel screws mod reveal">
+        <div class="lcd"><div class="big" style="color:#4BE38D;text-shadow:0 0 14px rgba(75,227,141,.5)">+15</div><div class="small">Sprint 1412 → 1427</div></div>
+        <div class="row"><h3>A result that explains itself</h3><span class="lbl">1:34</span></div>
+        <p>The rating change with the maths behind it, time per question for both players, and your slowest question type.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="modes">
+  <div class="wrap">
+    <div class="shead"><div><span class="lbl">Modes</span><h2>Three duel modes, each with its own rating</h2></div><p class="lede">Speed, planning and memory are different skills, so Sprint, Reach and Recall each keep a separate rating and division.</p></div>
+    <div class="modes">
+      <div class="panel mode reveal">
+        <div class="lcd"><div class="s-expr">47×6<small>= 28_</small></div></div>
+        <div class="body"><h3>Sprint</h3><p>Addition, subtraction, multiplication and division, scaled to both players' ratings.</p>
+          <div class="specrow"><span class="chip">90 s</span><span class="chip">First to 20</span><span class="chip">1 s lock</span></div></div>
+      </div>
+      <div class="panel mode reveal">
+        <div class="lcd"><div class="r-wrap"><div class="t">467</div><div class="tiles"><span class="key o">75</span><span class="key o">6</span><span class="key">25</span><span class="key">8</span><span class="key">3</span></div></div></div>
+        <div class="body"><h3>Reach</h3><p>Hit the target exactly with + − × ÷, using each number once.</p>
+          <div class="specrow"><span class="chip">Best of 5</span><span class="chip">40 s rounds</span></div></div>
+      </div>
+      <div class="panel mode reveal">
+        <div class="lcd"><div class="rc"><span>17</span><span>8</span><span>34</span><span>9</span></div></div>
+        <div class="body"><h3>Recall</h3><p>Numbers flash one at a time. Type their sum before the next round speeds up.</p>
+          <div class="specrow"><span class="chip">Sudden death</span><span class="chip">17+8+34+9 = 68</span></div></div>
+      </div>
+    </div>
+    <div class="extras">
+      <div class="panel extra reveal"><div><h3>The daily puzzle</h3><p>One Reach puzzle a day, the same for everyone, plus five Sprint questions. Results share as a grid that shows your path without the answer.</p></div>
+        <div class="lcd share"><i class="o"></i><i class="o"></i><i class="w"></i><i></i><i></i><i class="o"></i><i class="w"></i><i class="o"></i><i class="w"></i><i></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="w"></i><i class="w"></i></div></div>
+      <div class="panel extra reveal"><div><h3>Friend rooms</h3><p>Share a six-letter code. The host picks mode, length and whether it's rated.</p></div>
+        <div class="codekeys"><span class="key">K</span><span class="key">Q</span><span class="key">7</span><span class="key">M</span><span class="key">2</span><span class="key o">P</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="ratings">
+  <div class="wrap">
+    <div class="shead"><div><span class="lbl">Ratings and leagues</span><h2>A rating with its working shown</h2></div><p class="lede">Each mode uses Glicko-2 from 1200. It moves quickly over your first ten duels and shows a ? until then. Weekly leagues of 30 move the top seven up a division on Sunday night and the bottom five down.</p></div>
+    <div class="rate">
+      <div class="panel rpanel reveal">
+        <div class="lcd">
+          <div class="rtop"><div><div class="lbl" style="color:rgba(255,255,255,.45)">Sprint rating</div><div class="n" style="margin-top:10px">1427</div></div><div class="meta"><span class="up">+15 last duel</span><br>Deviation <b>55</b><br>Peak <b>1441</b></div></div>
+          <svg class="dotchart" id="dotchart" viewBox="0 0 600 150" width="100%" height="150"></svg>
+        </div>
+        <div class="rmath"><div>Opponent<b>1418</b></div><div>Expected<b>0.46</b></div><div>Result<b>Win 20–16</b></div><div>Change<b style="color:var(--orange)">+15</b></div></div>
+        <div class="divs"><span>Copper &lt;1000</span><span>Bronze 1000</span><span>Silver 1200</span><span class="on">Gold 1400</span><span>Platinum 1600</span><span>Diamond 1800</span></div>
+      </div>
+      <div class="receipt reveal">
+        <div class="hd"><b>Gold league</b><span>Week 51 · 30 players · ends Sun 21:00</span></div>
+        <div class="ln"><span>01</span><span>haruto</span><span>612</span></div>
+        <div class="ln"><span>02</span><span>priya.v</span><span>580</span></div>
+        <div class="ln"><span>03</span><span>tomasz.r</span><span>551</span></div>
+        <div class="ln"><span>04</span><span>lena.m</span><span>530</span></div>
+        <div class="ln me"><span>05</span><span>amara_o (you)</span><span>514</span></div>
+        <div class="ln"><span>06</span><span>sam_okafor</span><span>498</span></div>
+        <div class="ln"><span>07</span><span>noor.r</span><span>471</span></div>
+        <div class="cut">PROMOTION TO PLATINUM</div>
+        <div class="ln"><span>08</span><span>devon_ok</span><span>466</span></div>
+        <div class="ln"><span>09</span><span>ines.c</span><span>452</span></div>
+        <div class="ft">Points come from duels and the daily.<br>Ghost duels count for half.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="fair">
+  <div class="wrap">
+    <div class="shead"><div><span class="lbl">Fair play</span><h2>The same rules for every player</h2></div></div>
+    <div class="fair">
+      <div class="panel rule reveal"><span class="key ic"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3.5v11L14 9z" fill="currentColor"/></svg></span><h3>Play before signing up</h3><p>Your first duel needs no account or payment. Create one afterwards to keep the rating.</p></div>
+      <div class="panel rule reveal"><span class="key ic" style="box-shadow:inset 0 -5px 0 rgba(20,21,24,.07),0 0 0 1.5px var(--ink) inset,0 3px 0 #C9CCD2;background:repeating-linear-gradient(135deg,#fff 0 6px,#F1F2F4 6px 12px)"><span class="mono" style="font-size:12px;font-weight:600">GH</span></span><h3>Ghosts are labelled</h3><p>A recorded run is marked as a ghost on every screen and counts for half the rating change.</p></div>
+      <div class="panel rule reveal"><span class="key ic"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m5 15 10-10"/></svg></span><h3>Nothing rated is for sale</h3><p>No paid freezes, boosts or skips. Freezes are earned, and Pro never changes a rating.</p></div>
+      <div class="panel rule reveal"><span class="key ic"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 1.5 2 4.5v5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9v-5z"/><path d="m6 10 2 2 4-4" stroke-linecap="round"/></svg></span><h3>Checks on the server</h3><p>Solve times are checked for plausibility, and a person reviews reports before any ban.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="pricing">
+  <div class="wrap">
+    <div class="shead"><div><span class="lbl">Pricing</span><h2>Free to play, Pro for practice</h2></div><p class="lede">All three modes, the daily and leagues are free with no daily limit. Pro adds history, analysis and practice plans.</p></div>
+    <div class="plans">
+      <div class="panel plan reveal">
+        <div class="nm"><b>Free</b></div>
+        <div class="pr"><span class="a">$0</span><span>always</span></div>
+        <p class="d">Everything you need to play and climb.</p>
+        <ul><li>Sprint, Reach and Recall, rated and unrated, with no limit</li><li>The daily puzzle and the weekly league</li><li>Friends, and rooms for up to 4 players</li><li>Result screen with time per question and rating maths</li><li>Streak freezes, earned by playing</li></ul>
+        <a class="key kbtn" href="#download">Play now</a>
+      </div>
+      <div class="plan pro reveal">
+        <div class="nm"><b>Pro</b><div class="bill" id="bill"><button class="on" data-p="m">Monthly</button><button data-p="y">Yearly</button></div></div>
+        <div class="pr"><span class="a" id="amt">$5.99</span><span id="per">per month</span></div>
+        <p class="d">7-day free trial, started from inside the app when you choose. Cancel in your store settings.</p>
+        <ul><li>Full duel history with trends per question type</li><li>Practice plans built from your slowest question types</li><li>The archive of every past daily</li><li>Rooms for up to 8 players with custom settings</li><li>Profile themes</li></ul>
+        <a class="key o kbtn" href="#download">Start in the app</a>
+      </div>
+    </div>
+    <p class="pnote">No ads on either plan. Nothing that affects a rating is for sale.</p>
+  </div>
+</section>
+
+<section class="dl" id="download">
+  <div class="wrap">
+    <div>
+      <span class="lbl" style="color:rgba(255,255,255,.5)">Download</span>
+      <h2 style="margin-top:18px">Play your first duel</h2>
+      <p>Sumu is on iPhone and Android. Your first duel also runs in the browser, and you only need an account to keep the rating.</p>
+      <div class="badges">
+        <a class="badge" href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+        <a class="badge" href="#"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M1.2.6 12.4 12 1.2 23.4c-.4-.2-.7-.7-.7-1.3V1.9c0-.6.3-1.1.7-1.3z" fill="#2FBEFF"/><path d="M16 8.3 12.4 12 1.2.6c.2-.1.6-.1.9.1z" fill="#3DDC84"/><path d="M16 15.7 2.1 23.3c-.3.2-.7.2-.9.1L12.4 12z" fill="#FF3D57"/><path d="m16 8.3 4.2 2.4c1 .6 1 2 0 2.6L16 15.7 12.4 12z" fill="#FFC928"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+      </div>
+    </div>
+    <div class="bigkeys">
+      <span class="key g">4</span><span class="key g">6</span><span class="key g">7</span>
+      <a class="key o wide" href="#" style="height:96px">Play in your browser <svg width="20" height="20" viewBox="0 0 20 20"><path d="M6 4v12l10-6z" fill="currentColor"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><a class="logo" href="#"><span class="mk"><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i><i class="o"></i><i></i></span>sumu</a><p class="about">Live mental-maths duels with a rating for each mode, a daily puzzle and weekly leagues.</p></div>
+      <div><h5>Product</h5><ul><li>Modes</li><li>Daily puzzle</li><li>Leagues</li><li>Pricing</li></ul></div>
+      <div><h5>Company</h5><ul><li>About</li><li>Fair play policy</li><li>Contact</li></ul></div>
+      <div><h5>Legal</h5><ul><li>Terms</li><li>Privacy</li><li>Community rules</li></ul></div>
+    </div>
+    <div class="bot"><span>© 2026 Sumu</span><span>Players and results on this page are examples.</span></div>
+  </div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+  // dot-matrix rating chart
+  (() => {
+    const svg = document.getElementById("dotchart");
+    const cols = 60, rows = 15, W = 600, H = 150, cw = W / cols, ch = H / rows;
+    const pts = [1262,1270,1281,1276,1290,1302,1298,1310,1318,1309,1322,1335,1331,1340,1338,1352,1347,1360,1356,1349,1362,1370,1366,1378,1372,1365,1371,1384,1390,1386,1380,1392,1399,1395,1404,1398,1391,1397,1406,1412,1408,1419,1425,1431,1441,1436,1428,1420,1415,1409,1402,1398,1404,1410,1416,1405,1399,1406,1412,1427];
+    const lo = 1250, hi = 1450;
+    let out = "";
+    for (let c = 0; c < cols; c++) {
+      const v = pts[c], lvl = Math.round((v - lo) / (hi - lo) * (rows - 1));
+      for (let r = 0; r < rows; r++) {
+        const y = H - (r + .5) * ch, x = (c + .5) * cw;
+        const on = r === lvl, under = r < lvl;
+        const fill = on ? (c === cols - 1 ? "#FFB08F" : "#FF5A1F") : under ? "rgba(255,90,31,.16)" : "rgba(255,255,255,.06)";
+        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 3.4 : 2.6}" fill="${fill}"${on ? ' filter="url(#gl)"' : ""}/>`;
+      }
+    }
+    svg.innerHTML = `<defs><filter id="gl" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` + out;
+  })();
+
+  document.querySelectorAll("#bill button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#bill button").forEach(x => x.classList.toggle("on", x === b));
+    const y = b.dataset.p === "y";
+    document.getElementById("amt").textContent = y ? "$39.99" : "$5.99";
+    document.getElementById("per").textContent = y ? "per year, about $3.33 a month" : "per month";
+  });
+
+  SU.runDuel({
+    expr: "hExpr", ans: "hAns", you: "hYou", opp: "hOpp", segYou: "hSegYou", segOpp: "hSegOpp",
+    timer: "hTimer", combo: "hComboT", comboEl: "hCombo", last: "hLast", pad: "hPad",
+    onDraw: ({ combo }) => { document.getElementById("hPips").innerHTML = Array.from({length: 5}, (_, i) => `<i class="${i < combo ? "on" : ""}"></i>`).join(""); }
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
