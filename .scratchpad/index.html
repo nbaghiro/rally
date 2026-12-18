@@ -6,7 +6,7 @@
 <title>Duels: design directions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Archivo:wdth,wght@125,800&family=Newsreader:opsz,wght@72,500&family=Inter+Tight:wght@700&family=Rubik:wght@700&family=Funnel+Display:wght@800&family=Saira:ital,wdth,wght@1,125,900&family=Outfit:wght@250&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Archivo:wdth,wght@125,800&family=Newsreader:opsz,wght@72,500&family=Inter+Tight:wght@700&family=Rubik:wght@700&family=Funnel+Display:wght@800&family=Saira:ital,wdth,wght@1,125,900&family=Outfit:wght@250&family=Kanit:ital,wght@1,900&family=Barlow:ital,wght@1,900&family=Red+Hat+Display:ital,wght@1,900&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #F5F6F8; --panel: #FFFFFF; --ink: #14161A; --muted: #646A76; --line: #E3E6EC; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -90,8 +90,8 @@
 
 <section class="intro">
   <div>
-    <h1>Seven directions to compare</h1>
-    <p>The three round 2 originals, two variations that take Sumu further from its hardware references, and two new directions. Each has its own name, type, palette and layout logic, and each hero runs a live duel. Pick one to preview the marketing site and seven app screens below. Everything is drawn in HTML, CSS and SVG with Google Fonts.</p>
+    <h1>Directions to compare</h1>
+    <p>The three round 2 originals, two variations that take Sumu further from its hardware references, two new directions, and four variations of Pounce that keep its layout and motion but change the name, logo, palette and type. Each has its own name, type, palette and layout logic, and each hero runs a live duel. Pick one to preview the marketing site and seven app screens below. Everything is drawn in HTML, CSS and SVG with Google Fonts.</p>
   </div>
   <a class="arch" href="archive/round1/index.html">Round 1, archived
     <svg width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></a>
@@ -138,8 +138,23 @@
     { group: 2, slug: "remainder", name: "Remainder", letter: "G", wm: `<span style="font-family:Outfit;font-weight:250;letter-spacing:-.02em">remainder</span>`,
       line: "Calm focus. Soft sage, lavender and peach washes, frosted glass, thin numerals and a breathing ring timer.",
       type: "Outfit · Figtree", colors: ["#F7F8FA", "#1D2230", "#6E5FD3", "#E58A67", "#5FA386"] },
+    { group: 3, slug: "pounce", name: "Pounce", letter: "F", wm: `<span style="font-family:Saira;font-style:italic;font-stretch:125%;font-weight:900;letter-spacing:-.02em">POUNCE</span>`,
+      line: "The original, for comparison. Sporty and kinetic. White base, pink for you and electric blue for them, angled cuts, speed stripes and italic wide type.",
+      type: "Saira · DM Sans · DM Mono", colors: ["#FFFFFF", "#FF3D6E", "#2747FF", "#FFD23F", "#0D0F1A"] },
+    { group: 3, slug: "nightrun", name: "Nightrun", letter: "F2", wm: `<span style="font-family:'Exo 2';font-style:italic;font-weight:900;letter-spacing:-.02em">night<span style="color:#E0A82E">run</span></span>`,
+      line: "Pounce at night. Deep navy, moon gold for the brand, orange for you and cyan for them, with glowing bars and a crescent mark.",
+      type: "Exo 2 · Manrope · JetBrains Mono", colors: ["#0A0E22", "#FFC94A", "#FF6B3D", "#3DD8FF", "#141A36"] },
+    { group: 3, slug: "rally", name: "Rally", letter: "F3", wm: `<span style="font-family:Kanit;font-style:italic;font-weight:900;letter-spacing:-.01em">RALLY</span>`,
+      line: "Pounce with one signature colour. Red-orange for you, hatched ink for them, sharp corners and paired-line stripes.",
+      type: "Kanit · Manrope · JetBrains Mono", colors: ["#FFFFFF", "#FF4A1A", "#111111", "#FFE3D9", "#F2F2F2"] },
+    { group: 3, slug: "scorch", name: "Scorch", letter: "F4", wm: `<span style="font-family:'Red Hat Display';font-style:italic;font-weight:900;letter-spacing:-.02em">scorch</span>`,
+      line: "Pounce, warmer. Tangerine for you, magenta-red for them, a gold-to-magenta sunset brand and a slatted sun mark.",
+      type: "Red Hat Display · Red Hat Text · Red Hat Mono", colors: ["#FFF8F5", "#FF6A1A", "#C8155C", "#FFC12E", "#2A0F1E"] },
+    { group: 3, slug: "riptide", name: "Riptide", letter: "F5", wm: `<span style="font-family:Barlow;font-style:italic;font-weight:900;letter-spacing:-.02em">riptide</span>`,
+      line: "Pounce, cooler and fresher. Aqua brand, cobalt for you and navy for them on white and ice, wave-crest mark.",
+      type: "Barlow · Manrope · JetBrains Mono", colors: ["#FFFFFF", "#14D9C4", "#2D4BFF", "#0E3550", "#EEF5F7"] },
   ];
-  const groups = [["Round 2 originals", "Twosum, Tenfold and Sumu"], ["Sumu variations", "Same tactile idea, pushed somewhere more ownable"], ["New directions", "Unlike anything above"]];
+  const groups = [["Round 2 originals", "Twosum, Tenfold and Sumu"], ["Sumu variations", "Same tactile idea, pushed somewhere more ownable"], ["New directions", "Unlike anything above"], ["Pounce variations", "Same structure and motion as Pounce, with new names, palettes, type and logos"]];
   const rail = document.getElementById("rail");
   const view = document.getElementById("view");
   const open = document.getElementById("open");
@@ -171,7 +186,7 @@
   function select(i) { current = (i + dirs.length) % dirs.length; render(); }
   function render() {
     const d = dirs[current];
-    cards.forEach((c, i) => c.classList.toggle("on", i === current));
+    cards.forEach((c, i) => c.classList.toggle("on", dirs[i].slug === d.slug));
     document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.view === page));
     const url = `${d.slug}/${page}.html`;
     if (!view.src.endsWith(url)) view.src = url;
