@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapsum: app screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--cobalt:#2440F0;--c2:#1B33D6;--c3:#3A55FF;--c4:#4A63FF;--tang:#FF8A1F;--pink:#FF6FB5;--mint:#3FE0B0;--navy:#0B1460;--sun:#FFD84D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:#0B1460;color:#fff;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+a{color:inherit;text-decoration:none}
+.D{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-0.025em}
+.review{position:sticky;top:0;z-index:50;background:#060C3D;color:#C9D2FF;font-size:13px;display:flex;align-items:center;justify-content:space-between;padding:8px 20px}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:99px;padding:3px}
+.seg a{padding:5px 14px;border-radius:99px;font-weight:600}
+.seg a.on{background:#fff;color:var(--navy)}
+.intro{max-width:1500px;margin:0 auto;padding:56px 40px 10px;display:flex;justify-content:space-between;align-items:end;gap:40px}
+.intro h1{font-size:52px;line-height:1}
+.intro p{max-width:520px;color:#C9D2FF;font-size:17px;line-height:1.55}
+.board{max-width:1640px;margin:0 auto;padding:40px 40px 100px;display:flex;flex-wrap:wrap;justify-content:center;gap:56px 44px}
+figure{display:flex;flex-direction:column;align-items:center;gap:18px}
+figcaption{text-align:center;font-size:14px;color:#C9D2FF;max-width:340px;line-height:1.45}
+figcaption b{display:block;color:#fff;font-size:16px;margin-bottom:3px}
+
+/* phone */
+.ph{width:375px;height:812px;border-radius:54px;background:#000;padding:11px;box-shadow:0 30px 70px rgba(0,0,0,.45), inset 0 0 0 2px #2a2f55}
+.sc{width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--cobalt);position:relative;display:flex;flex-direction:column}
+.isl{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:5}
+.sb{height:54px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:700;font-size:15px}
+.sb .r{display:flex;gap:6px;align-items:center}
+.body{flex:1;padding:6px 18px 0;overflow:hidden;position:relative}
+.tabbar{flex:none;height:84px;background:var(--c2);display:flex;justify-content:space-around;padding:12px 10px 0;font-size:11px;font-weight:600;color:#9FAEFF}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:5px}
+.tabbar .on{color:#fff}
+.tabbar svg{width:24px;height:24px}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:9px;background:rgba(255,255,255,.85);z-index:6}
+
+.row{display:flex;align-items:center;justify-content:space-between}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:700}
+.av{border-radius:50%;display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;color:var(--navy);flex:none}
+.card{background:#fff;color:var(--navy);border-radius:24px;padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;font-weight:700;font-size:16px;height:54px}
+.btn.tang{background:var(--tang);color:var(--navy);box-shadow:0 5px 0 #B35300}
+.btn.white{background:#fff;color:var(--navy);box-shadow:0 5px 0 #0B1460}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.muted{color:#BCC6FF}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Pip: small tangerine blob, happy -->
+    <symbol id="pip-happy" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="113" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <path d="M60 22c26 0 44 18 44 44 0 26-18 44-44 44S16 92 16 66c0-26 18-44 44-44z" fill="#FF8A1F"/>
+      <path d="M60 22c14 0 26 6 34 15-10-4-22-5-34-2-14 3-26 10-34 20 2-19 16-33 34-33z" fill="#FFA552"/>
+      <ellipse cx="18" cy="74" rx="8" ry="11" fill="#FF8A1F" transform="rotate(25 18 74)"/>
+      <ellipse cx="103" cy="62" rx="8" ry="12" fill="#FF8A1F" transform="rotate(-40 103 62)"/>
+      <circle cx="47" cy="62" r="5.5" fill="#0B1460"/><circle cx="73" cy="62" r="5.5" fill="#0B1460"/>
+      <circle cx="49" cy="60" r="1.6" fill="#fff"/><circle cx="75" cy="60" r="1.6" fill="#fff"/>
+      <path d="M50 76q10 9 20 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="74" r="5" fill="#FF6FB5" opacity=".7"/><circle cx="82" cy="74" r="5" fill="#FF6FB5" opacity=".7"/>
+    </symbol>
+    <!-- Pip cheering: arms up, eyes closed -->
+    <symbol id="pip-cheer" viewBox="0 0 120 130">
+      <ellipse cx="60" cy="124" rx="32" ry="5" fill="#0B1460" opacity=".18"/>
+      <ellipse cx="18" cy="36" rx="8" ry="14" fill="#FF8A1F" transform="rotate(-25 18 36)"/>
+      <ellipse cx="102" cy="36" rx="8" ry="14" fill="#FF8A1F" transform="rotate(25 102 36)"/>
+      <path d="M60 32c26 0 44 18 44 44 0 26-18 44-44 44S16 102 16 76c0-26 18-44 44-44z" fill="#FF8A1F"/>
+      <path d="M60 32c14 0 26 6 34 15-10-4-22-5-34-2-14 3-26 10-34 20 2-19 16-33 34-33z" fill="#FFA552"/>
+      <path d="M41 72q6-7 12 0M67 72q6-7 12 0" stroke="#0B1460" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M46 84q14 16 28 0z" fill="#0B1460"/>
+      <path d="M53 90q7 4 14 0" stroke="#FF6FB5" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- Tally: tall mint blob, calm -->
+    <symbol id="tally-calm" viewBox="0 0 110 170">
+      <ellipse cx="55" cy="164" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <path d="M55 10c24 0 40 18 40 44v68c0 22-17 38-40 38s-40-16-40-38V54c0-26 16-44 40-44z" fill="#3FE0B0"/>
+      <path d="M55 10c18 0 31 10 37 26-12-8-28-10-42-6-14 4-25 13-33 24 1-25 17-44 38-44z" fill="#6FF0C8"/>
+      <ellipse cx="14" cy="100" rx="7" ry="14" fill="#3FE0B0" transform="rotate(12 14 100)"/>
+      <ellipse cx="96" cy="100" rx="7" ry="14" fill="#3FE0B0" transform="rotate(-12 96 100)"/>
+      <path d="M38 62q5 4 10 0M62 62q5 4 10 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M48 78q7 5 14 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="33" cy="74" r="5" fill="#FF6FB5" opacity=".5"/><circle cx="77" cy="74" r="5" fill="#FF6FB5" opacity=".5"/>
+    </symbol>
+    <!-- Tally waving/alert -->
+    <symbol id="tally-wave" viewBox="0 0 120 170">
+      <ellipse cx="60" cy="164" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <ellipse cx="108" cy="48" rx="7" ry="15" fill="#3FE0B0" transform="rotate(20 108 48)"/>
+      <path d="M60 10c24 0 40 18 40 44v68c0 22-17 38-40 38s-40-16-40-38V54c0-26 16-44 40-44z" fill="#3FE0B0"/>
+      <path d="M60 10c18 0 31 10 37 26-12-8-28-10-42-6-14 4-25 13-33 24 1-25 17-44 38-44z" fill="#6FF0C8"/>
+      <ellipse cx="19" cy="102" rx="7" ry="14" fill="#3FE0B0" transform="rotate(12 19 102)"/>
+      <circle cx="47" cy="62" r="5" fill="#0B1460"/><circle cx="73" cy="62" r="5" fill="#0B1460"/>
+      <circle cx="49" cy="60" r="1.5" fill="#fff"/><circle cx="75" cy="60" r="1.5" fill="#fff"/>
+      <ellipse cx="60" cy="80" rx="6" ry="7" fill="#0B1460"/>
+    </symbol>
+    <!-- Tally sulking -->
+    <symbol id="tally-sulk" viewBox="0 0 110 170">
+      <ellipse cx="55" cy="164" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <path d="M55 22c24 0 40 16 40 40v60c0 22-17 38-40 38s-40-16-40-38V62c0-24 16-40 40-40z" fill="#3FE0B0"/>
+      <path d="M55 22c18 0 31 9 37 24-12-8-28-9-42-5-14 4-25 12-33 22 1-23 17-41 38-41z" fill="#6FF0C8"/>
+      <ellipse cx="17" cy="116" rx="7" ry="13" fill="#3FE0B0" transform="rotate(-8 17 116)"/>
+      <ellipse cx="93" cy="116" rx="7" ry="13" fill="#3FE0B0" transform="rotate(8 93 116)"/>
+      <path d="M36 66l12 4M74 66l-12 4" stroke="#0B1460" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="43" cy="76" r="4.5" fill="#0B1460"/><circle cx="67" cy="76" r="4.5" fill="#0B1460"/>
+      <path d="M47 94q8-6 16 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 2 .8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="#3FE0B0" d="M4 2.5l10.4 10.2L4 22.8c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1z"/><path fill="#FF8A1F" d="M17.8 9.4L14.4 12.7 4 2.5c.2-.1.6-.1.9.1z"/><path fill="#FF6FB5" d="M17.8 16l-12.9 6.8c-.3.2-.6.2-.9.1l10.4-10.2z"/><path fill="#FFD84D" d="M20.6 11l-2.8-1.6-3.4 3.3 3.4 3.3 2.8-1.6c.9-.6.9-2.8 0-3.4z"/></symbol>
+  </defs>
+</svg>
+<div class="review">
+  <a href="../index.html">← All directions</a>
+  <div class="seg"><a href="index.html">Site</a><a class="on" href="app.html">App screens</a></div>
+  <span>Direction: Snapsum, arcade pop</span>
+</div>
+
+<div class="intro">
+  <h1 class="D">Snapsum app, core screens</h1>
+  <p>Seven screens from one session: open the app, find a match, play a Sprint duel, read the result, do the daily, check the league and look at the profile.</p>
+</div>
+
+<div class="board">
+
+<!-- 1 HOME -->
+<figure>
+<div class="ph"><div class="sc"><div class="isl"></div>
+  <div class="sb"><span>9:41</span><span class="r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/></svg></span></div>
+  <div class="body">
+    <div class="row" style="margin-top:4px">
+      <div style="display:flex;gap:10px;align-items:center"><div class="av" style="width:42px;height:42px;background:var(--tang)">S</div><div><div style="font-size:13px" class="muted">Good morning</div><div style="font-weight:700;font-size:17px">sam.ok</div></div></div>
+      <div style="display:flex;gap:6px"><span class="chip" style="background:var(--sun);color:var(--navy)">🔥 23</span><span class="chip" style="background:rgba(255,255,255,.14)">◆ 2</span></div>
+    </div>
+    <div style="margin-top:18px;background:var(--tang);color:var(--navy);border-radius:28px;padding:20px;position:relative;overflow:hidden;height:184px">
+      <div class="lbl" style="opacity:.7">Quick play</div>
+      <div class="D" style="font-size:34px;line-height:1;margin-top:6px">Sprint duel</div>
+      <div style="font-size:14px;margin-top:6px;max-width:170px">90 seconds, first to 20. Your rating 1412.</div>
+      <div style="position:absolute;left:20px;bottom:18px;background:var(--navy);color:#fff;border-radius:99px;padding:11px 22px;font-weight:700;font-size:15px">Play</div>
+      <div style="position:absolute;right:-30px;bottom:-40px;width:180px;height:180px;border-radius:50%;background:#FFD84D"></div><svg style="position:absolute;right:-6px;bottom:-4px;width:140px;height:140px" viewBox="0 0 120 120"><use href="#pip-happy"/></svg>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+      <div style="background:var(--mint);color:var(--navy);border-radius:24px;padding:16px;height:118px;position:relative">
+        <div class="D" style="font-size:24px">Reach</div><div style="font-size:13px;margin-top:2px">Best of 5</div>
+        <div style="position:absolute;bottom:14px;left:16px;font-weight:700;font-size:15px">1386</div>
+        <div style="position:absolute;right:12px;bottom:12px;display:flex;gap:3px"><span style="width:20px;height:24px;background:#fff;border-radius:6px;font-size:11px;font-weight:800;display:grid;place-items:center">7</span><span style="width:20px;height:24px;background:#fff;border-radius:6px;font-size:11px;font-weight:800;display:grid;place-items:center">25</span></div>
+      </div>
+      <div style="background:var(--pink);color:var(--navy);border-radius:24px;padding:16px;height:118px;position:relative">
+        <div class="D" style="font-size:24px">Recall</div><div style="font-size:13px;margin-top:2px">Sudden death</div>
+        <div style="position:absolute;bottom:14px;left:16px;font-weight:700;font-size:15px">1290</div>
+        <div class="D" style="position:absolute;right:14px;bottom:6px;font-size:40px;opacity:.35">+8</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px;display:flex;gap:14px;align-items:center">
+      <div style="width:52px;height:52px;border-radius:16px;background:var(--sun);display:grid;place-items:center" class="D"><span style="font-size:22px">#214</span></div>
+      <div style="flex:1"><div style="font-weight:700;font-size:15px">Daily puzzle</div><div style="font-size:13px;color:#4C58A8">Reach 737 · 9,412 players so far</div></div>
+      <div style="font-weight:700;font-size:20px">›</div>
+    </div>
+    <div class="card" style="margin-top:12px;background:var(--c3);color:#fff">
+      <div class="row"><div style="font-weight:700;font-size:15px">Gold league</div><div class="muted" style="font-size:13px">Ends in 2d 14h</div></div>
+      <div class="row" style="margin-top:10px;font-size:14px"><span>You're 6th of 30</span><span style="color:var(--mint);font-weight:700">Promotion zone</span></div>
+      <div class="bar" style="margin-top:8px"><i style="width:80%;background:var(--mint)"></i></div>
+    </div>
+    <div class="row" style="margin-top:14px;font-size:13px"><span class="muted">Friends online</span><span style="display:flex;align-items:center;gap:-6px"><span class="av" style="width:26px;height:26px;background:var(--pink);font-size:11px;border:2px solid #2440F0">L</span><span class="av" style="width:26px;height:26px;background:var(--mint);font-size:11px;border:2px solid #2440F0;margin-left:-8px">D</span><span class="av" style="width:26px;height:26px;background:var(--sun);font-size:11px;border:2px solid #2440F0;margin-left:-8px">K</span><b style="margin-left:8px">Challenge</b></span></div>
+  </div>
+  <div class="tabbar">
+    <div class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="#fff"/></svg>Play</div>
+    <div><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M9 12h6M12 9v6" stroke="#9FAEFF" stroke-width="2" stroke-linecap="round"/></svg>Daily</div>
+    <div><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM12 14v4M8 20h8" fill="none" stroke="#9FAEFF" stroke-width="2" stroke-linecap="round"/></svg>League</div>
+    <div><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" fill="none" stroke="#9FAEFF" stroke-width="2"/><circle cx="16" cy="10" r="2.5" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M3 19c1-3 3-5 6-5s5 2 6 5" fill="none" stroke="#9FAEFF" stroke-width="2"/></svg>Rooms</div>
+    <div><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="#9FAEFF" stroke-width="2"/></svg>Profile</div>
+  </div>
+  <div class="home-ind"></div>
+</div></div>
+<figcaption><b>1. Home</b>Quick play goes straight to your main mode. Streak, earned freezes, the daily and your league position sit underneath.</figcaption>
+</figure>
+
+<!-- 2 MATCHMAKING -->
+<figure>
+<div class="ph"><div class="sc"><div class="isl"></div>
+  <div class="sb"><span>9:41</span><span class="r"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/></svg></span></div>
+  <div class="body" style="display:flex;flex-direction:column;align-items:center;text-align:center">
+    <div class="row" style="width:100%"><span style="font-size:26px">×</span><span class="chip" style="background:rgba(255,255,255,.14)">Sprint · Rated</span><span style="width:20px"></span></div>
+    <div style="position:relative;width:290px;height:250px;margin-top:22px">
+      <svg viewBox="0 0 290 250" style="position:absolute;inset:0"><circle cx="145" cy="125" r="118" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2"/><circle cx="145" cy="125" r="88" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="6 8"/><circle cx="145" cy="125" r="58" fill="rgba(255,255,255,.08)"/></svg>
+      <svg style="position:absolute;left:95px;top:68px;width:100px;height:100px" viewBox="0 0 120 120"><use href="#pip-happy"/></svg>
+      <div class="av" style="position:absolute;left:8px;top:40px;width:34px;height:34px;background:var(--pink);font-size:13px;opacity:.6">A</div>
+      <div class="av" style="position:absolute;right:16px;top:90px;width:30px;height:30px;background:var(--mint);font-size:12px;opacity:.45">J</div>
+      <div class="av" style="position:absolute;left:40px;bottom:8px;width:28px;height:28px;background:var(--sun);font-size:12px;opacity:.4">R</div>
+      <span class="D" style="position:absolute;right:40px;top:8px;font-size:30px;color:var(--sun);transform:rotate(12deg)">÷</span>
+    </div>
+    <div class="D" style="font-size:30px;margin-top:8px">Finding a player</div>
+    <div class="muted" style="font-size:15px;margin-top:6px">Looking for ratings 1365 to 1460</div>
+    <div class="D" style="font-size:44px;margin-top:10px">0:08</div>
+    <div class="card" style="margin-top:16px;text-align:left;width:100%;position:relative;overflow:hidden">
+      <div class="row"><span class="chip" style="background:#EEF1FF;color:var(--navy)">👻 Ghost available</span><span style="font-size:12px;color:#4C58A8">Counts for half</span></div>
+      <div style="font-weight:700;font-size:16px;margin-top:10px">Nobody in range yet</div>
+      <div style="font-size:14px;line-height:1.45;color:#2B3580;margin-top:4px">You can race a recorded run by ravi_m (1419) from yesterday, or keep waiting for a live player.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+        <div class="btn tang" style="height:46px;font-size:15px">Race the ghost</div>
+        <div class="btn" style="height:46px;font-size:15px;background:#EEF1FF;color:var(--navy)">Keep waiting</div>
+      </div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div></div>
+<figcaption><b>2. Matchmaking</b>The rating window widens every few seconds. After 8 seconds a labelled ghost is offered; the live search keeps running behind it.</figcaption>
+</figure>
+
+<!-- 3 LIVE DUEL -->
+<figure>
+<div class="ph"><div class="sc" style="background:var(--c2)"><div class="isl"></div>
+  <div class="sb"><span>9:42</span><span class="r"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/></svg></span></div>
+  <div class="body" style="padding-top:2px">
+    <div class="row">
+      <div style="display:flex;gap:8px;align-items:center"><div class="av" style="width:38px;height:38px;background:var(--tang)">S</div><div style="font-size:12px"><b style="font-size:14px">You</b><br><span class="muted">1412</span></div></div>
+      <div style="text-align:center"><div class="D" style="font-size:28px;line-height:1">0:51</div><div class="lbl muted" style="font-size:9px">Sprint</div></div>
+      <div style="display:flex;gap:8px;align-items:center;text-align:right"><div style="font-size:12px"><b style="font-size:14px">noor.k</b><br><span class="muted">1438</span></div><div class="av" style="width:38px;height:38px;background:var(--mint)">N</div></div>
+    </div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      <div style="display:grid;grid-template-columns:1fr 34px;gap:10px;align-items:center"><div class="bar" style="height:12px"><i style="width:70%;background:var(--tang)"></i></div><b class="D" style="font-size:18px">14</b></div>
+      <div style="display:grid;grid-template-columns:1fr 34px;gap:10px;align-items:center"><div class="bar" style="height:12px"><i style="width:60%;background:var(--mint)"></i></div><b class="D" style="font-size:18px">12</b></div>
+    </div>
+    <div class="muted" style="font-size:12px;margin-top:6px;text-align:center">First to 20</div>
+    <div style="margin-top:16px;background:#fff;color:var(--navy);border-radius:30px;padding:24px 18px 18px;text-align:center;position:relative">
+      <div class="lbl" style="color:#5A67B8">Question 15</div>
+      <div class="D" style="font-size:64px;line-height:1.05;margin-top:8px">156 ÷ 12</div>
+      <div style="margin:14px auto 0;width:150px;height:58px;border-radius:16px;background:#EEF1FF;display:grid;place-items:center" class="D"><span style="font-size:36px;color:var(--cobalt)">1<span style="opacity:.25">_</span></span></div>
+      <div style="position:absolute;top:-12px;right:16px;background:var(--pink);color:var(--navy);font-weight:700;font-size:12px;border-radius:99px;padding:5px 10px">3 in a row</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px">
+      <div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">1</div><div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">2</div><div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">3</div>
+      <div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">4</div><div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">5</div><div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">6</div>
+      <div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">7</div><div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">8</div><div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">9</div>
+      <div class="btn ghost" style="height:62px;font-size:13px;border-radius:20px;background:transparent;color:#9FAEFF">−</div><div class="btn ghost D" style="height:62px;font-size:26px;border-radius:20px">0</div><div class="btn ghost" style="height:62px;font-size:22px;border-radius:20px">⌫</div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div></div>
+<figcaption><b>3. Live duel, Sprint</b>The answer submits as soon as it's correct, so there's no enter key. A wrong answer locks the keypad for one second.</figcaption>
+</figure>
+
+<!-- 4 RESULT -->
+<figure>
+<div class="ph"><div class="sc"><div class="isl"></div>
+  <div class="sb"><span>9:43</span><span class="r"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/></svg></span></div>
+  <div class="body">
+    <div style="position:relative;height:150px">
+      <span class="D" style="position:absolute;left:40px;top:4px;font-size:26px;color:var(--sun);transform:rotate(-14deg)">+</span>
+      <span class="D" style="position:absolute;left:140px;top:-6px;font-size:22px;color:var(--pink);transform:rotate(10deg)">×</span>
+      <span class="D" style="position:absolute;right:150px;top:30px;font-size:20px;color:var(--mint)">÷</span>
+      <svg style="position:absolute;left:30px;top:20px;width:120px;height:130px" viewBox="0 0 120 130"><use href="#pip-cheer"/></svg>
+      <svg style="position:absolute;right:30px;top:36px;width:72px;height:112px" viewBox="0 0 110 170"><use href="#tally-sulk"/></svg>
+      <div style="position:absolute;right:18px;top:12px;font-size:11px;font-weight:700" class="muted">noor.k</div>
+    </div>
+    <div style="text-align:center"><div class="D" style="font-size:38px;line-height:1">You won 20–16</div><div class="muted" style="font-size:14px;margin-top:6px">Sprint · rated · 1:14</div></div>
+    <div class="card" style="margin-top:14px">
+      <div class="row"><span style="font-weight:700">Sprint rating</span><span class="D" style="font-size:24px">1412 → <span style="color:#16A37C">1427</span></span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;font-size:12px;color:#4C58A8">
+        <div style="background:#EEF1FF;border-radius:12px;padding:8px"><b style="display:block;color:var(--navy);font-size:16px">46%</b>Expected</div>
+        <div style="background:#EEF1FF;border-radius:12px;padding:8px"><b style="display:block;color:var(--navy);font-size:16px">Win</b>Result</div>
+        <div style="background:#E0FAF1;border-radius:12px;padding:8px"><b style="display:block;color:#16A37C;font-size:16px">+15</b>Change</div>
+      </div>
+      <div style="font-size:12px;color:#4C58A8;margin-top:8px">You were expected to lose slightly against a 1438. Your rating is ±58 after 64 duels.</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><span style="font-weight:700">Seconds per question</span><span style="font-size:12px;color:#4C58A8"><b style="color:var(--tang)">●</b> You <b style="color:#3FE0B0">●</b> noor.k</span></div>
+      <svg viewBox="0 0 300 80" style="width:100%;height:80px;margin-top:8px">
+        <g id="bars"></g>
+      </svg>
+      <div style="font-size:13px;margin-top:6px;background:#FFF1E4;border-radius:12px;padding:8px 10px"><b>Slowest:</b> division by 12 to 16, 4.1s average. <u>Practise this</u></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <div class="btn ghost">Rematch</div><div class="btn white">Next duel</div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div></div>
+<figcaption><b>4. Result</b>The rating change shows its working: expected score, result and confidence. The timing chart compares every question and names the slowest type.</figcaption>
+</figure>
+
+<!-- 5 DAILY -->
+<figure>
+<div class="ph"><div class="sc"><div class="isl"></div>
+  <div class="sb"><span>9:44</span><span class="r"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/></svg></span></div>
+  <div class="body">
+    <div class="row"><span style="font-size:22px">‹</span><span style="font-weight:700">Daily #214 · 18 Dec</span><span class="D" style="font-size:18px">1:12</span></div>
+    <div style="margin-top:16px;background:var(--sun);color:var(--navy);border-radius:30px;padding:20px;text-align:center;position:relative;overflow:hidden">
+      <div class="lbl" style="opacity:.7">Reach the target</div>
+      <div class="D" style="font-size:84px;line-height:1">737</div>
+      <div style="font-size:13px;margin-top:4px">Use each tile once. + − × ÷</div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px">
+      <span class="D" style="width:58px;height:66px;border-radius:16px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.35);display:grid;place-items:center;font-size:24px;text-decoration:line-through">100</span>
+      <span class="D" style="width:58px;height:66px;border-radius:16px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.35);display:grid;place-items:center;font-size:24px;text-decoration:line-through">7</span>
+      <span class="D" style="width:58px;height:66px;border-radius:16px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:24px;box-shadow:0 5px 0 #0B1460">25</span>
+      <span class="D" style="width:58px;height:66px;border-radius:16px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.35);display:grid;place-items:center;font-size:24px;text-decoration:line-through">4</span>
+      <span class="D" style="width:58px;height:66px;border-radius:16px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.35);display:grid;place-items:center;font-size:24px;text-decoration:line-through">3</span>
+    </div>
+    <div style="display:grid;gap:8px;margin-top:16px">
+      <div class="row" style="background:var(--c3);border-radius:16px;padding:12px 16px;font-weight:700;font-size:18px"><span>100 × 7</span><span>= <span style="color:var(--mint)">700</span></span></div>
+      <div class="row" style="background:var(--c3);border-radius:16px;padding:12px 16px;font-weight:700;font-size:18px"><span>4 × 3</span><span>= <span style="color:var(--mint)">12</span></span></div>
+      <div class="row" style="background:var(--c3);border-radius:16px;padding:12px 16px;font-weight:700;font-size:18px;outline:2px dashed rgba(255,255,255,.35)"><span>700 + 12</span><span>= <span style="color:var(--mint)">712</span></span></div>
+      <div class="row" style="border-radius:16px;padding:12px 16px;font-weight:700;font-size:18px;border:2px dashed rgba(255,255,255,.3);color:#9FAEFF"><span>712 + 25</span><span>= ?</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px">
+      <div class="btn ghost D" style="height:52px;font-size:24px;border-radius:16px">+</div><div class="btn ghost D" style="height:52px;font-size:24px;border-radius:16px">−</div><div class="btn ghost D" style="height:52px;font-size:24px;border-radius:16px">×</div><div class="btn ghost D" style="height:52px;font-size:24px;border-radius:16px">÷</div>
+    </div>
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;padding:12px 14px">
+      <div style="display:grid;grid-template-columns:repeat(4,14px);gap:3px"><i style="height:14px;border-radius:3px;background:#3FE0B0"></i><i style="height:14px;border-radius:3px;background:#3FE0B0"></i><i style="height:14px;border-radius:3px;background:#FFD84D"></i><i style="height:14px;border-radius:3px;background:#3FE0B0"></i></div>
+      <div style="font-size:13px;flex:1"><b>Yesterday: solved in 1:48</b><br><span style="color:#4C58A8">Faster than 62% of players</span></div>
+      <span style="font-weight:700;font-size:13px;color:var(--cobalt)">Share</span>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div></div>
+<figcaption><b>5. Daily puzzle</b>Each step is shown as a line you can undo. The share card shows your steps as coloured squares and your time, without the numbers.</figcaption>
+</figure>
+
+<!-- 6 LEAGUE -->
+<figure>
+<div class="ph"><div class="sc"><div class="isl"></div>
+  <div class="sb"><span>9:45</span><span class="r"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/></svg></span></div>
+  <div class="body">
+    <div style="display:flex;gap:14px;align-items:center">
+      <svg width="62" height="70" viewBox="0 0 62 70"><path d="M31 2l27 12v22c0 16-12 28-27 32C16 64 4 52 4 36V14z" fill="#FFD84D"/><path d="M31 12l18 8v15c0 11-8 19-18 22-10-3-18-11-18-22V20z" fill="#FFB020"/><text x="31" y="44" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="20" fill="#0B1460">G</text></svg>
+      <div><div class="D" style="font-size:30px;line-height:1">Gold league</div><div class="muted" style="font-size:14px;margin-top:4px">Week 51 · ends Sunday 23:59</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center">
+      <div style="background:var(--c3);border-radius:16px;padding:10px"><div class="D" style="font-size:22px">6th</div><div class="muted" style="font-size:12px">of 30</div></div>
+      <div style="background:var(--c3);border-radius:16px;padding:10px"><div class="D" style="font-size:22px">398</div><div class="muted" style="font-size:12px">points</div></div>
+      <div style="background:var(--c3);border-radius:16px;padding:10px"><div class="D" style="font-size:22px">2d 14h</div><div class="muted" style="font-size:12px">left</div></div>
+    </div>
+    <div class="card" style="margin-top:14px;padding:8px 0">
+      <div id="league"></div>
+    </div>
+    <div style="font-size:12px;text-align:center;margin-top:10px" class="muted">Duel wins earn 20 points, the daily earns up to 30.</div>
+  </div>
+  <div class="tabbar">
+    <div><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="#9FAEFF" stroke-width="2"/></svg>Play</div>
+    <div><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M9 12h6M12 9v6" stroke="#9FAEFF" stroke-width="2" stroke-linecap="round"/></svg>Daily</div>
+    <div class="on"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM12 14v4M8 20h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>League</div>
+    <div><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" fill="none" stroke="#9FAEFF" stroke-width="2"/><circle cx="16" cy="10" r="2.5" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M3 19c1-3 3-5 6-5s5 2 6 5" fill="none" stroke="#9FAEFF" stroke-width="2"/></svg>Rooms</div>
+    <div><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="#9FAEFF" stroke-width="2"/></svg>Profile</div>
+  </div>
+  <div class="home-ind"></div>
+</div></div>
+<figcaption><b>6. Weekly league</b>Thirty players near your level. The top seven move up to Platinum on Sunday night; the bottom five move down.</figcaption>
+</figure>
+
+<!-- 7 PROFILE -->
+<figure>
+<div class="ph"><div class="sc"><div class="isl"></div>
+  <div class="sb"><span>9:46</span><span class="r"><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" stroke="#fff" fill="none" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/></svg></span></div>
+  <div class="body">
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="av" style="width:64px;height:64px;background:var(--tang);font-size:28px">S</div>
+      <div style="flex:1"><div class="D" style="font-size:26px;line-height:1">sam.ok</div><div class="muted" style="font-size:13px;margin-top:4px">64 rated duels since March</div></div>
+      <span style="font-size:20px">⚙︎</span>
+    </div>
+    <div style="margin-top:14px;background:var(--sun);color:var(--navy);border-radius:24px;padding:16px">
+      <div class="row"><div><div class="D" style="font-size:32px;line-height:1">23 days</div><div style="font-size:13px;margin-top:2px">Current streak · best 41</div></div><div class="chip" style="background:rgba(11,20,96,.1)">◆ 2 freezes</div></div>
+      <div id="cal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px"></div>
+      <div style="font-size:11px;margin-top:6px;opacity:.75">You earn a freeze every 7 days of streak.</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><span style="font-weight:700">Ratings</span><span style="font-size:12px;color:#4C58A8">Overall 1387</span></div>
+      <div style="display:grid;gap:8px;margin-top:10px;font-size:14px">
+        <div style="display:grid;grid-template-columns:70px 1fr 48px;align-items:center;gap:10px"><b>Sprint</b><div class="bar" style="background:#EEF1FF"><i style="width:72%;background:var(--tang)"></i></div><b style="text-align:right">1427</b></div>
+        <div style="display:grid;grid-template-columns:70px 1fr 48px;align-items:center;gap:10px"><b>Reach</b><div class="bar" style="background:#EEF1FF"><i style="width:64%;background:var(--mint)"></i></div><b style="text-align:right">1386</b></div>
+        <div style="display:grid;grid-template-columns:70px 1fr 48px;align-items:center;gap:10px"><b>Recall</b><div class="bar" style="background:#EEF1FF"><i style="width:50%;background:var(--pink)"></i></div><b style="text-align:right">1290</b></div>
+      </div>
+      <div style="font-size:11px;color:#4C58A8;margin-top:8px">Overall weights your duels: Sprint 50%, Reach 30%, Recall 20%.</div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:10px 14px">
+      <div style="font-weight:700;margin-bottom:4px">Recent duels</div>
+      <div class="row" style="font-size:13px;padding:6px 0;border-bottom:1px solid #EEF1FF"><span><b style="color:#16A37C">W</b> Sprint vs noor.k</span><span>20–16 · <b style="color:#16A37C">+15</b></span></div>
+      <div class="row" style="font-size:13px;padding:6px 0;border-bottom:1px solid #EEF1FF"><span><b style="color:#E2412E">L</b> Reach vs t.haddad</span><span>2–3 · <b style="color:#E2412E">−11</b></span></div>
+      <div class="row" style="font-size:13px;padding:6px 0"><span><b style="color:#16A37C">W</b> Sprint vs 👻 ravi_m</span><span>20–18 · <b style="color:#16A37C">+6</b></span></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="#9FAEFF" stroke-width="2"/></svg>Play</div>
+    <div><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M9 12h6M12 9v6" stroke="#9FAEFF" stroke-width="2" stroke-linecap="round"/></svg>Daily</div>
+    <div><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM12 14v4M8 20h8" fill="none" stroke="#9FAEFF" stroke-width="2" stroke-linecap="round"/></svg>League</div>
+    <div><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3" fill="none" stroke="#9FAEFF" stroke-width="2"/><circle cx="16" cy="10" r="2.5" fill="none" stroke="#9FAEFF" stroke-width="2"/><path d="M3 19c1-3 3-5 6-5s5 2 6 5" fill="none" stroke="#9FAEFF" stroke-width="2"/></svg>Rooms</div>
+    <div class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="#fff" stroke-width="2"/></svg>Profile</div>
+  </div>
+  <div class="home-ind"></div>
+</div></div>
+<figcaption><b>7. Profile and streak</b>A rating per mode, with the overall weighting spelled out. Ghost duels are marked in the history and moved the rating by half.</figcaption>
+</figure>
+
+</div>
+
+<script>
+// timing bars on result screen: [you, opponent] seconds for 20 questions
+const t=[[2.1,2.6],[1.8,2.2],[3.0,2.4],[2.2,2.9],[4.6,3.1],[1.9,2.0],[2.4,2.8],[3.8,3.0],[2.0,2.5],[1.7,2.3],[2.6,3.3],[4.1,3.4],[2.2,2.1],[1.9,2.7],[3.3,2.9],[2.0,2.6],[2.5,3.2],[1.8,2.4],[2.3,0],[2.1,0]];
+const g=document.getElementById('bars');let s='';
+t.forEach((p,i)=>{const x=i*15;const h1=p[0]*15,h2=p[1]*15;
+ s+=`<rect x="${x}" y="${75-h1}" width="6" height="${h1}" rx="2" fill="#FF8A1F"/>`;
+ if(p[1])s+=`<rect x="${x+7}" y="${75-h2}" width="6" height="${h2}" rx="2" fill="#3FE0B0"/>`;});
+s+='<line x1="0" y1="76" x2="300" y2="76" stroke="#DDE3FF"/>';g.innerHTML=s;
+
+// league table
+const L=[["1","lena_park","612","#FF6FB5"],["2","marco_v","577","#FFD84D"],["3","amira.s","540","#3FE0B0"],["4","tomasz","455","#FF8A1F"],["5","j.ishikawa","412","#FF6FB5"],["6","You","398","#FF8A1F",1],["7","dev.r","371","#3FE0B0"],["8","kofi.a","366","#FFD84D",0,1],["9","hanna_l","340","#FF6FB5"],["10","noor.k","322","#3FE0B0"]];
+let h='';L.forEach(r=>{
+ if(r[5])h+=`<div style="display:flex;align-items:center;gap:8px;padding:2px 14px;font-size:10px;font-weight:700;color:#16A37C;letter-spacing:.06em;text-transform:uppercase"><span style="flex:1;height:2px;background:#3FE0B0;border-radius:2px"></span>Promotion line<span style="flex:1;height:2px;background:#3FE0B0;border-radius:2px"></span></div>`;
+ h+=`<div style="display:flex;align-items:center;gap:10px;padding:7px 14px;${r[4]?'background:#FFF1E4;':''}font-size:14px"><b style="width:18px;color:#4C58A8">${r[0]}</b><span class="av" style="width:28px;height:28px;background:${r[3]};font-size:12px">${r[1][0].toUpperCase()}</span><span style="flex:1;font-weight:${r[4]?800:600}">${r[1]}</span><b>${r[2]}</b></div>`;});
+document.getElementById('league').innerHTML=h;
+
+// streak calendar: 4 weeks
+const c=document.getElementById('cal');let ch='';
+['M','T','W','T','F','S','S'].forEach(d=>ch+=`<div style="font-size:10px;text-align:center;font-weight:700;opacity:.6">${d}</div>`);
+for(let i=0;i<28;i++){const off=i<3; const frz=i==11; const today=i==25; const fut=i>25;
+ const bg=fut?'rgba(11,20,96,.08)':off?'rgba(11,20,96,.15)':frz?'#9FD8FF':'#0B1460';
+ ch+=`<div style="height:14px;border-radius:5px;background:${bg};${today?'outline:2px solid #FF8A1F;outline-offset:1px':''}"></div>`;}
+c.innerHTML=ch;
+</script>
+</body>
+</html>

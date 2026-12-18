@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbat · Mental maths duels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,100&family=Nunito+Sans:opsz,wght@6..12,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1B1642; --night2:#221B52; --dusk:#3A2F7A; --dusk2:#4B3F96;
+  --coral:#FF7A59; --coral-d:#E9603F; --gold:#FFC857; --euc:#7FC8A9;
+  --ink:#FFF6E8; --ink2:rgba(255,246,232,.72); --ink3:rgba(255,246,232,.5);
+  --line:rgba(255,246,232,.12); --card:rgba(255,246,232,.06);
+  --serif:"Fraunces", Georgia, serif; --sans:"Nunito Sans", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);background:var(--night);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+svg.ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em}
+
+/* review bar */
+.review{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 20px;background:#110d2e;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.review a:hover{color:var(--ink)}
+.toggle{display:flex;background:rgba(255,246,232,.07);border-radius:999px;padding:3px}
+.toggle a{padding:5px 14px;border-radius:999px;font-weight:700}
+.toggle a.on{background:var(--ink);color:var(--night)}
+
+/* phone frame */
+.phone{width:375px;height:812px;border-radius:54px;background:#0b0920;padding:11px;flex:none;
+  box-shadow:0 0 0 1.5px #3b3470 inset,0 30px 80px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}
+.scr{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--night);display:flex;flex-direction:column}
+.sb{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:800;font-size:15px;position:relative;z-index:3}
+.sb .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.sb .r{display:flex;gap:6px;align-items:center}
+.sb .bat{width:25px;height:12px;border:1.5px solid var(--ink);border-radius:4px;position:relative;opacity:.9}
+.sb .bat:after{content:"";position:absolute;inset:1.5px;right:5px;background:var(--ink);border-radius:1.5px}
+.sb .sig{display:flex;gap:2px;align-items:flex-end;height:11px}
+.sb .sig i{width:3px;background:var(--ink);border-radius:1px}
+.hi{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:5}
+
+/* app UI atoms */
+.av{border-radius:50%;flex:none;display:block}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:18px;font-weight:800;font-size:16px}
+.btn.coral{background:var(--coral);color:#2a0f08;box-shadow:0 6px 0 #c24a2c}
+.btn.ghostb{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.tabbar{margin-top:auto;flex:none;height:84px;display:flex;justify-content:space-around;padding:10px 12px 0;background:rgba(17,13,46,.92);border-top:1px solid var(--line)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--ink3);width:64px}
+.tabbar div svg{width:22px;height:22px}
+.tabbar div.on{color:var(--gold)}
+.serif{font-family:var(--serif)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp b{height:58px;border-radius:16px;background:rgba(255,246,232,.08);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;font-family:var(--sans);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.kp b.k2{background:transparent;box-shadow:none;color:var(--ink2);font-size:15px}
+.kp b svg{width:26px;height:26px}
+.bar{height:8px;border-radius:5px;background:rgba(255,246,232,.1);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.012em}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.lead{font-size:19px;line-height:1.6;color:var(--ink2)}
+.cta{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px;border-radius:18px;font-weight:800;font-size:16.5px}
+.cta.coral{background:var(--coral);color:#2a0f08;box-shadow:0 6px 0 #c24a2c}
+.cta.line{border:1.5px solid rgba(255,246,232,.35);color:var(--ink)}
+
+/* nav */
+nav.top{position:absolute;left:0;right:0;top:41px;z-index:10}
+nav.top .wrap{display:flex;align-items:center;height:84px;gap:40px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:26px;font-weight:700}
+.logo svg{width:38px;height:38px}
+nav.top .links{display:flex;gap:30px;font-weight:700;font-size:15px;color:var(--ink2);margin-left:auto}
+nav.top .get{height:44px;padding:0 20px;border-radius:14px;background:var(--ink);color:var(--night);display:flex;align-items:center;font-weight:800;font-size:15px}
+
+/* hero */
+.hero{position:relative;height:860px;overflow:hidden}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;height:100%;display:flex;align-items:center}
+.hero .copy{width:560px;padding-top:20px}
+.hero h1{font-size:66px;line-height:1.04;margin:18px 0 22px}
+.hero h1 em{font-style:italic;color:var(--gold);font-weight:500}
+.hero .btns{display:flex;gap:14px;margin-top:34px}
+.hero small{display:block;margin-top:22px;color:var(--ink3);font-size:14px;font-weight:600}
+.hero .ph{position:absolute;right:60px;top:150px;transform:scale(.8);transform-origin:top right}
+.hero .nimhero{position:absolute;right:360px;bottom:58px;width:290px}
+
+/* sections */
+section{padding:120px 0}
+.sh{max-width:680px;margin-bottom:56px}
+.sh h2{font-size:48px;line-height:1.08;margin:14px 0 16px}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.step{border-radius:32px;background:var(--card);border:1px solid var(--line);padding:30px;position:relative;overflow:hidden}
+.step .n{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--night);background:var(--gold);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.step h3{font-size:27px;margin:20px 0 10px}
+.step p{color:var(--ink2);line-height:1.6;font-size:16px}
+.step .vis{height:150px;margin:-6px -6px 22px;border-radius:22px;background:linear-gradient(170deg,#3A2F7A,#2a2263);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+
+.modes{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}
+.mode{grid-column:span 2;border-radius:32px;padding:28px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.mode.wide{grid-column:span 3}
+.mode .tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mode h3{font-size:30px;margin:8px 0 10px}
+.mode p{color:var(--ink2);line-height:1.6;font-size:15.5px}
+.mode .demo{margin-top:24px;border-radius:22px;background:rgba(0,0,0,.18);padding:20px;flex:1;display:flex;align-items:center;justify-content:center;min-height:150px}
+.tl{display:flex;gap:8px}
+.tl span{width:46px;height:54px;border-radius:14px;background:var(--ink);color:var(--night);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;box-shadow:0 4px 0 #c9b9a4}
+.flash{display:flex;gap:10px;align-items:center}
+.flash span{font-family:var(--serif);font-size:34px;font-weight:600;opacity:.25}
+.flash span.on{opacity:1;color:var(--gold);font-size:52px}
+
+.fair{display:grid;grid-template-columns:1.05fr 1fr;gap:64px;align-items:center}
+.fair ul{list-style:none;display:grid;gap:14px}
+.fair li{display:flex;gap:14px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:16px;line-height:1.55;color:var(--ink2)}
+.fair li b{color:var(--ink)}
+.fair li i{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(127,200,169,.18);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.fair li i:after{content:"";width:10px;height:6px;border-left:2.4px solid var(--euc);border-bottom:2.4px solid var(--euc);transform:rotate(-45deg) translate(1px,-1px)}
+.proc{border-radius:36px;padding:36px;background:linear-gradient(165deg,#4B3F96,#2d2468);border:1px solid rgba(255,246,232,.16);position:relative;overflow:hidden}
+.proc h3{font-size:34px;margin:8px 0 6px}
+.proc .price{font-size:17px;color:var(--ink2)}
+.proc .price b{color:var(--gold);font-size:22px}
+.proc ul.f{list-style:none;margin:22px 0 0;display:grid;gap:10px}
+.proc ul.f li{background:none;border:0;padding:0 0 0 22px;position:relative;font-size:15.5px;color:var(--ink)}
+.proc ul.f li:before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.quote{border-radius:28px;padding:28px;border:1.5px dashed rgba(255,246,232,.22);background:rgba(255,246,232,.03)}
+.quote p{font-family:var(--serif);font-size:20px;line-height:1.45;font-weight:400}
+.quote .who{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:14px;color:var(--ink2);font-weight:700}
+.sample{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,200,87,.14);color:var(--gold);font-weight:800;font-size:13px;margin-bottom:26px}
+
+.dl{position:relative;border-radius:44px;overflow:hidden;min-height:430px;display:flex;align-items:center}
+.dl .scene{position:absolute;inset:0;width:100%;height:100%}
+.dl .in{position:relative;padding:64px;max-width:720px}
+.dl h2{font-size:46px;line-height:1.06;margin-bottom:16px}
+.badges{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:10px;height:58px;padding:0 20px 0 16px;border-radius:16px;background:#0b0920;border:1px solid rgba(255,246,232,.25)}
+.badge svg{width:26px;height:26px}
+.badge small{display:block;font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1}
+.badge b{display:block;font-size:18px;line-height:1.15}
+
+footer{padding:80px 0 50px;border-top:1px solid var(--line);margin-top:120px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+footer h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:16px}
+footer ul{list-style:none;display:grid;gap:10px;font-size:15px;color:var(--ink2)}
+footer .base{display:flex;justify-content:space-between;margin-top:60px;padding-top:24px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<!-- Shared SVG symbols for the Numbat direction. Copied inline into index.html and app.html by build.py. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="nimBack" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#5E2B22"/>
+      <stop offset="0.5" stop-color="#8E3F2A"/>
+      <stop offset="0.78" stop-color="#C8643B"/>
+    </linearGradient>
+    <linearGradient id="nimTail" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#B98A72"/>
+      <stop offset="1" stop-color="#7A5444"/>
+    </linearGradient>
+    <clipPath id="nimBodyClip">
+      <path d="M44,88 C40,63 62,48 96,48 C120,48 138,55 150,66 L160,74 C150,94 130,104 100,106 C70,108 48,104 44,88 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Nim, side view, facing right. viewBox 0 0 210 140 -->
+  <symbol id="nim" viewBox="0 0 210 140">
+    <ellipse cx="108" cy="124" rx="78" ry="7" fill="#000" opacity=".22"/>
+    <!-- tail -->
+    <path d="M54,80 C30,78 12,60 14,36 C15,22 24,12 34,14 C29,30 33,50 52,62 Z" fill="url(#nimTail)"/>
+    <g stroke="#E3C3AE" stroke-width="1.6" stroke-linecap="round" opacity=".7">
+      <path d="M22,30 L15,27"/><path d="M19,42 L11,41"/><path d="M22,54 L14,57"/><path d="M30,64 L24,70"/><path d="M28,20 L23,14"/>
+    </g>
+    <!-- back legs -->
+    <path d="M62,96 C60,108 60,116 64,120 L76,120 C78,114 76,104 74,96 Z" fill="#6E3526"/>
+    <path d="M128,96 C128,108 128,116 131,120 L143,120 C145,114 143,104 141,96 Z" fill="#9C4D31"/>
+    <!-- body -->
+    <path d="M44,88 C40,63 62,48 96,48 C120,48 138,55 150,66 L160,74 C150,94 130,104 100,106 C70,108 48,104 44,88 Z" fill="#C8643B"/>
+    <g clip-path="url(#nimBodyClip)">
+      <rect x="30" y="40" width="120" height="70" fill="url(#nimBack)"/>
+      <ellipse cx="104" cy="108" rx="58" ry="14" fill="#E9A47C"/>
+      <g stroke="#FFF1E2" stroke-width="4.2" stroke-linecap="round" fill="none">
+        <path d="M54,58 C51,70 51,82 55,96"/>
+        <path d="M66,52 C63,66 63,82 67,98"/>
+        <path d="M78,49 C75,64 75,82 79,100"/>
+        <path d="M90,48 C88,62 88,78 91,96"/>
+        <path d="M102,48 C101,60 101,72 103,86"/>
+      </g>
+    </g>
+    <!-- front legs -->
+    <path d="M78,98 C76,110 76,117 80,121 L92,121 C94,114 92,104 90,98 Z" fill="#7A3B2A"/>
+    <path d="M140,92 C140,106 140,115 143,120 L155,120 C157,113 155,102 152,92 Z" fill="#B85A36"/>
+    <!-- head -->
+    <path d="M140,62 C152,55 167,59 176,69 L197,88 C199,91 196,95 192,94 L172,93 C161,97 147,95 140,87 Z" fill="#D27A4E"/>
+    <path d="M150,88 C160,93 172,93 182,92 L192,94 C186,97 170,99 156,96 Z" fill="#F0C2A0"/>
+    <!-- ear -->
+    <ellipse cx="153" cy="57" rx="6.5" ry="9" transform="rotate(-18 153 57)" fill="#B85A36"/>
+    <ellipse cx="153.5" cy="58" rx="3.4" ry="5.6" transform="rotate(-18 153.5 58)" fill="#F2B08C"/>
+    <!-- eye stripe -->
+    <path d="M146,70 L189,86" stroke="#FFF1E2" stroke-width="3" stroke-linecap="round"/>
+    <path d="M147,76 L188,90" stroke="#FFF1E2" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+    <path d="M146,73 L190,88" stroke="#33190F" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="166" cy="79.5" r="3.6" fill="#1B1642"/>
+    <circle cx="167.2" cy="78.4" r="1.1" fill="#fff"/>
+    <circle cx="194" cy="90" r="2.6" fill="#2A1810"/>
+  </symbol>
+
+  <!-- Avatars, viewBox 0 0 64 64 -->
+  <symbol id="av-nim" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#FF7A59"/>
+    <ellipse cx="17" cy="20" rx="6" ry="7" fill="#B85A36"/><ellipse cx="17" cy="21" rx="3" ry="4" fill="#F2B08C"/>
+    <ellipse cx="47" cy="20" rx="6" ry="7" fill="#B85A36"/><ellipse cx="47" cy="21" rx="3" ry="4" fill="#F2B08C"/>
+    <path d="M12,32 C12,20 22,14 32,14 C42,14 52,20 52,32 C52,40 42,46 36,54 C34,57 30,57 28,54 C22,46 12,40 12,32 Z" fill="#D27A4E"/>
+    <path d="M14,29 L50,29" stroke="#FFF1E2" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M15,35 L49,35" stroke="#FFF1E2" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M13,32 L51,32" stroke="#33190F" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="23" cy="32" r="2.6" fill="#1B1642"/><circle cx="41" cy="32" r="2.6" fill="#1B1642"/>
+    <path d="M26,42 C29,46 35,46 38,42 C36,50 34,53 32,53 C30,53 28,50 26,42 Z" fill="#F0C2A0"/>
+    <circle cx="32" cy="52" r="2.2" fill="#2A1810"/>
+  </symbol>
+  <symbol id="av-quokka" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#7FC8A9"/>
+    <circle cx="15" cy="18" r="7" fill="#7E5D44"/><circle cx="15" cy="18" r="3.6" fill="#C79C7A"/>
+    <circle cx="49" cy="18" r="7" fill="#7E5D44"/><circle cx="49" cy="18" r="3.6" fill="#C79C7A"/>
+    <ellipse cx="32" cy="35" rx="20" ry="19" fill="#9A7556"/>
+    <ellipse cx="32" cy="42" rx="12" ry="9" fill="#D9B796"/>
+    <circle cx="24.5" cy="31" r="2.6" fill="#1B1642"/><circle cx="39.5" cy="31" r="2.6" fill="#1B1642"/>
+    <circle cx="25.3" cy="30.2" r=".8" fill="#fff"/><circle cx="40.3" cy="30.2" r=".8" fill="#fff"/>
+    <ellipse cx="32" cy="38" rx="3.2" ry="2.3" fill="#2A1810"/>
+    <path d="M26,42 C29,47 35,47 38,42" stroke="#2A1810" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <circle cx="21" cy="39" r="2.4" fill="#E59A8A" opacity=".6"/><circle cx="43" cy="39" r="2.4" fill="#E59A8A" opacity=".6"/>
+  </symbol>
+  <symbol id="av-bilby" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#FFC857"/>
+    <path d="M20,30 C14,20 12,8 16,4 C21,4 26,16 27,28 Z" fill="#8E97B8"/>
+    <path d="M20,26 C17,18 16,10 18,8 C21,10 24,18 24,26 Z" fill="#F4A6B0"/>
+    <path d="M44,30 C50,20 52,8 48,4 C43,4 38,16 37,28 Z" fill="#8E97B8"/>
+    <path d="M44,26 C47,18 48,10 46,8 C43,10 40,18 40,26 Z" fill="#F4A6B0"/>
+    <path d="M16,38 C16,28 24,24 32,24 C40,24 48,28 48,38 C48,46 40,50 35,58 C33,61 31,61 29,58 C24,50 16,46 16,38 Z" fill="#A9B2D0"/>
+    <path d="M24,44 C27,40 37,40 40,44 C38,52 35,57 32,57 C29,57 26,52 24,44 Z" fill="#E6E9F3"/>
+    <circle cx="25" cy="36" r="2.6" fill="#1B1642"/><circle cx="39" cy="36" r="2.6" fill="#1B1642"/>
+    <ellipse cx="32" cy="56" rx="2.6" ry="2" fill="#E46C83"/>
+  </symbol>
+  <symbol id="av-kooka" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#3A2F7A"/>
+    <path d="M14,34 C14,20 22,12 32,12 C44,12 50,22 50,32 C50,44 42,52 32,52 C22,52 14,46 14,34 Z" fill="#F4EEE4"/>
+    <path d="M18,22 C24,12 40,10 48,20 C40,18 28,18 18,22 Z" fill="#7B5A43"/>
+    <path d="M16,30 L34,32" stroke="#6E4B36" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="27" cy="31" r="2.6" fill="#1B1642"/><circle cx="27.8" cy="30.3" r=".8" fill="#fff"/>
+    <path d="M34,32 L60,38 C58,41 52,42 36,40 Z" fill="#3D3A44"/>
+    <path d="M36,40 L58,39 C54,44 44,45 35,43 Z" fill="#C9C2B6"/>
+  </symbol>
+  <symbol id="av-possum" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#FF9E80"/>
+    <ellipse cx="15" cy="17" rx="7" ry="9" fill="#6F7080"/><ellipse cx="15" cy="18" rx="3.5" ry="5" fill="#F2B6BF"/>
+    <ellipse cx="49" cy="17" rx="7" ry="9" fill="#6F7080"/><ellipse cx="49" cy="18" rx="3.5" ry="5" fill="#F2B6BF"/>
+    <ellipse cx="32" cy="36" rx="19" ry="18" fill="#8C8DA0"/>
+    <path d="M32,22 L32,52" stroke="#5B5C6E" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="24" cy="33" r="4.4" fill="#1B1642"/><circle cx="40" cy="33" r="4.4" fill="#1B1642"/>
+    <circle cx="25.4" cy="31.6" r="1.3" fill="#fff"/><circle cx="41.4" cy="31.6" r="1.3" fill="#fff"/>
+    <ellipse cx="32" cy="46" rx="6" ry="4.5" fill="#E6E2EA"/><ellipse cx="32" cy="44" rx="2.6" ry="2" fill="#E46C83"/>
+  </symbol>
+  <symbol id="av-wombat" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#9FD9C2"/>
+    <circle cx="16" cy="18" r="5.5" fill="#5C4638"/><circle cx="48" cy="18" r="5.5" fill="#5C4638"/>
+    <path d="M12,36 C12,22 22,16 32,16 C42,16 52,22 52,36 C52,48 43,54 32,54 C21,54 12,48 12,36 Z" fill="#7A6050"/>
+    <path d="M22,40 C22,34 26,32 32,32 C38,32 42,34 42,40 C42,46 37,48 32,48 C27,48 22,46 22,40 Z" fill="#4A372C"/>
+    <circle cx="23" cy="30" r="2.4" fill="#1B1642"/><circle cx="41" cy="30" r="2.4" fill="#1B1642"/>
+  </symbol>
+  <symbol id="ghost" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="32" fill="#2A2260"/>
+    <path d="M18,50 L18,30 C18,20 24,14 32,14 C40,14 46,20 46,30 L46,50 L41,46 L36.5,50 L32,46 L27.5,50 L23,46 Z" fill="none" stroke="#FFF6E8" stroke-width="2.4" stroke-dasharray="3 3" stroke-linejoin="round"/>
+    <circle cx="27" cy="30" r="2.4" fill="#FFF6E8"/><circle cx="37" cy="30" r="2.4" fill="#FFF6E8"/>
+  </symbol>
+
+  <!-- small glyphs -->
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-7 1-9.5z" fill="#FFC857"/><path d="M12 12c1.5 1.5 2.5 2.6 2.5 4a2.5 2.5 0 0 1-5 0c0-1.3 1-2.6 2.5-4z" fill="#FF7A59"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17l-6.1 3.3 1.4-6.7-5-4.6 6.8-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v3h3v2a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V6h3zm0 5V8H6a2 2 0 0 0 1 1.7zm10 0v1.7A2 2 0 0 0 18 8z" fill="currentColor"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9l5 6M17 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13v6h14v-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z" fill="currentColor"/></symbol>
+  <symbol id="i-gplay" viewBox="0 0 24 24"><path d="M4 2.8l10.2 9.2L4 21.2c-.4-.2-.6-.6-.6-1.1V3.9c0-.5.2-.9.6-1.1z" fill="#7FC8A9"/><path d="M17.6 8.9l-3.4 3.1 3.4 3.1 3.6-2c.8-.5.8-1.7 0-2.2z" fill="#FFC857"/><path d="M4 2.8c.3-.2.8-.2 1.2 0l12.4 6.1-3.4 3.1z" fill="#FF7A59"/><path d="M4 21.2l10.2-9.2 3.4 3.1-12.4 6.1c-.4.2-.9.2-1.2 0z" fill="#9AA6E8"/></symbol>
+</svg>
+
+<div class="review"><a href="../index.html">← All directions</a><div class="toggle"><a class="on" href="index.html">Site</a><a href="app.html">App screens</a></div><span>Direction D · Numbat</span></div>
+
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 64 64"><use href="#av-nim"/></svg>Numbat</a>
+  <div class="links"><a href="#how">How it works</a><a href="#modes">Modes</a><a href="#fair">Fair play</a><a href="#pro">Pro</a></div>
+  <a class="get" href="#get">Get the app</a>
+</div></nav>
+
+<header class="hero">
+  <svg class="scene" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#110c30"/><stop offset=".3" stop-color="#1B1642"/><stop offset=".5" stop-color="#2e2468"/><stop offset=".6" stop-color="#57398a"/><stop offset=".68" stop-color="#b9577a"/><stop offset=".74" stop-color="#FF8A66"/>
+      </linearGradient>
+      <radialGradient id="moonglow"><stop offset="0" stop-color="#FFF6E8" stop-opacity=".35"/><stop offset="1" stop-color="#FFF6E8" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1440" height="860" fill="url(#sky)"/>
+    <circle cx="663" cy="154" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="148" cy="96" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="1039" cy="219" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="888" cy="428" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="185" cy="434" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="457" cy="63" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="452" cy="47" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="858" cy="147" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="1147" cy="185" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="762" cy="99" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="1267" cy="210" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="643" cy="476" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="613" cy="254" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="167" cy="307" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="919" cy="294" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="1048" cy="428" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="311" cy="500" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="1368" cy="79" r="1.2" fill="#FFF6E8" opacity="0.7"/><circle cx="1423" cy="358" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="140" cy="95" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="1427" cy="66" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="1325" cy="456" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="1369" cy="355" r="0.8" fill="#FFF6E8" opacity="0.9"/><circle cx="727" cy="172" r="0.8" fill="#FFF6E8" opacity="0.9"/><circle cx="120" cy="223" r="1.2" fill="#FFF6E8" opacity="0.5"/><circle cx="507" cy="407" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="165" cy="170" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="1125" cy="284" r="1" fill="#FFF6E8" opacity="0.9"/><circle cx="1126" cy="285" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="1398" cy="389" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="169" cy="180" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="1348" cy="238" r="0.8" fill="#FFF6E8" opacity="0.9"/><circle cx="1206" cy="186" r="1.2" fill="#FFF6E8" opacity="0.7"/><circle cx="8" cy="149" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="1248" cy="326" r="1" fill="#FFF6E8" opacity="0.35"/><circle cx="935" cy="401" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="807" cy="106" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="127" cy="195" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="902" cy="166" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="1230" cy="53" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="1160" cy="154" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="1256" cy="26" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="1257" cy="385" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="711" cy="372" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="236" cy="499" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="990" cy="319" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="209" cy="350" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="1417" cy="165" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="1081" cy="370" r="1" fill="#FFF6E8" opacity="0.35"/><circle cx="1081" cy="305" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="1061" cy="375" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="456" cy="514" r="1.2" fill="#FFF6E8" opacity="0.5"/><circle cx="1255" cy="199" r="1" fill="#FFF6E8" opacity="0.9"/><circle cx="464" cy="204" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="59" cy="28" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="530" cy="198" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="715" cy="373" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="209" cy="232" r="1.5" fill="#FFF6E8" opacity="0.5"/><circle cx="691" cy="209" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="981" cy="352" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="795" cy="204" r="1.5" fill="#FFF6E8" opacity="0.5"/><circle cx="888" cy="340" r="0.8" fill="#FFF6E8" opacity="0.9"/><circle cx="948" cy="411" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="348" cy="130" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="1209" cy="476" r="1" fill="#FFF6E8" opacity="0.9"/><circle cx="1346" cy="358" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="43" cy="14" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="888" cy="199" r="1" fill="#FFF6E8" opacity="0.35"/><circle cx="515" cy="217" r="1.2" fill="#FFF6E8" opacity="0.5"/><circle cx="1201" cy="333" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="268" cy="62" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="1356" cy="430" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="1072" cy="19" r="1.5" fill="#FFF6E8" opacity="0.5"/><circle cx="1246" cy="4" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="289" cy="484" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="667" cy="494" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="508" cy="195" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="200" cy="519" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="129" cy="453" r="1.2" fill="#FFF6E8" opacity="0.5"/><circle cx="1418" cy="283" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="1039" cy="253" r="1.2" fill="#FFF6E8" opacity="0.5"/><circle cx="916" cy="140" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="803" cy="452" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="1374" cy="246" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="435" cy="310" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="1317" cy="374" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="281" cy="478" r="1" fill="#FFF6E8" opacity="0.35"/><circle cx="815" cy="498" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="330" cy="441" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="862" cy="200" r="1.2" fill="#FFF6E8" opacity="0.7"/><circle cx="188" cy="374" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="1134" cy="469" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="787" cy="339" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="231" cy="234" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="543" cy="278" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="553" cy="132" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="831" cy="152" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="183" cy="285" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="871" cy="74" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="1299" cy="90" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="1245" cy="227" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="249" cy="464" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="1132" cy="427" r="1.2" fill="#FFF6E8" opacity="0.5"/><circle cx="88" cy="244" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="536" cy="51" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="638" cy="312" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="912" cy="512" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="710" cy="18" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="31" cy="18" r="1" fill="#FFF6E8" opacity="0.9"/><circle cx="503" cy="457" r="0.8" fill="#FFF6E8" opacity="0.9"/><circle cx="1344" cy="506" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="1408" cy="220" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="406" cy="143" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="111" cy="132" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="1280" cy="261" r="1.5" fill="#FFF6E8" opacity="0.5"/><circle cx="113" cy="86" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="1226" cy="248" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="940" cy="189" r="1" fill="#FFF6E8" opacity="0.7"/><circle cx="913" cy="3" r="1.2" fill="#FFF6E8" opacity="0.7"/><circle cx="673" cy="331" r="1" fill="#FFF6E8" opacity="0.35"/><circle cx="633" cy="223" r="1.2" fill="#FFF6E8" opacity="0.5"/><circle cx="2" cy="343" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="972" cy="285" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="1033" cy="5" r="0.8" fill="#FFF6E8" opacity="0.7"/><circle cx="183" cy="147" r="1.5" fill="#FFF6E8" opacity="0.35"/><circle cx="806" cy="23" r="1.2" fill="#FFF6E8" opacity="0.7"/><circle cx="1289" cy="238" r="0.8" fill="#FFF6E8" opacity="0.5"/><circle cx="1346" cy="398" r="1.2" fill="#FFF6E8" opacity="0.9"/><circle cx="306" cy="290" r="1" fill="#FFF6E8" opacity="0.35"/><circle cx="1050" cy="439" r="1" fill="#FFF6E8" opacity="0.35"/><circle cx="1405" cy="235" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="85" cy="136" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="771" cy="462" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="1282" cy="250" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="6" cy="467" r="0.8" fill="#FFF6E8" opacity="0.35"/><circle cx="1350" cy="67" r="1.5" fill="#FFF6E8" opacity="0.7"/><circle cx="152" cy="271" r="1" fill="#FFF6E8" opacity="0.5"/><circle cx="472" cy="471" r="1.5" fill="#FFF6E8" opacity="0.9"/><circle cx="157" cy="490" r="1.2" fill="#FFF6E8" opacity="0.35"/><circle cx="1263" cy="203" r="0.8" fill="#FFF6E8" opacity="0.5"/>
+    <!-- dice-face star groups -->
+    <g fill="#FFC857">
+      <g transform="translate(730,430)"><circle r="3"/><circle cx="22" cy="22" r="3"/><circle cx="44" cy="44" r="3"/></g>
+      <g transform="translate(1290,300)"><circle r="2.6"/><circle cx="20" r="2.6"/><circle cy="20" r="2.6"/><circle cx="20" cy="20" r="2.6"/><circle cx="10" cy="10" r="2.6"/></g>
+      <g transform="translate(110,230)"><circle r="2.4"/><circle cx="18" r="2.4"/><circle cy="13" r="2.4"/><circle cx="18" cy="13" r="2.4"/><circle cy="26" r="2.4"/><circle cx="18" cy="26" r="2.4"/></g>
+      <g transform="translate(560,90)"><circle r="2.4"/><circle cx="18" cy="18" r="2.4"/></g>
+    </g>
+    <!-- constellations: a plus and a times -->
+    <g stroke="#FFF6E8" stroke-opacity=".28" stroke-width="1.2" fill="none">
+      <path d="M1010,110 L1010,190 M970,150 L1050,150"/>
+      <path d="M1360,120 L1410,170 M1410,120 L1360,170"/>
+    </g>
+    <g fill="#FFF6E8"><circle cx="1010" cy="110" r="2.4"/><circle cx="1010" cy="190" r="2.4"/><circle cx="970" cy="150" r="2.4"/><circle cx="1050" cy="150" r="2.4"/><circle cx="1010" cy="150" r="3.2"/><circle cx="1360" cy="120" r="2.2"/><circle cx="1410" cy="170" r="2.2"/><circle cx="1410" cy="120" r="2.2"/><circle cx="1360" cy="170" r="2.2"/><circle cx="1385" cy="145" r="3"/></g>
+    <circle cx="800" cy="310" r="120" fill="url(#moonglow)"/>
+    <circle cx="800" cy="310" r="40" fill="#FFF3DC"/>
+    <circle cx="813" cy="299" r="7" fill="#F1DFC0"/><circle cx="790" cy="324" r="4.5" fill="#F1DFC0"/>
+    <!-- hills -->
+    <path d="M0,640 C180,580 330,610 480,590 C640,568 760,520 920,548 C1080,575 1220,540 1440,560 L1440,860 L0,860 Z" fill="#4a2f74"/>
+    <path d="M0,690 C160,660 300,676 470,652 C640,628 790,660 960,640 C1140,620 1290,650 1440,630 L1440,860 L0,860 Z" fill="#2f2463"/>
+    <!-- gum trees on mid hill -->
+    <g fill="#1f1850">
+      <g transform="translate(1110,0)"><path d="M248,668 C250,640 246,610 252,580 L258,580 C256,612 262,640 262,668 Z"/>
+      <ellipse cx="236" cy="570" rx="34" ry="18"/><ellipse cx="270" cy="556" rx="38" ry="20"/><ellipse cx="252" cy="538" rx="28" ry="16"/><ellipse cx="292" cy="578" rx="22" ry="12"/></g>
+      <path d="M1118,640 C1120,610 1114,584 1122,556 L1128,556 C1126,586 1132,612 1132,640 Z"/>
+      <ellipse cx="1104" cy="548" rx="30" ry="16"/><ellipse cx="1138" cy="534" rx="34" ry="18"/><ellipse cx="1122" cy="518" rx="24" ry="14"/>
+      <g transform="translate(-500,30)"><path d="M560,652 C561,632 558,616 562,598 L567,598 C565,616 569,632 569,652 Z"/>
+      <ellipse cx="552" cy="592" rx="22" ry="11"/><ellipse cx="575" cy="582" rx="24" ry="13"/></g>
+    </g>
+    <path d="M0,760 C200,730 380,744 560,726 C760,706 900,742 1080,722 C1240,704 1340,716 1440,706 L1440,860 L0,860 Z" fill="#1B1642"/>
+    <g fill="#26205a" opacity=".9"><ellipse cx="200" cy="770" rx="60" ry="8"/><ellipse cx="760" cy="760" rx="90" ry="9"/></g>
+    <!-- grass tufts -->
+    <g stroke="#2f2770" stroke-width="2" stroke-linecap="round"><path d="M120,770 l-4,-14 M124,770 l2,-16 M128,770 l6,-12"/><path d="M680,752 l-4,-12 M684,752 l2,-14 M688,752 l6,-10"/></g>
+  </svg>
+  <div class="wrap">
+    <div class="copy">
+      <span class="eyebrow">Live mental maths duels</span>
+      <h1>Mental maths duels with real people, <em>about 90 seconds</em> each.</h1>
+      <p class="lead">You're matched with someone near your level, you both answer the same questions, and the result shows where your time went. The first duel runs in your browser, with no account needed.</p>
+      <div class="btns">
+        <a class="cta coral" href="#get"><svg class="ic"><use href="#i-play"/></svg>Play a duel in your browser</a>
+        <a class="cta line" href="#get">Get the app</a>
+      </div>
+      <small>Free on iPhone and Android. Duels, the daily puzzle and leagues stay free.</small>
+    </div>
+    <svg class="nimhero" viewBox="0 0 210 140"><use href="#nim"/></svg>
+    <div class="ph">
+      <div class="phone"><div class="scr">
+        <div class="sb"><span>9:41</span><span class="isl"></span><span class="r"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="bat"></span></span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 18px 0">
+          <div style="display:flex;align-items:center;gap:9px"><svg class="av" width="40" height="40"><use href="#av-nim"/></svg><div><b style="font-size:14px">maya.r</b><div style="font-size:11.5px;color:var(--ink3);font-weight:800">1427</div></div></div>
+          <div style="padding:6px 14px;border-radius:12px;background:rgba(255,200,87,.14);color:var(--gold);font-weight:900;font-size:18px">0:41</div>
+          <div style="display:flex;align-items:center;gap:9px;flex-direction:row-reverse;text-align:right"><svg class="av" width="40" height="40"><use href="#av-quokka"/></svg><div><b style="font-size:14px">tomasz_k</b><div style="font-size:11.5px;color:var(--ink3);font-weight:800">1419</div></div></div>
+        </div>
+        <div style="padding:14px 18px 0">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:5px"><span style="color:var(--coral)">You · 12</span><span style="color:var(--ink3)">First to 20</span><span style="color:var(--euc)">10 · tomasz_k</span></div>
+          <div style="display:flex;gap:6px"><div class="bar" style="flex:1"><i style="width:60%;background:var(--coral)"></i></div><div class="bar" style="flex:1;transform:scaleX(-1)"><i style="width:50%;background:var(--euc)"></i></div></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+          <div style="font-family:var(--serif);font-size:64px;font-weight:600">47 × 6</div>
+          <div style="min-width:150px;height:64px;border-radius:18px;background:rgba(255,246,232,.08);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800">28<span style="width:2px;height:34px;background:var(--gold);margin-left:3px"></span></div>
+        </div>
+        <div class="kp" style="padding:0 18px 40px">
+          <b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b class="k2">−</b><b>0</b><b class="k2"><svg><use href="#i-del"/></svg></b>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+  </div>
+</header>
+
+<section id="how"><div class="wrap">
+  <div class="sh"><span class="eyebrow">How it works</span><h2>Play, see what changed, come back tomorrow</h2><p class="lead">A session can be one duel or ten. Each one is short, rated and followed by a result that tells you something useful.</p></div>
+  <div class="steps3">
+    <div class="step">
+      <div class="vis">
+        <svg viewBox="0 0 300 150" width="100%" height="100%"><g fill="#FFC857" opacity=".6"><circle cx="40" cy="30" r="1.6"/><circle cx="260" cy="40" r="1.6"/><circle cx="150" cy="20" r="1.4"/></g>
+          <path d="M126,75 L174,75" stroke="#FFF6E8" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 5"/>
+          <svg x="54" y="39" width="72" height="72" viewBox="0 0 64 64"><use href="#av-nim"/></svg>
+          <svg x="174" y="39" width="72" height="72" viewBox="0 0 64 64"><use href="#av-bilby"/></svg>
+          <text x="150" y="82" text-anchor="middle" font-family="Fraunces" font-size="20" font-weight="600" fill="#FFC857">vs</text>
+        </svg>
+      </div>
+      <div class="n">1</div><h3>Play a duel</h3>
+      <p>Tap Play and you're matched by rating in a few seconds. You both race through the same questions, and the first to 20 correct wins.</p>
+    </div>
+    <div class="step">
+      <div class="vis">
+        <svg viewBox="0 0 300 150" width="100%" height="100%">
+          <text x="38" y="72" font-family="Fraunces" font-size="44" font-weight="700" fill="#FFF6E8">1427</text>
+          <text x="150" y="70" font-family="Nunito Sans" font-size="20" font-weight="900" fill="#FFC857">+15</text>
+          <g><rect x="40" y="113.8" width="9" height="18.2" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="54" y="112.5" width="9" height="19.5" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="68" y="91.8" width="9" height="40.2" rx="3" fill="#FF7A59" opacity="1"/><rect x="82" y="115.7" width="9" height="16.3" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="96" y="113.1" width="9" height="18.9" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="110" y="108.1" width="9" height="23.9" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="124" y="116.9" width="9" height="15.1" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="138" y="94.9" width="9" height="37.1" rx="3" fill="#FF7A59" opacity="1"/><rect x="152" y="111.3" width="9" height="20.7" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="166" y="114.4" width="9" height="17.6" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="180" y="110.0" width="9" height="22.0" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="194" y="115.0" width="9" height="17.0" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="208" y="94.3" width="9" height="37.7" rx="3" fill="#FF7A59" opacity="1"/><rect x="222" y="113.1" width="9" height="18.9" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="236" y="113.8" width="9" height="18.2" rx="3" fill="#FFF6E8" opacity="0.35"/><rect x="250" y="109.4" width="9" height="22.6" rx="3" fill="#FFF6E8" opacity="0.35"/></g>
+        </svg>
+      </div>
+      <div class="n">2</div><h3>See what changed</h3>
+      <p>Your rating moves, and the result shows time per question for both of you, with one drill for your slowest question type.</p>
+    </div>
+    <div class="step">
+      <div class="vis">
+        <svg viewBox="0 0 300 150" width="100%" height="100%">
+          <text x="150" y="64" text-anchor="middle" font-family="Fraunces" font-size="42" font-weight="700" fill="#FFC857">317</text>
+          <g transform="translate(78,86)">
+            <rect width="24" height="24" rx="7" fill="#FFC857"/><rect x="30" width="24" height="24" rx="7" fill="#FF7A59"/><rect x="60" width="24" height="24" rx="7" fill="#7FC8A9"/><rect x="90" width="24" height="24" rx="7" fill="#FFF6E8" opacity=".15"/><rect x="120" width="24" height="24" rx="7" fill="#FFF6E8" opacity=".15"/>
+          </g>
+        </svg>
+      </div>
+      <div class="n">3</div><h3>Come back for the daily</h3>
+      <p>One puzzle a day, the same for everyone. Duels and the daily earn points in a weekly league of 30 players near your level.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="modes" style="padding-top:0"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Modes</span><h2>Three duels, a daily puzzle and rooms for friends</h2><p class="lead">Each duel mode has its own rating, so getting better at one doesn't hide a weaker one.</p></div>
+  <div class="modes">
+    <div class="mode">
+      <span class="tag" style="color:var(--coral)">Duel · 90 seconds</span><h3>Sprint</h3>
+      <p>Arithmetic race with the same questions for both players, scaled to your ratings. First to 20 correct wins. A wrong answer locks the keypad for one second.</p>
+      <div class="demo"><div style="text-align:center"><div style="font-family:var(--serif);font-size:44px;font-weight:600">84 ÷ 7</div><div style="display:flex;gap:6px;margin-top:14px;width:200px"><div class="bar" style="flex:1"><i style="width:70%;background:var(--coral)"></i></div><div class="bar" style="flex:1;transform:scaleX(-1)"><i style="width:55%;background:var(--euc)"></i></div></div></div></div>
+    </div>
+    <div class="mode">
+      <span class="tag" style="color:var(--gold)">Duel · best of five</span><h3>Reach</h3>
+      <p>Combine five number tiles with + − × ÷ to hit the target exactly. The first valid answer takes the round, with 40 seconds a round.</p>
+      <div class="demo"><div style="text-align:center"><div style="font-family:var(--serif);font-size:40px;font-weight:700;color:var(--gold);margin-bottom:12px">208</div><div class="tl"><span>9</span><span>25</span><span>4</span><span>8</span><span>2</span></div></div></div>
+    </div>
+    <div class="mode">
+      <span class="tag" style="color:var(--euc)">Duel · sudden death</span><h3>Recall</h3>
+      <p>Numbers flash one at a time and you type the sum. Each round is longer and faster, until one of you misses.</p>
+      <div class="demo"><div class="flash"><span>14</span><span>8</span><span class="on">23</span><span>6</span></div></div>
+    </div>
+    <div class="mode wide">
+      <span class="tag" style="color:var(--gold)">Every day</span><h3>The daily</h3>
+      <p>One Reach puzzle and a five-question Sprint set, the same for everyone. Share a grid of your steps and time without giving the answer away.</p>
+      <div class="demo" style="justify-content:space-between;padding:22px 28px">
+        <div><div style="font-size:13px;color:var(--ink3);font-weight:800">Numbat Daily #214</div><div style="display:flex;gap:6px;margin:10px 0"><i style="width:26px;height:26px;border-radius:8px;background:var(--gold)"></i><i style="width:26px;height:26px;border-radius:8px;background:var(--coral)"></i><i style="width:26px;height:26px;border-radius:8px;background:var(--euc)"></i></div><div style="font-weight:800">Solved in 1:12 · 3 steps</div></div>
+        <svg viewBox="0 0 210 140" width="150"><use href="#nim"/></svg>
+      </div>
+    </div>
+    <div class="mode wide">
+      <span class="tag" style="color:#B9C8FF">With people you know</span><h3>Friend rooms</h3>
+      <p>Start a room and share a six-letter code. Pick the mode, length and whether it's rated. Free for up to 4 players, or 8 with Pro.</p>
+      <div class="demo" style="justify-content:space-between;padding:22px 28px">
+        <div><div style="font-size:13px;color:var(--ink3);font-weight:800">Room code</div><div style="font-family:var(--serif);font-size:38px;font-weight:700;letter-spacing:.12em">TQ7MBX</div></div>
+        <div style="display:flex"><svg class="av" width="52" height="52"><use href="#av-quokka"/></svg><svg class="av" width="52" height="52" style="margin-left:-14px"><use href="#av-kooka"/></svg><svg class="av" width="52" height="52" style="margin-left:-14px"><use href="#av-possum"/></svg><svg class="av" width="52" height="52" style="margin-left:-14px"><use href="#av-wombat"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="fair" style="padding-top:0"><div class="wrap fair">
+  <div>
+    <div class="sh" style="margin-bottom:30px"><span class="eyebrow">Fair play</span><h2>Free to play, and fair to rate</h2></div>
+    <ul>
+      <li><i></i><span><b>Try a duel before you sign up.</b> Your account is created afterwards, to keep the rating.</span></li>
+      <li><i></i><span><b>No paywall and no daily limit</b> on duels, the daily or leagues.</span></li>
+      <li><i></i><span><b>Nothing that changes a rating is for sale.</b> Streak freezes are earned by playing.</span></li>
+      <li><i></i><span><b>Ghosts are labelled.</b> When nobody is in range you can play a recorded run by a real player, for half the rating change.</span></li>
+      <li><i></i><span><b>Solve times are checked on our servers,</b> and a person reviews every ban.</span></li>
+    </ul>
+  </div>
+  <div class="proc" id="pro">
+    <svg viewBox="0 0 400 200" style="position:absolute;right:-20px;bottom:-10px;width:360px;opacity:.9"><path d="M0,200 L0,150 C100,120 200,150 300,126 C350,114 380,120 400,112 L400,200 Z" fill="#2a2263"/><svg x="190" y="40" width="200" height="134" viewBox="0 0 210 140"><use href="#nim"/></svg></svg>
+    <span class="eyebrow">Numbat Pro</span>
+    <h3>More depth, same game</h3>
+    <div class="price"><b>$5.99</b> a month or <b>$39.99</b> a year</div>
+    <ul class="f">
+      <li>Full duel history and trends</li>
+      <li>Practice plans from your slowest question types</li>
+      <li>Archive of past daily puzzles</li>
+      <li>Rooms for up to 8 with custom settings</li>
+      <li>Profile themes</li>
+    </ul>
+    <p style="margin-top:22px;font-size:14px;color:var(--ink2);max-width:240px;position:relative">7-day free trial, started from inside the app when you want it.</p>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sh" style="margin-bottom:24px"><span class="eyebrow">What players say</span><h2>Notes from early players</h2></div>
+  <div class="sample">Sample quotes for layout, not real reviews</div>
+  <div class="quotes">
+    <div class="quote"><p>“The time-per-question chart showed me that most of my time went on sevens and eights. Two weeks of the drill fixed most of it.”</p><div class="who"><svg class="av" width="40" height="40"><use href="#av-bilby"/></svg>Sample · university student</div></div>
+    <div class="quote"><p>“Useful practice before timed aptitude tests. When nobody is online the ghost duels keep the wait short.”</p><div class="who"><svg class="av" width="40" height="40"><use href="#av-kooka"/></svg>Sample · graduate applicant</div></div>
+    <div class="quote"><p>“Our team plays a room on Friday afternoons. The room leaderboard is enough to keep it going.”</p><div class="who"><svg class="av" width="40" height="40"><use href="#av-wombat"/></svg>Sample · team lead</div></div>
+  </div>
+</div></section>
+
+<section id="get" style="padding-top:0;padding-bottom:0"><div class="wrap">
+  <div class="dl">
+    <svg class="scene" viewBox="0 0 1120 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="sky2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a2263"/><stop offset=".7" stop-color="#4B3F96"/><stop offset="1" stop-color="#c25d78"/></linearGradient></defs>
+      <rect width="1120" height="520" fill="url(#sky2)"/><g transform="translate(0,90)">
+      <g fill="#FFC857"><circle cx="760" cy="60" r="2.4"/><circle cx="778" cy="60" r="2.4"/><circle cx="769" cy="70" r="2.4"/><circle cx="760" cy="80" r="2.4"/><circle cx="778" cy="80" r="2.4"/><circle cx="1000" cy="110" r="2"/><circle cx="900" cy="40" r="1.6"/><circle cx="1060" cy="50" r="1.6"/></g>
+      <circle cx="960" cy="120" r="34" fill="#FFF3DC"/>
+      <path d="M0,430 L0,360 C200,330 400,360 600,340 C800,318 950,300 1120,310 L1120,430 Z" fill="#2a2263"/>
+      <path d="M560,430 C700,370 820,350 1120,360 L1120,430 Z" fill="#1B1642"/>
+    </g></svg>
+    <svg viewBox="0 0 210 140" style="position:absolute;right:70px;bottom:44px;width:250px"><use href="#nim"/></svg>
+    <div class="in">
+      <h2>Play a duel in your browser, or get the app</h2>
+      <p class="lead">Free on iPhone and Android. Your first duel doesn't need an account.</p>
+      <div class="badges">
+        <a class="badge" href="#"><svg><use href="#i-apple"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+        <a class="badge" href="#"><svg><use href="#i-gplay"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+        <a class="cta coral" href="#" style="height:58px"><svg class="ic"><use href="#i-play"/></svg>Play in browser</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="#"><svg viewBox="0 0 64 64"><use href="#av-nim"/></svg>Numbat</a><p style="color:var(--ink2);margin-top:14px;max-width:300px;line-height:1.6;font-size:15px">Live mental maths duels, a daily puzzle and weekly leagues, on iPhone, Android and the web.</p></div>
+    <div><h4>Product</h4><ul><li>Modes</li><li>The daily</li><li>Leagues</li><li>Friend rooms</li><li>Pro</li></ul></div>
+    <div><h4>Company</h4><ul><li>About</li><li>Blog</li><li>Press</li><li>Contact</li></ul></div>
+    <div><h4>Legal</h4><ul><li>Terms</li><li>Privacy</li><li>Fair play</li><li>Community guidelines</li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 Numbat</span><span>iPhone · Android · Web</span></div>
+</div></footer>
+</body>
+</html>

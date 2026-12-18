@@ -1,0 +1,15 @@
+# duels-tmp
+
+Exploration for a live mental-maths duel app, a product in the space Matiks occupies. Nothing here is built yet beyond research, a concept and design directions.
+
+- `.docs/research.md`: how Matiks works, with sources, marked verified or inferred.
+- `.docs/concept.md`: who our version is for, the core loop, what we do differently, monetisation and v1 scope.
+- `.scratchpad/`: design directions, name options and a research summary as static pages.
+
+To view the pages, serve the scratchpad on port 9480:
+
+```sh
+cd .scratchpad && python3 -m http.server 9480 --bind 127.0.0.1
+```
+
+Then open http://127.0.0.1:9480/.

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duels: research summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #F4F5F8; --panel: #FFFFFF; --ink: #14161A; --muted: #5E6470; --line: #E3E6EC; --v: #1F9D6B; --i: #B7791F; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Geist", system-ui, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .brand .mark { width: 26px; height: 26px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; }
+  .brand small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 4px; }
+  nav.links { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  nav.links a { padding: 7px 14px; border-radius: 8px; font-size: 13.5px; color: var(--muted); font-weight: 500; text-decoration: none; }
+  nav.links a.on { background: var(--ink); color: #fff; }
+  nav.links a:not(.on):hover { color: var(--ink); background: #F0F2F5; }
+  main { max-width: 1080px; margin: 0 auto; padding: 8px 32px 72px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  .lede { color: #3B404A; margin-top: 8px; font-size: 15.5px; line-height: 1.6; max-width: 820px; }
+  .files { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .files code { font-family: "Geist Mono", monospace; font-size: 12px; background: #fff; border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 26px 0 8px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .stat b { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; display: block; }
+  .stat span { font-size: 12.5px; color: var(--muted); line-height: 1.45; display: block; margin-top: 4px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 40px 0 14px; letter-spacing: -0.01em; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .c { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .c h3 { font-size: 14.5px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .c p { font-size: 13.5px; color: #3B404A; line-height: 1.55; margin-top: 6px; }
+  .badge { font-family: "Geist Mono", monospace; font-size: 10.5px; padding: 2px 7px; border-radius: 6px; white-space: nowrap; font-weight: 500; }
+  .badge.v { color: var(--v); background: #E6F5EE; }
+  .badge.i { color: var(--i); background: #FBF1DE; }
+  ol.find { list-style: none; counter-reset: f; display: grid; gap: 10px; }
+  ol.find li { counter-increment: f; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 14px 56px; position: relative; font-size: 14px; line-height: 1.55; color: #2A2E36; }
+  ol.find li::before { content: counter(f); position: absolute; left: 18px; top: 13px; width: 24px; height: 24px; border-radius: 7px; background: var(--ink); color: #fff; font-size: 12px; display: grid; place-items: center; font-family: "Geist Mono", monospace; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 13.5px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  th { font-size: 12px; color: var(--muted); font-weight: 500; background: #FAFBFC; }
+  tr:last-child td { border-bottom: 0; }
+  ul.plain { padding-left: 18px; font-size: 14px; line-height: 1.7; color: #2A2E36; }
+  .src { font-size: 12.5px; color: var(--muted); margin-top: 28px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    Duels <small>working title, exploration</small>
+  </a>
+  <nav class="links">
+    <a href="index.html">Directions</a>
+    <a href="names.html">Names</a>
+    <a class="on" href="research.html">Research</a>
+  </nav>
+</header>
+<main>
+  <h1>How Matiks works</h1>
+  <p class="lede">Matiks is a Bengaluru brain-games app built around live 1v1 mental-maths duels, now spread across Math, Memory, Puzzle and Classical categories. Duels are rated per game type, and daily challenges, weekly contests, streaks, leagues and a soft currency keep people coming back. It grew quickly in 2026 and started charging in October, and the onboarding paywall is now its most visible weakness.</p>
+  <p class="files">Full notes with sources: <code>.docs/research.md</code>. Our plan: <code>.docs/concept.md</code>. Researched 18 December 2026, without signing in to the app.</p>
+
+  <div class="stats">
+    <div class="stat"><b>2.2M</b><span>monthly users in September 2026, company figure via TechCrunch</span></div>
+    <div class="stat"><b>5M+</b><span>Google Play downloads, 4.5 from about 61K reviews</span></div>
+    <div class="stat"><b>$13.5M</b><span>raised, latest $10M led by General Catalyst in October 2026</span></div>
+    <div class="stat"><b>$19.99</b><span>Pro monthly on the US App Store; yearly $47.99 to $59.99</span></div>
+  </div>
+
+  <h2>Five findings that matter most</h2>
+  <ol class="find">
+    <li><b>Ratings are Elo-style and kept separately per game type.</b> The terms define Rating as "Elo-style or per-puzzle", and profiles show four ratings side by side. Reviewers say a rating in one game does not mean the same strength in another.</li>
+    <li><b>Duels are the core, with bots for practice first.</b> Two formats are visible: a sprint of typed arithmetic answers on a number pad, and a "Dots" path puzzle where you trace numbers and operators from START to END to hit a target. Exact scoring is not published.</li>
+    <li><b>Retention runs on a full stack:</b> daily challenges, weekly contests (80 in 8, Survival Saturday, Sumday Showdown), streaks, XP, ranks, leagues, quests and Pies, a currency earned through play or bought, which can protect streaks, skip challenges and boost XP.</li>
+    <li><b>Monetisation changed in October.</b> Pro (analysis, post-duel review, practice) plus Pi bundles, and no ads. Since then, store reviews from 16 and 17 December describe a forced paywall after a short "brain rot" test, with no free way to try the game.</li>
+    <li><b>It's social and competitive by design:</b> friends, groups, feed posts, group chat, invite links, global leaderboards, physical prizes in events, and server-side fair-play checks with human review before bans.</li>
+  </ol>
+
+  <h2>Mechanics</h2>
+  <div class="cards">
+    <div class="c"><h3>Categories and formats <span class="badge v">Verified</span></h3><p>Math, Memory, Puzzle and Classical (also called Logic or Strategy). Formats are 1v1 Duels, Daily Challenges and Weekly Contests.</p></div>
+    <div class="c"><h3>Sprint-style duel <span class="badge i">Inferred</span></h3><p>Both players see the same stacked sum (for example 30 + 42 + 44) and type the answer on a keypad. Likely first-correct or most-correct-in-time scoring.</p></div>
+    <div class="c"><h3>Dots duel <span class="badge i">Inferred</span></h3><p>A 3x3 grid of numbers and operators with START and END tiles and a target. Trace a path that evaluates to the target. Clear, undo and redo below.</p></div>
+    <div class="c"><h3>Matchmaking <span class="badge v">Verified</span></h3><p>Rating data is used for matchmaking; bots for practice. Window size and wait times are not published.</p></div>
+    <div class="c"><h3>Leagues <span style="display:flex;gap:6px"><span class="badge v">Verified</span><span class="badge i">Structure inferred</span></span></h3><p>League screens shipped in August 2026. Tiers and promotion rules are not public; likely weekly like Duolingo.</p></div>
+    <div class="c"><h3>Fair play <span class="badge v">Verified</span></h3><p>Solve-time plausibility on the server, pattern analysis, device signals for linked accounts, reports, human review and appeals.</p></div>
+    <div class="c"><h3>Platforms <span class="badge v">Verified</span></h3><p>iOS, iPadOS, Android, Windows and a browser player. English only. Ships about weekly.</p></div>
+    <div class="c"><h3>Marketing <span class="badge v">Verified</span></h3><p>One-page site about healthy screen time, a live user counter, and a blog of ten posts on doomscrolling and everyday mental maths.</p></div>
+  </div>
+
+  <h2>Competitors</h2>
+  <table>
+    <tr><th style="width:26%">Product</th><th>What it is</th><th style="width:34%">Why it matters</th></tr>
+    <tr><td>Lumosity, Elevate, Peak</td><td>Solo brain-training subscriptions with daily workouts.</td><td>The category Matiks defines itself against. No live play.</td></tr>
+    <tr><td>Zetamac</td><td>Free 120-second arithmetic drill on the web.</td><td>The habit of quant-interview candidates. Not re-checked in this session.</td></tr>
+    <tr><td>Moshe: Brain Duels</td><td>iOS, real-time 1v1 with Elo per skill mode.</td><td>Closest copy of the Matiks model.</td></tr>
+    <tr><td>Math Duel, QuickMaths, MathsArena</td><td>Small 1v1 maths apps with Elo, most launched in 2026.</td><td>The format is easy to copy; none show scale yet.</td></tr>
+    <tr><td>Crossmath, NYT Games</td><td>Daily solo puzzles.</td><td>Play lists them as similar; they own the daily-puzzle habit.</td></tr>
+  </table>
+
+  <h2>What I could not verify</h2>
+  <ul class="plain">
+    <li>Exact duel rules: question counts, time limits, scoring and tie-breaks.</li>
+    <li>League tiers, rank thresholds and starting ratings.</li>
+    <li>What is free and what is Pro inside the app today.</li>
+    <li>Reddit and YouTube opinion; searches returned nothing useful.</li>
+    <li>The claim that a founder is a world champion mental calculator.</li>
+    <li>The web player, which needs an account.</li>
+  </ul>
+
+  <p class="src">Sources: matiks.com and its User Agreement, Fair Play and Privacy pages; blogs.matiks.com; the App Store and Google Play listings; TechCrunch (26 Oct 2026); Entrackr; Launchbase; AppGoblin (third-party estimates). Links are in <code>.docs/research.md</code>.</p>
+</main>
+</body>
+</html>

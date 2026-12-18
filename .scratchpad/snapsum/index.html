@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapsum: live mental maths duels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cobalt:#2440F0; --cobalt-2:#1B33D6; --cobalt-3:#3A55FF;
+  --tang:#FF8A1F; --pink:#FF6FB5; --mint:#3FE0B0; --navy:#0B1460; --white:#fff;
+  --sun:#FFD84D;
+  --r-xl:36px; --r-lg:28px; --r-md:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--cobalt);color:#fff;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+a{color:inherit;text-decoration:none}
+.display{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-0.025em;line-height:0.98}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+/* review bar */
+.review{position:sticky;top:0;z-index:50;background:#0B1460;color:#C9D2FF;font-size:13px;display:flex;align-items:center;justify-content:space-between;padding:8px 20px}
+.review a.back{opacity:.85}.review a.back:hover{opacity:1}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:99px;padding:3px}
+.seg a{padding:5px 14px;border-radius:99px;font-weight:600}
+.seg a.on{background:#fff;color:var(--navy)}
+
+/* nav */
+nav.top{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:26px;letter-spacing:-0.03em}
+.logo .mark{width:38px;height:38px}
+nav.top ul{display:flex;gap:30px;list-style:none;font-weight:500;font-size:15px;color:#DDE3FF}
+.pill{display:inline-flex;align-items:center;gap:10px;border-radius:99px;font-weight:700;font-size:16px;padding:15px 26px;transition:transform .15s}
+.pill:hover{transform:translateY(-2px)}
+.pill.white{background:#fff;color:var(--navy);box-shadow:0 6px 0 #0B1460}
+.pill.tang{background:var(--tang);color:var(--navy);box-shadow:0 6px 0 #B35300}
+.pill.ghost{background:rgba(255,255,255,.12);color:#fff}
+.pill.sm{padding:11px 20px;font-size:14px;box-shadow:0 4px 0 #0B1460}
+
+/* hero */
+.hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:40px 0 30px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:99px;padding:7px 14px 7px 8px;font-size:14px;font-weight:600;color:#E6EAFF}
+.eyebrow b{background:var(--mint);color:var(--navy);border-radius:99px;padding:3px 9px;font-size:12px}
+.hero h1{font-size:84px;margin:22px 0 22px}
+.hero h1 .hl{color:var(--sun)}
+.hero p.lede{font-size:20px;line-height:1.5;color:#DDE3FF;max-width:520px}
+.hero .ctas{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.hero .note{margin-top:18px;font-size:14px;color:#AFBBFF}
+.stage{position:relative;height:620px}
+.glyph{position:absolute;font-family:"Bricolage Grotesque";font-weight:800;line-height:1;pointer-events:none}
+
+/* mini phone */
+.phone{position:absolute;width:280px;height:580px;border-radius:44px;background:#0B1460;padding:10px;box-shadow:0 40px 80px rgba(8,16,90,.5)}
+.phone .scr{width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--cobalt-2);position:relative}
+.phone .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:24px;background:#0B1460;border-radius:20px;z-index:3}
+
+/* duel screen mini */
+.d-top{display:flex;justify-content:space-between;align-items:center;padding:46px 14px 8px;font-size:11px;gap:4px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-family:"Bricolage Grotesque";color:var(--navy)}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.q{margin:22px 16px 0;background:#fff;color:var(--navy);border-radius:24px;padding:22px 16px;text-align:center}
+.q .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;color:#5A67B8;text-transform:uppercase}
+.q .expr{font-family:"Bricolage Grotesque";font-weight:800;font-size:44px;margin-top:6px}
+.q .ans{margin-top:10px;height:40px;border-radius:12px;background:#EEF1FF;display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:26px;color:var(--cobalt)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px}
+.keys span{height:46px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700;font-size:20px}
+
+/* sections */
+section{padding:90px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:44px}
+.sec-head h2{font-size:58px;max-width:640px}
+.sec-head p{max-width:400px;font-size:18px;line-height:1.55;color:#DDE3FF}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{border-radius:var(--r-xl);padding:32px;position:relative;overflow:hidden}
+.card.light{background:#fff;color:var(--navy)}
+.card .num{font-family:"Bricolage Grotesque";font-weight:800;font-size:18px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-bottom:22px}
+.card h3{font-family:"Bricolage Grotesque";font-weight:800;font-size:30px;letter-spacing:-0.02em;margin-bottom:12px}
+.card p{font-size:16.5px;line-height:1.55}
+.card .viz{margin-top:24px;border-radius:20px;padding:18px}
+
+/* bento modes */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(180px,auto);gap:22px}
+.m{border-radius:var(--r-xl);padding:30px;position:relative;overflow:hidden;color:var(--navy)}
+.m h3{font-family:"Bricolage Grotesque";font-weight:800;font-size:40px;letter-spacing:-0.03em}
+.m .tag{display:inline-block;font-size:13px;font-weight:700;background:rgba(11,20,96,.1);border-radius:99px;padding:5px 12px;margin-bottom:14px}
+.m p{font-size:16.5px;line-height:1.5;max-width:380px;margin-top:10px}
+.m.sprint{grid-column:span 4;grid-row:span 2;background:var(--tang)}
+.m.reach{grid-column:span 2;grid-row:span 2;background:var(--mint)}
+.m.recall{grid-column:span 2;background:var(--pink)}
+.m.daily{grid-column:span 2;background:var(--sun)}
+.m.rooms{grid-column:span 2;background:#fff}
+.tiles{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.tiles span{width:52px;height:60px;border-radius:14px;background:#fff;display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:24px;box-shadow:0 4px 0 rgba(11,20,96,.25)}
+.target{display:inline-flex;align-items:baseline;gap:10px;margin-top:20px;background:var(--navy);color:#fff;border-radius:18px;padding:10px 18px}
+.target b{font-family:"Bricolage Grotesque";font-size:40px;font-weight:800;color:var(--mint)}
+.race{margin-top:26px;display:grid;gap:14px;max-width:520px}
+.race .row{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:12px;font-weight:700;font-size:15px}
+.race .track{height:16px;background:rgba(11,20,96,.15);border-radius:99px;overflow:hidden}
+.race .track i{display:block;height:100%;border-radius:99px}
+
+/* fairness */
+.fair{background:#fff;color:var(--navy);border-radius:48px;padding:64px;display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.fair h2{font-size:52px}
+.fair .intro{font-size:18px;line-height:1.55;margin-top:18px;color:#2B3580}
+.fairlist{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fairlist div{background:#EEF1FF;border-radius:24px;padding:22px}
+.fairlist h4{font-family:"Bricolage Grotesque";font-size:21px;font-weight:800;margin:12px 0 6px;letter-spacing:-0.01em}
+.fairlist p{font-size:15px;line-height:1.5;color:#2B3580}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+
+/* quotes */
+.sample{display:inline-flex;align-items:center;gap:8px;background:var(--sun);color:var(--navy);font-weight:700;font-size:13px;border-radius:99px;padding:6px 14px;margin-bottom:26px}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.quote{background:var(--cobalt-3);border-radius:var(--r-lg);padding:28px;border:2px dashed rgba(255,255,255,.28)}
+.quote p{font-size:18px;line-height:1.5}
+.quote .who{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:14px;color:#C9D2FF}
+.quote .who b{color:#fff;display:block;font-size:15px}
+
+/* cta */
+.cta{background:var(--tang);color:var(--navy);border-radius:48px;padding:70px 64px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:30px;position:relative;overflow:hidden}
+.cta h2{font-size:64px}
+.cta p{font-size:19px;line-height:1.5;margin-top:16px;max-width:520px}
+.badges{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:14px;padding:10px 18px 10px 14px}
+.badge small{display:block;font-size:11px;opacity:.8}
+.badge b{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+.browser{display:inline-flex;margin-top:18px;font-weight:700;border-bottom:2px solid var(--navy);padding-bottom:2px}
+
+footer{padding:80px 0 50px;color:#C9D2FF;font-size:15px}
+.fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px}
+.fgrid h5{color:#fff;font-size:14px;font-weight:700;margin-bottom:14px}
+.fgrid ul{list-style:none;display:grid;gap:10px}
+.legal{margin-top:60px;padding-top:24px;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;font-size:13px;color:#9FAEFF}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Pip: small tangerine blob, happy -->
+    <symbol id="pip-happy" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="113" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <path d="M60 22c26 0 44 18 44 44 0 26-18 44-44 44S16 92 16 66c0-26 18-44 44-44z" fill="#FF8A1F"/>
+      <path d="M60 22c14 0 26 6 34 15-10-4-22-5-34-2-14 3-26 10-34 20 2-19 16-33 34-33z" fill="#FFA552"/>
+      <ellipse cx="18" cy="74" rx="8" ry="11" fill="#FF8A1F" transform="rotate(25 18 74)"/>
+      <ellipse cx="103" cy="62" rx="8" ry="12" fill="#FF8A1F" transform="rotate(-40 103 62)"/>
+      <circle cx="47" cy="62" r="5.5" fill="#0B1460"/><circle cx="73" cy="62" r="5.5" fill="#0B1460"/>
+      <circle cx="49" cy="60" r="1.6" fill="#fff"/><circle cx="75" cy="60" r="1.6" fill="#fff"/>
+      <path d="M50 76q10 9 20 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="74" r="5" fill="#FF6FB5" opacity=".7"/><circle cx="82" cy="74" r="5" fill="#FF6FB5" opacity=".7"/>
+    </symbol>
+    <!-- Pip cheering: arms up, eyes closed -->
+    <symbol id="pip-cheer" viewBox="0 0 120 130">
+      <ellipse cx="60" cy="124" rx="32" ry="5" fill="#0B1460" opacity=".18"/>
+      <ellipse cx="18" cy="36" rx="8" ry="14" fill="#FF8A1F" transform="rotate(-25 18 36)"/>
+      <ellipse cx="102" cy="36" rx="8" ry="14" fill="#FF8A1F" transform="rotate(25 102 36)"/>
+      <path d="M60 32c26 0 44 18 44 44 0 26-18 44-44 44S16 102 16 76c0-26 18-44 44-44z" fill="#FF8A1F"/>
+      <path d="M60 32c14 0 26 6 34 15-10-4-22-5-34-2-14 3-26 10-34 20 2-19 16-33 34-33z" fill="#FFA552"/>
+      <path d="M41 72q6-7 12 0M67 72q6-7 12 0" stroke="#0B1460" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M46 84q14 16 28 0z" fill="#0B1460"/>
+      <path d="M53 90q7 4 14 0" stroke="#FF6FB5" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <!-- Tally: tall mint blob, calm -->
+    <symbol id="tally-calm" viewBox="0 0 110 170">
+      <ellipse cx="55" cy="164" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <path d="M55 10c24 0 40 18 40 44v68c0 22-17 38-40 38s-40-16-40-38V54c0-26 16-44 40-44z" fill="#3FE0B0"/>
+      <path d="M55 10c18 0 31 10 37 26-12-8-28-10-42-6-14 4-25 13-33 24 1-25 17-44 38-44z" fill="#6FF0C8"/>
+      <ellipse cx="14" cy="100" rx="7" ry="14" fill="#3FE0B0" transform="rotate(12 14 100)"/>
+      <ellipse cx="96" cy="100" rx="7" ry="14" fill="#3FE0B0" transform="rotate(-12 96 100)"/>
+      <path d="M38 62q5 4 10 0M62 62q5 4 10 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M48 78q7 5 14 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="33" cy="74" r="5" fill="#FF6FB5" opacity=".5"/><circle cx="77" cy="74" r="5" fill="#FF6FB5" opacity=".5"/>
+    </symbol>
+    <!-- Tally waving/alert -->
+    <symbol id="tally-wave" viewBox="0 0 120 170">
+      <ellipse cx="60" cy="164" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <ellipse cx="108" cy="48" rx="7" ry="15" fill="#3FE0B0" transform="rotate(20 108 48)"/>
+      <path d="M60 10c24 0 40 18 40 44v68c0 22-17 38-40 38s-40-16-40-38V54c0-26 16-44 40-44z" fill="#3FE0B0"/>
+      <path d="M60 10c18 0 31 10 37 26-12-8-28-10-42-6-14 4-25 13-33 24 1-25 17-44 38-44z" fill="#6FF0C8"/>
+      <ellipse cx="19" cy="102" rx="7" ry="14" fill="#3FE0B0" transform="rotate(12 19 102)"/>
+      <circle cx="47" cy="62" r="5" fill="#0B1460"/><circle cx="73" cy="62" r="5" fill="#0B1460"/>
+      <circle cx="49" cy="60" r="1.5" fill="#fff"/><circle cx="75" cy="60" r="1.5" fill="#fff"/>
+      <ellipse cx="60" cy="80" rx="6" ry="7" fill="#0B1460"/>
+    </symbol>
+    <!-- Tally sulking -->
+    <symbol id="tally-sulk" viewBox="0 0 110 170">
+      <ellipse cx="55" cy="164" rx="34" ry="5" fill="#0B1460" opacity=".18"/>
+      <path d="M55 22c24 0 40 16 40 40v60c0 22-17 38-40 38s-40-16-40-38V62c0-24 16-40 40-40z" fill="#3FE0B0"/>
+      <path d="M55 22c18 0 31 9 37 24-12-8-28-9-42-5-14 4-25 12-33 22 1-23 17-41 38-41z" fill="#6FF0C8"/>
+      <ellipse cx="17" cy="116" rx="7" ry="13" fill="#3FE0B0" transform="rotate(-8 17 116)"/>
+      <ellipse cx="93" cy="116" rx="7" ry="13" fill="#3FE0B0" transform="rotate(8 93 116)"/>
+      <path d="M36 66l12 4M74 66l-12 4" stroke="#0B1460" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="43" cy="76" r="4.5" fill="#0B1460"/><circle cx="67" cy="76" r="4.5" fill="#0B1460"/>
+      <path d="M47 94q8-6 16 0" stroke="#0B1460" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 2 .8 3.3.8 1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="#3FE0B0" d="M4 2.5l10.4 10.2L4 22.8c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1z"/><path fill="#FF8A1F" d="M17.8 9.4L14.4 12.7 4 2.5c.2-.1.6-.1.9.1z"/><path fill="#FF6FB5" d="M17.8 16l-12.9 6.8c-.3.2-.6.2-.9.1l10.4-10.2z"/><path fill="#FFD84D" d="M20.6 11l-2.8-1.6-3.4 3.3 3.4 3.3 2.8-1.6c.9-.6.9-2.8 0-3.4z"/></symbol>
+  </defs>
+</svg>
+
+<div class="review">
+  <a class="back" href="../index.html">← All directions</a>
+  <div class="seg"><a class="on" href="index.html">Site</a><a href="app.html">App screens</a></div>
+  <span>Direction: Snapsum, arcade pop</span>
+</div>
+
+<div class="wrap">
+  <nav class="top">
+    <a class="logo" href="#">
+      <svg class="mark" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#FF8A1F"/><path d="M20 10v20M10 20h20" stroke="#0B1460" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="9" r="5" fill="#3FE0B0"/></svg>
+      Snapsum
+    </a>
+    <ul><li><a href="#how">How it works</a></li><li><a href="#modes">Modes</a></li><li><a href="#fair">Fair play</a></li><li><a href="#pro">Pro</a></li></ul>
+    <a class="pill white sm" href="#download">Get the app</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow"><b>New</b> Weekly leagues start every Monday</span>
+      <h1 class="display">Quick maths duels against <span class="hl">real people.</span></h1>
+      <p class="lede">Snapsum matches you with a player near your level for a 90-second arithmetic race. You both get the same questions, and the result shows where you were fast and where you lost time.</p>
+      <div class="ctas">
+        <a class="pill tang" href="#download">Play a duel now</a>
+        <a class="pill ghost" href="#how">How it works</a>
+      </div>
+      <p class="note">Your first duel runs in the browser. No account or payment needed.</p>
+    </div>
+    <div class="stage">
+      <span class="glyph" style="left:10px;top:30px;font-size:90px;color:var(--pink);transform:rotate(-14deg)">+</span>
+      <span class="glyph" style="right:10px;top:-10px;font-size:70px;color:var(--sun);transform:rotate(12deg)">×</span>
+      <span class="glyph" style="right:-10px;top:330px;font-size:80px;color:var(--mint);transform:rotate(-8deg)">÷</span>
+      <span class="glyph" style="left:40px;bottom:40px;font-size:80px;color:var(--tang);transform:rotate(10deg)">−</span>
+
+      <div class="phone" style="left:120px;top:10px;transform:rotate(5deg)">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="d-top">
+            <div style="display:flex;gap:8px;align-items:center"><div class="av" style="background:var(--tang)">Y</div><div><b>You</b><br><span style="opacity:.7">1412</span></div></div>
+            <div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:22px">0:47</div>
+            <div style="display:flex;gap:8px;align-items:center;text-align:right"><div><b>noor.k</b><br><span style="opacity:.7">1438</span></div><div class="av" style="background:var(--mint)">N</div></div>
+          </div>
+          <div style="padding:6px 18px;display:grid;gap:7px">
+            <div class="bar"><i style="width:65%;background:var(--tang)"></i></div>
+            <div class="bar"><i style="width:55%;background:var(--mint)"></i></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.75"><span>13 of 20</span><span>11 of 20</span></div>
+          </div>
+          <div class="q"><div class="lbl">Question 14</div><div class="expr">48 × 7</div><div class="ans">33<span style="opacity:.3">_</span></div></div>
+          <div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span style="background:transparent"></span><span>0</span><span>⌫</span></div>
+        </div>
+      </div>
+      <svg style="position:absolute;left:-10px;bottom:20px;width:170px;height:170px" viewBox="0 0 120 120"><use href="#pip-happy"/></svg>
+      <svg style="position:absolute;right:-6px;bottom:0;width:130px;height:200px" viewBox="0 0 120 170"><use href="#tally-wave"/></svg>
+    </div>
+  </header>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display">One duel takes about a minute and a half.</h2>
+      <p>Play one on the bus or between classes. Each duel moves your rating, and the daily puzzle and weekly league give you a reason to come back.</p>
+    </div>
+    <div class="steps">
+      <div class="card light">
+        <div class="num" style="background:var(--tang)">1</div>
+        <h3>Duel</h3>
+        <p>Tap Play and you are matched with someone near your rating, usually within a few seconds. You both answer the same questions.</p>
+        <div class="viz" style="background:#FFF1E4">
+          <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>You</span><span>17 – 14</span><span>marco_v</span></div>
+          <div style="display:flex;gap:6px;margin-top:10px"><div class="bar" style="flex:1;background:#FFD9B5"><i style="width:85%;background:var(--tang)"></i></div><div class="bar" style="flex:1;background:#C9F6E8"><i style="width:70%;background:var(--mint)"></i></div></div>
+        </div>
+      </div>
+      <div class="card light">
+        <div class="num" style="background:var(--mint)">2</div>
+        <h3>See what changed</h3>
+        <p>Your rating moves and the result shows how long each question took you and your opponent, so you can see which kinds slow you down.</p>
+        <div class="viz" style="background:#E6FBF4;display:flex;align-items:end;gap:6px;height:96px">
+          <i style="flex:1;height:40%;background:var(--mint);border-radius:6px"></i><i style="flex:1;height:55%;background:var(--mint);border-radius:6px"></i><i style="flex:1;height:30%;background:var(--mint);border-radius:6px"></i><i style="flex:1;height:92%;background:var(--pink);border-radius:6px"></i><i style="flex:1;height:45%;background:var(--mint);border-radius:6px"></i><i style="flex:1;height:70%;background:var(--pink);border-radius:6px"></i><i style="flex:1;height:35%;background:var(--mint);border-radius:6px"></i><i style="flex:1;height:50%;background:var(--mint);border-radius:6px"></i>
+        </div>
+      </div>
+      <div class="card light">
+        <div class="num" style="background:var(--pink)">3</div>
+        <h3>Daily and league</h3>
+        <p>Everyone gets the same puzzle each day. Duels and the daily earn points in a weekly league of 30, and the top seven move up on Sunday night.</p>
+        <div class="viz" style="background:#FFE8F3;display:grid;gap:6px;font-size:14px;font-weight:600">
+          <div style="display:flex;justify-content:space-between"><span>5 · amira.s</span><span>412</span></div>
+          <div style="display:flex;justify-content:space-between;background:#fff;border-radius:8px;padding:4px 8px;margin:0 -8px"><span>6 · You</span><span>398</span></div>
+          <div style="display:flex;justify-content:space-between"><span>7 · tomasz</span><span>371</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="modes" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="display">Three duel modes, each with its own rating.</h2>
+      <p>Your overall rating is a weighted average of the three. The profile shows the weights, so you can see how it's worked out.</p>
+    </div>
+    <div class="bento">
+      <div class="m sprint">
+        <span class="tag">Duel · 90 seconds</span>
+        <h3>Sprint</h3>
+        <p>The same stream of arithmetic for both players, scaled to your ratings. Answers submit as soon as they're right. First to 20 wins, and a wrong answer locks your keypad for one second.</p>
+        <div class="race">
+          <div class="row"><span>You</span><div class="track"><i style="width:90%;background:var(--navy)"></i></div><span>18</span></div>
+          <div class="row"><span>lena_park</span><div class="track"><i style="width:75%;background:#fff"></i></div><span>15</span></div>
+        </div>
+        <div style="position:absolute;right:22px;bottom:20px;width:180px;height:180px;border-radius:50%;background:#FFD84D"></div><svg style="position:absolute;right:38px;bottom:30px;width:150px;height:160px" viewBox="0 0 120 130"><use href="#pip-cheer"/></svg>
+      </div>
+      <div class="m reach">
+        <span class="tag">Duel · best of 5</span>
+        <h3>Reach</h3>
+        <p>Combine five tiles with + − × ÷ to hit the target. First valid answer takes the round.</p>
+        <div class="target"><span style="font-size:13px;opacity:.8">Target</span><b>312</b></div>
+        <div class="tiles"><span>6</span><span>50</span><span>2</span><span>8</span><span>3</span></div>
+        <p style="font-size:14px;margin-top:16px;opacity:.8">One way: (50 + 2) × 6 = 312</p>
+      </div>
+      <div class="m recall">
+        <span class="tag">Duel · sudden death</span>
+        <h3>Recall</h3>
+        <p>Numbers flash one at a time. Type the sum. Each round is longer and quicker until someone misses.</p>
+      </div>
+      <div class="m daily">
+        <span class="tag">Once a day</span>
+        <h3>Daily</h3>
+        <p>One Reach puzzle and a five-question Sprint set, the same for everyone. Share your grid without giving away the answer.</p>
+      </div>
+      <div class="m rooms">
+        <span class="tag">With friends</span>
+        <h3>Rooms</h3>
+        <p>Share a six-letter code and pick the mode, length and difficulty. Up to 8 players, good for a class or the office.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fair">
+  <div class="wrap">
+    <div class="fair">
+      <div>
+        <h2 class="display">Free to play, and fair about it.</h2>
+        <p class="intro">Duels, the daily and leagues are free with no limit. Pro adds deeper analysis and extras, and none of it changes a rating.</p>
+        <svg style="width:150px;height:150px;margin-top:30px" viewBox="0 0 110 170"><use href="#tally-calm"/></svg>
+      </div>
+      <div class="fairlist">
+        <div><span class="ico" style="background:var(--tang)"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="#0B1460"/></svg></span><h4>Play before you sign up</h4><p>Your first duel needs no account. Make one afterwards if you want to keep your rating.</p></div>
+        <div><span class="ico" style="background:var(--mint)"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10l4 4 8-8" stroke="#0B1460" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><h4>No paywall in setup</h4><p>Onboarding explains the game and lets you play. You can start a Pro trial later from settings.</p></div>
+        <div><span class="ico" style="background:var(--pink)"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" stroke="#0B1460" stroke-width="3" fill="none"/><path d="M5 15L15 5" stroke="#0B1460" stroke-width="3"/></svg></span><h4>Ratings aren't for sale</h4><p>No paid streak freezes, boosts or skips. Freezes are earned by playing.</p></div>
+        <div><span class="ico" style="background:var(--sun)"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 3c4 0 6 3 6 7v7l-2-2-2 2-2-2-2 2-2-2-2 2v-7c0-4 2-7 6-7z" fill="#0B1460"/></svg></span><h4>Ghosts are labelled</h4><p>If nobody is free after 8 seconds, you can race a recorded run by a real player. It's marked as a ghost and counts for half.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:30px">
+  <div class="wrap">
+    <span class="sample">Sample quotes for layout, not real reviews</span>
+    <div class="quotes">
+      <div class="quote"><p>I use the Sprint mode to warm up before practice tests. The timing chart shows me that I'm slow on division with remainders.</p><div class="who"><div class="av" style="background:var(--pink)">P</div><div><b>Priya, 21</b>Sample student</div></div></div>
+      <div class="quote"><p>Our team has a room called Friday Sums. Six of us play three rounds of Reach after standup.</p><div class="who"><div class="av" style="background:var(--mint)">D</div><div><b>Daniel, 34</b>Sample office player</div></div></div>
+      <div class="quote"><p>I liked that I could play a round before giving it my email. I made an account after the second duel.</p><div class="who"><div class="av" style="background:var(--sun)">M</div><div><b>Mei, 27</b>Sample new player</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="cta" id="pro">
+      <div>
+        <h2 class="display">Play your first duel in under a minute.</h2>
+        <p>Snapsum is free on iPhone and Android. Pro is $5.99 a month or $39.99 a year for duel history, practice plans and the daily archive.</p>
+        <div class="badges">
+          <a class="badge" href="#"><svg width="26" height="26"><use href="#apple"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+          <a class="badge" href="#"><svg width="24" height="24"><use href="#play"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+        </div>
+        <a class="browser" href="#">Play a duel in your browser →</a>
+      </div>
+      <div style="position:relative;height:300px">
+        <span class="glyph" style="left:20px;top:0;font-size:70px;color:#fff;transform:rotate(-12deg)">÷</span>
+        <span class="glyph" style="right:30px;top:10px;font-size:60px;color:var(--navy);transform:rotate(14deg)">+</span>
+        <div style="position:absolute;left:0;bottom:-20px;width:220px;height:220px;border-radius:50%;background:#FFD84D"></div><svg style="position:absolute;left:20px;bottom:0;width:180px;height:195px" viewBox="0 0 120 130"><use href="#pip-cheer"/></svg>
+        <svg style="position:absolute;right:10px;bottom:0;width:150px;height:230px" viewBox="0 0 110 170"><use href="#tally-calm"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="logo" href="#"><svg class="mark" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#FF8A1F"/><path d="M20 10v20M10 20h20" stroke="#0B1460" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="9" r="5" fill="#3FE0B0"/></svg>Snapsum</a>
+        <p style="margin-top:16px;max-width:300px;line-height:1.55">Live mental maths duels for iPhone, Android and the web.</p>
+      </div>
+      <div><h5>Product</h5><ul><li>Modes</li><li>Daily puzzle</li><li>Leagues</li><li>Rooms</li><li>Pro</li></ul></div>
+      <div><h5>Company</h5><ul><li>About</li><li>Blog</li><li>For schools</li><li>Contact</li></ul></div>
+      <div><h5>Legal</h5><ul><li>Terms</li><li>Privacy</li><li>Fair play</li><li>Community guidelines</li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Snapsum. Concept page for internal review.</span><span>No ads. No ad trackers.</span></div>
+  </div>
+</footer>
+</body>
+</html>

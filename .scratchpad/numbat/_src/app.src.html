@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbat · App screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,100&family=Nunito+Sans:opsz,wght@6..12,400..900&display=swap" rel="stylesheet">
+<style>
+{{CSS}}
+body{background:radial-gradient(1200px 600px at 20% -10%,#3A2F7A 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#2c2366 0,transparent 55%),var(--night)}
+.canvas{max-width:1320px;margin:0 auto;padding:56px 40px 100px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:48px}
+.intro h1{font-family:var(--serif);font-weight:600;font-size:44px;letter-spacing:-.01em;line-height:1.1}
+.intro p{color:var(--ink2);max-width:520px;font-size:17px;line-height:1.55;margin-top:12px}
+.intro .nimwrap{width:220px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(3,375px);justify-content:space-between;row-gap:64px}
+.cell .cap{margin-bottom:18px;min-height:96px}
+.cell .cap span{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--night);font-weight:900;font-size:13px;align-items:center;justify-content:center;margin-right:10px}
+.cell .cap b{font-family:var(--serif);font-size:21px;font-weight:600}
+.cell .cap p{color:var(--ink2);font-size:14px;line-height:1.5;margin-top:6px;max-width:360px}
+.notes{grid-column:span 2;align-self:start;margin-top:44px;padding:32px;border-radius:28px;background:var(--card);border:1px solid var(--line)}
+.notes h3{font-family:var(--serif);font-weight:600;font-size:24px;margin-bottom:14px}
+.notes ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 32px}
+.notes li{color:var(--ink2);font-size:14.5px;line-height:1.55;padding-left:18px;position:relative}
+.notes li:before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.notes .cast{display:flex;gap:14px;margin-top:26px;align-items:center;flex-wrap:wrap}
+.notes .cast div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+
+/* screen specifics */
+.pad{padding:0 20px}
+.h-row{display:flex;align-items:center;gap:12px;padding:6px 20px 14px}
+.h-row .t{flex:1}
+.h-row .t b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;white-space:nowrap}
+.h-row .t small{color:var(--ink3);font-size:12.5px;font-weight:700}
+.card{border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.lbl{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--ink3)}
+.seg{display:flex;background:rgba(0,0,0,.22);border-radius:14px;padding:4px;gap:4px}
+.seg span{flex:1;text-align:center;padding:8px 0;border-radius:10px;font-size:14px;font-weight:800;color:var(--ink2)}
+.seg span.on{background:var(--ink);color:var(--night)}
+.play-card{margin:0 20px;border-radius:28px;padding:20px;position:relative;overflow:hidden;background:linear-gradient(160deg,#4B3F96 0,#3A2F7A 55%,#2d2468 100%);border:1px solid rgba(255,246,232,.14)}
+.play-card h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.1;margin:4px 0 14px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 20px 0}
+.mini .card{padding:16px}
+.mini .card b{display:block;font-family:var(--serif);font-size:19px;font-weight:600;margin:6px 0 2px}
+.mini .card small{color:var(--ink2);font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+.rings{position:relative;width:260px;height:260px;margin:18px auto 10px}
+.rings i{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,200,87,.25)}
+.rings i:nth-child(2){inset:34px;border-color:rgba(255,200,87,.4)}
+.rings i:nth-child(3){inset:68px;border-color:rgba(255,200,87,.6);background:radial-gradient(circle,rgba(255,122,89,.22),transparent 70%)}
+.rings .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,200,87,.28),transparent 25%)}
+.rings svg.me{position:absolute;left:50%;top:50%;width:84px;height:84px;transform:translate(-50%,-50%);box-shadow:0 0 0 6px rgba(255,246,232,.12);border-radius:50%}
+.rings svg.o{position:absolute;width:34px;height:34px;opacity:.45}
+
+.qbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.qbox .q{font-family:var(--serif);font-size:64px;font-weight:600;letter-spacing:-.01em}
+.qbox .ans{min-width:150px;height:64px;border-radius:18px;background:rgba(255,246,232,.08);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800}
+.qbox .ans:after{content:"";width:2px;height:34px;background:var(--gold);margin-left:3px}
+.prev{display:flex;gap:8px;justify-content:center}
+.prev span{font-size:12.5px;color:var(--ink3);font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(255,246,232,.05)}
+
+.tbars{display:flex;align-items:flex-end;gap:4px;height:84px;padding-top:6px}
+.tbars div{flex:1;display:flex;gap:1.5px;align-items:flex-end;height:100%}
+.tbars div i{flex:1;border-radius:3px 3px 1px 1px}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-top:1px solid var(--line)}
+.kv span{color:var(--ink2)}
+.kv b{font-weight:800}
+
+.tiles{display:flex;gap:8px;justify-content:center}
+.tiles span{width:54px;height:62px;border-radius:16px;background:var(--ink);color:var(--night);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;box-shadow:0 4px 0 #c9b9a4}
+.tiles span.used{background:rgba(255,246,232,.12);color:var(--ink3);box-shadow:none;text-decoration:line-through}
+.steps div{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,246,232,.05);font-weight:800;font-size:16px;margin-top:6px}
+.steps div em{font-style:normal;color:var(--ink3);font-size:12px;font-weight:700}
+.sq{display:flex;gap:5px}
+.sq i{width:20px;height:20px;border-radius:6px}
+
+.lrow{display:flex;align-items:center;gap:11px;padding:6px 20px;font-size:14.5px}
+.lrow .rk{width:20px;text-align:right;font-weight:800;color:var(--ink3);font-size:13px}
+.lrow .nm{flex:1;font-weight:700}
+.lrow .pt{font-weight:800;font-variant-numeric:tabular-nums}
+.lrow.me{background:rgba(255,122,89,.16);border-radius:16px;margin:2px 10px;padding:7px 10px}
+.lrow.dn .pt{color:#ff9d86}
+.ini{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12.5px;color:var(--night);flex:none}
+.zone{display:flex;align-items:center;gap:8px;padding:4px 20px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.zone:after{content:"";flex:1;height:1px;background:currentColor;opacity:.4}
+.divs{display:flex;gap:6px;margin-top:12px}
+.divs span{flex:1;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:rgba(27,22,66,.85)}
+
+.cal{display:grid;grid-template-columns:repeat(18,1fr);gap:4px;margin-top:12px}
+.cal i{aspect-ratio:1;border-radius:6px;background:rgba(255,246,232,.08)}
+.cal i.p{background:var(--coral)}
+.cal i.f{background:transparent;border:1.5px dashed var(--euc)}
+.cal i.t{background:var(--gold)}
+.rrow{display:flex;align-items:center;gap:10px;padding:8px 0}
+.rrow .n{width:62px;font-weight:800;font-size:14px}
+.rrow .bar{flex:1}
+.rrow .v{width:44px;text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.rrow .d{width:58px;font-size:11.5px;font-weight:800;color:var(--ink3);text-align:right}
+.drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.drow .wl{width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:var(--night)}
+.drow .nm{flex:1;font-weight:700}
+.drow small{color:var(--ink3);font-weight:700;font-size:12px}
+</style>
+</head>
+<body>
+{{ART}}
+<div class="review"><a href="../index.html">← All directions</a><div class="toggle"><a href="index.html">Site</a><a class="on" href="app.html">App screens</a></div><span>Direction D · Numbat</span></div>
+
+<div class="canvas">
+  <div class="intro">
+    <div>
+      <div class="lbl" style="color:var(--gold)">Numbat · app screens</div>
+      <h1>The core loop on a phone</h1>
+      <p>Seven screens from a typical evening: open the app, find a match, play a Sprint duel, read the result, solve the daily, check the league and look at the streak. Player avatars are the cast of animals; Nim the numbat is the default.</p>
+    </div>
+    <div class="nimwrap"><svg viewBox="0 0 210 140" width="220"><use href="#nim"/></svg></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1 HOME -->
+    <div class="cell">
+      <div class="cap"><span>1</span><b>Home</b><p>One clear action. Mode, rating and division sit on the play card; the daily and league are a tap away.</p></div>
+      <div class="phone"><div class="scr">
+        {{SB}}
+        <div class="h-row">
+          <svg class="av" width="44" height="44"><use href="#av-nim"/></svg>
+          <div class="t"><b>Good evening, Maya</b><small>maya.r · Gold in Sprint</small></div>
+          <span class="chip"><svg class="ic" style="width:16px;height:16px"><use href="#i-flame"/></svg>43</span>
+        </div>
+        <div class="play-card">
+          <svg viewBox="0 0 335 120" style="position:absolute;right:0;bottom:0;width:100%;opacity:.95" preserveAspectRatio="xMaxYMax meet">
+            <path d="M0,120 L0,96 C60,78 120,92 180,80 C240,68 290,74 335,62 L335,120 Z" fill="#2a2263"/>
+            <g fill="#FFC857"><circle cx="250" cy="20" r="1.6"/><circle cx="262" cy="20" r="1.6"/><circle cx="256" cy="27" r="1.6"/><circle cx="250" cy="34" r="1.6"/><circle cx="262" cy="34" r="1.6"/><circle cx="300" cy="40" r="1.4"/><circle cx="210" cy="46" r="1.2"/></g>
+          </svg>
+          <svg viewBox="0 0 210 140" style="position:absolute;right:-8px;bottom:4px;width:112px"><use href="#nim"/></svg>
+          <div style="position:relative">
+            <div class="lbl">Rated duel</div>
+            <h2>Play someone<br>near your level</h2>
+            <div class="seg" style="margin-bottom:12px;width:250px"><span class="on">Sprint</span><span>Reach</span><span>Recall</span></div>
+            <div style="font-size:13.5px;color:var(--ink2);margin-bottom:16px"><b style="color:var(--ink)">1427</b> · Gold · about 90 seconds</div>
+            <div class="btn coral" style="width:190px"><svg class="ic"><use href="#i-play"/></svg>Play Sprint</div>
+          </div>
+        </div>
+        <div class="mini">
+          <div class="card"><div class="lbl" style="color:var(--gold)">Daily #214</div><b>Reach 317</b><small>Not played yet today</small></div>
+          <div class="card"><div class="lbl" style="color:var(--euc)">Gold league</div><b>4th of 30</b><small>Ends in 2 days 6 h</small></div>
+        </div>
+        <div class="card" style="margin:12px 20px 0;padding:16px;display:flex;align-items:center;gap:14px">
+          <div style="display:flex"><svg class="av" width="34" height="34"><use href="#av-quokka"/></svg><svg class="av" width="34" height="34" style="margin-left:-10px"><use href="#av-bilby"/></svg><svg class="av" width="34" height="34" style="margin-left:-10px"><use href="#av-kooka"/></svg></div>
+          <div style="flex:1"><b style="font-size:15px">Friend room</b><div style="font-size:12.5px;color:var(--ink2)">Play up to 4 friends with a code</div></div>
+          <span class="chip" style="background:var(--ink);color:var(--night);border:0">Create</span>
+        </div>
+        <div class="tabbar">
+          <div class="on"><svg><use href="#i-play"/></svg>Play</div>
+          <div><svg><use href="#i-sun"/></svg>Daily</div>
+          <div><svg><use href="#i-trophy"/></svg>League</div>
+          <div><svg><use href="#i-user"/></svg>Profile</div>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+
+    <!-- 2 MATCHMAKING -->
+    <div class="cell">
+      <div class="cap"><span>2</span><b>Matchmaking</b><p>The range widens every two seconds. After eight seconds a labelled ghost is offered, at half the rating change.</p></div>
+      <div class="phone"><div class="scr" style="background:radial-gradient(500px 420px at 50% 34%,#3A2F7A 0,var(--night) 70%)">
+        {{SB}}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 20px">
+          <span style="font-weight:800;color:var(--ink2);font-size:15px">Cancel</span>
+          <span class="chip">Sprint · rated</span>
+          <span style="width:46px"></span>
+        </div>
+        <div class="rings">
+          <div class="sweep"></div><i></i><i></i><i></i>
+          <svg class="o" style="left:14px;top:60px"><use href="#av-possum"/></svg>
+          <svg class="o" style="right:6px;top:110px"><use href="#av-wombat"/></svg>
+          <svg class="o" style="left:150px;top:4px"><use href="#av-kooka"/></svg>
+          <svg class="o" style="left:40px;bottom:16px"><use href="#av-bilby"/></svg>
+          <svg class="me" viewBox="0 0 64 64"><use href="#av-nim"/></svg>
+        </div>
+        <div style="text-align:center;padding:0 30px">
+          <div class="serif" style="font-size:25px;font-weight:600;line-height:1.2">Looking for a player near 1427</div>
+          <div style="color:var(--ink2);font-size:14px;margin-top:8px">Range 1371 to 1483, widening every 2 seconds</div>
+          <div style="font-weight:900;font-size:20px;margin-top:10px;color:var(--gold);font-variant-numeric:tabular-nums">0:08</div>
+        </div>
+        <div class="card" style="margin:auto 16px 34px;padding:18px;background:#251d5c;border-color:rgba(255,200,87,.35)">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+            <svg class="av" width="44" height="44"><use href="#ghost"/></svg>
+            <div><b style="font-size:16px">No live player in range yet</b><div style="font-size:12.5px;color:var(--gold);font-weight:800">Ghost available</div></div>
+          </div>
+          <p style="font-size:13.5px;line-height:1.5;color:var(--ink2);margin-bottom:14px">You can play a ghost now: a recorded Sprint run by <b style="color:var(--ink)">kirra.m (1431)</b> from yesterday. It counts for half the rating change.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="btn coral" style="height:46px;font-size:15px">Play the ghost</div>
+            <div class="btn ghostb" style="height:46px;font-size:15px">Keep waiting</div>
+          </div>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+
+    <!-- 3 DUEL -->
+    <div class="cell">
+      <div class="cap"><span>3</span><b>Live duel · Sprint</b><p>Same questions for both players. The answer submits as soon as it is right; a wrong answer locks the keypad for a second.</p></div>
+      <div class="phone"><div class="scr">
+        {{SB}}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 18px 0">
+          <div style="display:flex;align-items:center;gap:9px"><svg class="av" width="40" height="40"><use href="#av-nim"/></svg><div><b style="font-size:14px">maya.r</b><div style="font-size:11.5px;color:var(--ink3);font-weight:800">1427</div></div></div>
+          <div style="padding:6px 14px;border-radius:12px;background:rgba(255,200,87,.14);color:var(--gold);font-weight:900;font-size:18px;font-variant-numeric:tabular-nums">0:41</div>
+          <div style="display:flex;align-items:center;gap:9px;flex-direction:row-reverse;text-align:right"><svg class="av" width="40" height="40"><use href="#av-quokka"/></svg><div><b style="font-size:14px">tomasz_k</b><div style="font-size:11.5px;color:var(--ink3);font-weight:800">1419</div></div></div>
+        </div>
+        <div style="padding:14px 18px 0">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:5px"><span style="color:var(--coral)">You · 12</span><span style="color:var(--ink3)">First to 20</span><span style="color:var(--euc)">10 · tomasz_k</span></div>
+          <div style="display:flex;gap:6px"><div class="bar" style="flex:1"><i style="width:60%;background:var(--coral)"></i></div><div class="bar" style="flex:1;transform:scaleX(-1)"><i style="width:50%;background:var(--euc)"></i></div></div>
+        </div>
+        <div class="qbox">
+          <div class="prev"><span>63 ÷ 7 = 9</span><span>18 + 47 = 65</span><span>9 × 8 = 72</span></div>
+          <div class="q">47 × 6</div>
+          <div class="ans">28</div>
+          <div style="font-size:12.5px;color:var(--ink3);font-weight:700">Submits as soon as it's right</div>
+        </div>
+        <div class="kp" style="padding:0 18px 40px">
+          <b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b class="k2">−</b><b>0</b><b class="k2"><svg><use href="#i-del"/></svg></b>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+
+    <!-- 4 RESULT -->
+    <div class="cell">
+      <div class="cap"><span>4</span><b>Result</b><p>The rating change with the numbers behind it, time per question for both players, and one drill for the slowest question type.</p></div>
+      <div class="phone"><div class="scr">
+        {{SB}}
+        <div style="position:relative;height:118px;margin-top:-6px">
+          <svg viewBox="0 0 375 118" style="position:absolute;inset:0" preserveAspectRatio="none"><path d="M0,118 L0,92 C90,70 160,96 240,80 C300,68 340,74 375,66 L375,118 Z" fill="#2a2263"/></svg>
+          <g></g>
+          <svg viewBox="0 0 210 140" style="position:absolute;right:16px;bottom:8px;width:120px"><use href="#nim"/></svg>
+          <svg viewBox="0 0 60 40" style="position:absolute;right:112px;top:8px;width:60px"><g fill="#FFC857"><circle cx="8" cy="8" r="2"/><circle cx="30" cy="4" r="1.5"/><circle cx="50" cy="12" r="2"/><circle cx="20" cy="22" r="1.3"/></g></svg>
+          <div style="position:absolute;left:20px;top:10px">
+            <div class="lbl" style="color:var(--euc)">Sprint · rated · 1:14</div>
+            <div class="serif" style="font-size:31px;font-weight:600;line-height:1.1;margin-top:4px">You won,<br>20 to 17</div>
+          </div>
+        </div>
+        <div class="card" style="margin:8px 16px 0;padding:14px 16px 6px">
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">
+            <span class="serif" style="font-size:40px;font-weight:700">1427</span>
+            <span style="font-weight:900;color:var(--gold);font-size:18px">+15</span>
+            <span style="color:var(--ink3);font-size:13px;font-weight:700;margin-left:auto">from 1412</span>
+          </div>
+          <div class="kv"><span>Expected score against 1419</span><b>47%</b></div>
+          <div class="kv"><span>Rating deviation</span><b>64 → 61</b></div>
+        </div>
+        <div class="card" style="margin:10px 16px 0;padding:14px 16px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14.5px">Time per question</b><span style="font-size:11.5px;color:var(--ink3);font-weight:800"><span class="dot" style="background:var(--coral)"></span> you 3.7s &nbsp;<span class="dot" style="background:var(--euc)"></span> them 4.4s</span></div>
+          <div class="tbars">{{BARS}}</div>
+        </div>
+        <div style="margin:10px 16px 0;padding:13px 15px;border-radius:18px;background:rgba(255,122,89,.14);font-size:13.5px;line-height:1.5">
+          Your slowest were divisions by 7 and 8, at 6.2 seconds on average. <b style="color:var(--coral)">Try the Sevens and eights drill (2 min).</b>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0">
+          <div class="btn coral" style="height:48px">Rematch</div><div class="btn ghostb" style="height:48px">Next duel</div>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+
+    <!-- 5 DAILY -->
+    <div class="cell">
+      <div class="cap"><span>5</span><b>Daily puzzle</b><p>One Reach puzzle for everyone. Use the tiles to hit the target; the share grid shows your steps, not the answer.</p></div>
+      <div class="phone"><div class="scr">
+        {{SB}}
+        <div class="h-row" style="padding-bottom:8px">
+          <div class="t"><b>Daily #214</b><small>Thursday 18 December · Reach</small></div>
+          <span class="chip"><svg class="ic" style="width:16px;height:16px"><use href="#i-flame"/></svg>43</span>
+        </div>
+        <div style="margin:0 16px;border-radius:26px;padding:18px;text-align:center;background:linear-gradient(170deg,#3A2F7A,#2a2263);position:relative;overflow:hidden">
+          <svg viewBox="0 0 340 130" style="position:absolute;inset:0;width:100%;height:100%"><g fill="#FFC857" opacity=".7"><circle cx="30" cy="24" r="1.6"/><circle cx="42" cy="24" r="1.6"/><circle cx="30" cy="36" r="1.6"/><circle cx="42" cy="36" r="1.6"/><circle cx="36" cy="30" r="1.6"/><circle cx="296" cy="22" r="1.6"/><circle cx="308" cy="34" r="1.6"/><circle cx="302" cy="28" r="1.6"/></g><path d="M30,24 L42,36 M42,24 L30,36" stroke="#FFC857" stroke-width=".6" opacity=".5"/></svg>
+          <div class="lbl" style="position:relative">Target</div>
+          <div class="serif" style="font-size:62px;font-weight:700;color:var(--gold);line-height:1.05;position:relative">317</div>
+        </div>
+        <div class="tiles" style="margin-top:14px"><span class="used">50</span><span class="used">6</span><span class="used">25</span><span>3</span><span class="used">8</span></div>
+        <div class="steps pad" style="margin-top:10px">
+          <div>50 × 6 = 300<em>step 1</em></div>
+          <div>300 + 25 = 325<em>step 2</em></div>
+          <div style="background:rgba(127,200,169,.18)">325 − 8 = 317<em style="color:var(--euc)">exact</em></div>
+        </div>
+        <div class="card" style="margin:12px 16px 0;padding:14px 16px;display:flex;gap:14px;align-items:center">
+          <div style="flex:1">
+            <b style="font-size:16px">Solved in 1:12</b>
+            <div style="font-size:12.5px;color:var(--ink2);margin-top:3px;line-height:1.45">2,481 players solved it today. The median time is 1:46.</div>
+          </div>
+          <div class="sq" style="flex-direction:column;gap:4px"><div class="sq"><i style="background:var(--gold)"></i><i style="background:var(--coral)"></i><i style="background:var(--euc)"></i></div></div>
+        </div>
+        <div style="display:flex;gap:10px;margin:12px 16px 0">
+          <div class="btn coral" style="flex:1;height:48px"><svg class="ic"><use href="#i-share"/></svg>Share result</div>
+          <div class="btn ghostb" style="flex:1;height:48px;font-size:14px">Five a day · 5/5</div>
+        </div>
+        <div class="tabbar">
+          <div><svg><use href="#i-play"/></svg>Play</div>
+          <div class="on"><svg><use href="#i-sun"/></svg>Daily</div>
+          <div><svg><use href="#i-trophy"/></svg>League</div>
+          <div><svg><use href="#i-user"/></svg>Profile</div>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+
+    <!-- 6 LEAGUE -->
+    <div class="cell">
+      <div class="cap"><span>6</span><b>Weekly league</b><p>Thirty players near your level. The top 7 move up a division on Sunday night and the bottom 5 move down.</p></div>
+      <div class="phone"><div class="scr">
+        {{SB}}
+        <div style="padding:2px 20px 10px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div class="serif" style="font-size:27px;font-weight:600">Gold league</div><div style="font-size:12.5px;color:var(--ink2);font-weight:700;margin-top:2px">Week 50 · ends Sunday 21:00 · 2d 6h left</div></div>
+            <svg viewBox="0 0 24 24" width="38" height="38" style="color:var(--gold)"><use href="#i-trophy"/></svg>
+          </div>
+          <div class="divs">
+            <span style="background:#C98B6B">Copper</span><span style="background:#D9A07A">Bronze</span><span style="background:#C9CFE3">Silver</span><span style="background:var(--gold);outline:2px solid var(--ink);outline-offset:2px">Gold</span><span style="background:#9FE0D0">Platinum</span><span style="background:#B9C8FF">Diamond</span>
+          </div>
+        </div>
+        <div class="zone" style="color:var(--euc)">Moves up to Platinum</div>
+        <div class="lrow"><span class="rk">1</span><span class="ini" style="background:#9FE0D0">AL</span><span class="nm">ana.lima</span><span class="pt">1,612</span></div>
+        <div class="lrow"><span class="rk">2</span><svg class="av" width="32" height="32"><use href="#av-kooka"/></svg><span class="nm">kirra.m</span><span class="pt">1,488</span></div>
+        <div class="lrow"><span class="rk">3</span><svg class="av" width="32" height="32"><use href="#av-wombat"/></svg><span class="nm">dev_patel</span><span class="pt">1,302</span></div>
+        <div class="lrow me"><span class="rk" style="color:var(--coral)">4</span><svg class="av" width="32" height="32"><use href="#av-nim"/></svg><span class="nm">maya.r <small style="color:var(--coral);font-weight:800">you</small></span><span class="pt">1,240</span></div>
+        <div class="lrow"><span class="rk">5</span><svg class="av" width="32" height="32"><use href="#av-quokka"/></svg><span class="nm">tomasz_k</span><span class="pt">1,198</span></div>
+        <div class="lrow"><span class="rk">6</span><svg class="av" width="32" height="32"><use href="#av-possum"/></svg><span class="nm">jules.b</span><span class="pt">1,105</span></div>
+        <div class="lrow"><span class="rk">7</span><svg class="av" width="32" height="32"><use href="#av-bilby"/></svg><span class="nm">hiro.t</span><span class="pt">1,060</span></div>
+        <div class="zone" style="color:var(--ink3)">Stays in Gold</div>
+        <div class="lrow"><span class="rk">8</span><span class="ini" style="background:#FFC857">SO</span><span class="nm">sam.okafor</span><span class="pt">1,021</span></div>
+        <div class="lrow" style="color:var(--ink3);padding:2px 20px">· · ·</div>
+        <div class="zone" style="color:#ff9d86">Moves down to Silver</div>
+        <div class="lrow dn"><span class="rk">26</span><span class="ini" style="background:#C9CFE3">RV</span><span class="nm">rik.v</span><span class="pt">212</span></div>
+        <div class="lrow dn"><span class="rk">27</span><span class="ini" style="background:#FF9E80">NP</span><span class="nm">nadia_p</span><span class="pt">180</span></div>
+        <div class="tabbar">
+          <div><svg><use href="#i-play"/></svg>Play</div>
+          <div><svg><use href="#i-sun"/></svg>Daily</div>
+          <div class="on"><svg><use href="#i-trophy"/></svg>League</div>
+          <div><svg><use href="#i-user"/></svg>Profile</div>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+
+    <!-- 7 PROFILE -->
+    <div class="cell">
+      <div class="cap"><span>7</span><b>Profile and streak</b><p>A rating per mode, an overall rating with its weights shown, and the streak with earned freezes marked.</p></div>
+      <div class="phone"><div class="scr">
+        {{SB}}
+        <div class="h-row" style="padding-bottom:10px">
+          <svg class="av" width="58" height="58"><use href="#av-nim"/></svg>
+          <div class="t"><b>maya.r</b><small>Joined March 2026 · 412 duels</small></div>
+          <span class="chip">Edit</span>
+        </div>
+        <div class="card" style="margin:0 16px;padding:14px 16px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <svg width="30" height="30"><use href="#i-flame"/></svg>
+            <div style="flex:1"><b class="serif" style="font-size:20px;font-weight:600">43-day streak</b><div style="font-size:12px;color:var(--ink3);font-weight:700">Longest 51 · 1 freeze used, 1 saved</div></div>
+          </div>
+          <div class="cal">{{CAL}}</div>
+        </div>
+        <div class="card" style="margin:10px 16px 0;padding:12px 16px 8px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14.5px">Ratings</b><span style="font-size:12px;color:var(--ink3);font-weight:800">Overall <b style="color:var(--ink);font-size:15px">1393</b> · Silver</span></div>
+          <div class="rrow"><span class="n">Sprint</span><div class="bar"><i style="width:71%;background:var(--coral)"></i></div><span class="v">1427</span><span class="d">Gold</span></div>
+          <div class="rrow"><span class="n">Reach</span><div class="bar"><i style="width:68%;background:var(--gold)"></i></div><span class="v">1356</span><span class="d">Silver</span></div>
+          <div class="rrow"><span class="n">Recall</span><div class="bar"><i style="width:64%;background:var(--euc)"></i></div><span class="v">1290</span><span class="d">Silver</span></div>
+          <div style="font-size:11.5px;color:var(--ink3);font-weight:700;line-height:1.45;padding-top:4px">Overall is weighted by games played: Sprint 62%, Reach 28%, Recall 10%.</div>
+        </div>
+        <div style="margin:10px 16px 0;padding:0 4px">
+          <div class="drow"><span class="wl" style="background:var(--euc)">W</span><span class="nm">tomasz_k <small>· Sprint</small></span><b style="color:var(--gold)">+15</b></div>
+          <div class="drow"><span class="wl" style="background:#ff9d86">L</span><span class="nm">hiro.t <small>· Reach</small></span><b style="color:var(--ink3)">−11</b></div>
+          <div class="drow"><span class="wl" style="background:var(--euc)">W</span><span class="nm">kirra.m <small>· ghost · Recall</small></span><b style="color:var(--gold)">+6</b></div>
+        </div>
+        <div style="margin:12px 16px 0;padding:14px 16px;border-radius:20px;background:linear-gradient(120deg,#4B3F96,#3A2F7A);display:flex;align-items:center;gap:12px"><div style="flex:1"><b style="font-size:14.5px">Numbat Pro</b><div style="font-size:12px;color:var(--ink2)">Duel history, practice plans and the daily archive</div></div><span class="chip" style="background:var(--gold);color:var(--night);border:0">Try 7 days</span></div>
+        <div class="tabbar">
+          <div><svg><use href="#i-play"/></svg>Play</div>
+          <div><svg><use href="#i-sun"/></svg>Daily</div>
+          <div><svg><use href="#i-trophy"/></svg>League</div>
+          <div class="on"><svg><use href="#i-user"/></svg>Profile</div>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+
+    <div class="notes">
+      <h3>Notes on this direction</h3>
+      <ul>
+        <li>Dark indigo keeps evening play easy on the eyes; coral is reserved for your own actions and progress, eucalyptus for the opponent.</li>
+        <li>Fraunces carries headings and big numbers in the result and daily screens. Everything you tap is Nunito Sans.</li>
+        <li>Stars are placed in dice-face groups as a quiet number motif, used sparingly behind cards.</li>
+        <li>Ghosts use a dashed outline everywhere, so a recorded opponent can't be mistaken for a live one.</li>
+      </ul>
+      <div class="cast">
+        <div><svg class="av" width="36" height="36"><use href="#av-nim"/></svg>Nim, numbat</div>
+        <div><svg class="av" width="36" height="36"><use href="#av-quokka"/></svg>Quokka</div>
+        <div><svg class="av" width="36" height="36"><use href="#av-bilby"/></svg>Bilby</div>
+        <div><svg class="av" width="36" height="36"><use href="#av-kooka"/></svg>Kookaburra</div>
+        <div><svg class="av" width="36" height="36"><use href="#av-possum"/></svg>Possum</div>
+        <div><svg class="av" width="36" height="36"><use href="#av-wombat"/></svg>Wombat</div>
+        <div><svg class="av" width="36" height="36"><use href="#ghost"/></svg>Ghost</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

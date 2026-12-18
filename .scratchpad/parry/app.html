@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parry · App screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #FFFFFF; --paper: #F3F5F9; --ink: #0E1A2B; --ink-2: #3A4658; --ink-3: #6B7586;
+    --rule: #E1E5EC; --red: #E2412E; --red-soft: #FCE7E3; --sky: #8FB8FF; --sky-soft: #E6EFFF; --green: #1F7A4D;
+    --serif: "Instrument Serif", Georgia, serif; --sans: "Inter Tight", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+
+  .dirbar { background: var(--ink); color: #C9D1DE; font-size: 13px; }
+  .dirbar .in { max-width: 1680px; margin: 0 auto; padding: 0 40px; display: flex; justify-content: space-between; align-items: center; height: 40px; }
+  .toggle { display: flex; background: rgba(255,255,255,.08); border-radius: 999px; padding: 3px; }
+  .toggle a { padding: 4px 14px; border-radius: 999px; }
+  .toggle a.on { background: #fff; color: var(--ink); font-weight: 600; }
+
+  .head { max-width: 1680px; margin: 0 auto; padding: 56px 40px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; border-bottom: 1px solid var(--ink); padding-bottom: 28px; }
+  .head h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 60px; line-height: 1; letter-spacing: -0.02em; }
+  .head p { color: var(--ink-2); font-size: 17px; max-width: 560px; }
+  .head .k { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin-bottom: 14px; }
+
+  .canvas { max-width: 1680px; margin: 0 auto; padding: 48px 40px 96px; display: flex; flex-wrap: wrap; gap: 64px 48px; justify-content: center; }
+  figure { width: 375px; }
+  figcaption { display: flex; gap: 12px; align-items: baseline; margin-bottom: 16px; border-top: 1px solid var(--ink); padding-top: 10px; }
+  figcaption b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--red); }
+  figcaption span { font-size: 15px; font-weight: 600; }
+  figcaption em { font-style: normal; font-size: 13px; color: var(--ink-3); margin-left: auto; }
+
+  .phone { width: 375px; height: 812px; border-radius: 54px; background: #0E1A2B; padding: 11px; box-shadow: 0 30px 60px -20px rgba(14,26,43,.35), 0 0 0 1px rgba(14,26,43,.1); }
+  .screen { width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: var(--white); position: relative; display: flex; flex-direction: column; }
+  .status { height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0; font-size: 15px; font-weight: 600; flex-shrink: 0; position: relative; }
+  .status::after { content: ""; position: absolute; left: 50%; top: 11px; transform: translateX(-50%); width: 110px; height: 32px; border-radius: 20px; background: #000; }
+  .status .icons { display: flex; gap: 6px; align-items: center; }
+  .status .icons svg { height: 12px; }
+  .body { flex: 1; overflow: hidden; padding: 6px 20px 0; display: flex; flex-direction: column; }
+  .tabbar { height: 82px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: repeat(4,1fr); padding: 8px 8px 22px; flex-shrink: 0; background: #fff; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-3); font-weight: 500; }
+  .tab svg { width: 24px; height: 24px; }
+  .tab.on { color: var(--ink); }
+  .homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--ink); }
+
+  .mono { font-family: var(--mono); }
+  .serif { font-family: var(--serif); font-style: italic; font-weight: 400; }
+  .lab { font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+  .hr { height: 1px; background: var(--rule); }
+  .btnp { height: 52px; border-radius: 10px; background: var(--red); color: #fff; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btno { height: 48px; border-radius: 10px; border: 1px solid var(--ink); font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+  .chip.navy { background: var(--ink); color: #fff; }
+  .chip.red { background: var(--red-soft); color: var(--red); }
+  .chip.sky { background: var(--sky-soft); color: #2C5DB8; }
+  .chip.line { border: 1px solid var(--rule); color: var(--ink-2); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: inline-block; }
+
+  /* 1 home */
+  .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+  .streakchip { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 13px; font-weight: 600; background: var(--red-soft); color: var(--red); padding: 6px 10px; border-radius: 999px; }
+  .hello { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1.05; margin-bottom: 4px; }
+  .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 16px; }
+  .modecard { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid var(--rule); }
+  .modecard svg { width: 44px; height: 34px; }
+  .modecard .n { font-weight: 600; font-size: 16px; }
+  .modecard .d { font-size: 12.5px; color: var(--ink-3); }
+  .modecard .r { text-align: right; }
+  .modecard .r b { font-family: var(--mono); font-size: 17px; font-weight: 500; display: block; }
+  .modecard .r small { font-family: var(--mono); font-size: 11px; color: var(--green); }
+  .dailycard { background: var(--ink); color: #fff; border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin: 12px 0 10px; }
+  .dailycard .t { font-family: var(--mono); font-size: 30px; font-weight: 500; }
+  .dailycard .lab { color: #9AA6B8; }
+  .smallrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { border: 1px solid var(--rule); border-radius: 12px; padding: 12px; }
+  .tile b { font-family: var(--mono); font-size: 20px; font-weight: 500; display: block; margin-top: 4px; }
+  .tile small { font-size: 12px; color: var(--ink-3); }
+
+  /* 2 matchmaking */
+  .mm { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 8px; }
+  .radar { width: 230px; height: 230px; position: relative; margin: 18px 0 14px; }
+  .radar svg { width: 100%; height: 100%; }
+  .mm h2 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 32px; line-height: 1.05; }
+  .mm .meta { display: flex; gap: 8px; margin: 12px 0 18px; }
+  .ghostcard { text-align: left; border: 1px solid var(--ink); border-radius: 14px; padding: 16px; width: 100%; background: #fff; position: relative; }
+  .ghostcard .gh { display: flex; gap: 12px; align-items: center; margin: 10px 0 12px; }
+  .ghostav { width: 42px; height: 42px; border-radius: 50%; border: 1.5px dashed var(--ink-3); display: grid; place-items: center; font-weight: 600; color: var(--ink-2); }
+  .ghostcard p { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; margin-bottom: 14px; }
+  .twobtn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .twobtn .btnp, .twobtn .btno { height: 46px; font-size: 14.5px; }
+
+  /* 3 duel */
+  .duelhead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 4px 0 12px; }
+  .pl { display: flex; flex-direction: column; gap: 2px; }
+  .pl.r { align-items: flex-end; text-align: right; }
+  .pl .nm { font-weight: 600; font-size: 14px; }
+  .pl .rt { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .pl .sc { font-family: var(--mono); font-size: 42px; font-weight: 500; line-height: 1; margin-top: 4px; }
+  .clock { text-align: center; }
+  .clock b { font-family: var(--mono); font-size: 18px; font-weight: 600; display: block; }
+  .clock small { font-size: 10.5px; color: var(--ink-3); }
+  .race { margin-bottom: 4px; }
+  .lane { height: 22px; position: relative; border-bottom: 1px dashed var(--rule); }
+  .lane .fill { position: absolute; left: 0; top: 9px; height: 4px; border-radius: 2px; }
+  .lane .mk { position: absolute; top: 3px; width: 16px; height: 16px; border-radius: 50%; transform: translateX(-50%); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--rule); }
+  .lane .goal { position: absolute; right: 0; top: 0; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+  .qbox { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .qbox .qn { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .qbox .q { font-family: var(--mono); font-size: 58px; font-weight: 500; letter-spacing: -0.02em; }
+  .answer { font-family: var(--mono); font-size: 40px; font-weight: 500; min-width: 170px; text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+  .answer i { color: var(--red); font-style: normal; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .pad { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 10px 0 30px; }
+  .key { height: 56px; border-radius: 10px; background: var(--paper); display: grid; place-items: center; font-family: var(--mono); font-size: 24px; font-weight: 500; }
+  .key.alt { background: #fff; border: 1px solid var(--rule); font-size: 14px; font-family: var(--sans); color: var(--ink-2); }
+
+  /* 4 result */
+  .res-top { text-align: center; padding: 8px 0 14px; }
+  .res-top .won { font-family: var(--serif); font-style: italic; font-size: 46px; line-height: 1; }
+  .res-top .final { font-family: var(--mono); font-size: 18px; margin-top: 8px; }
+  .res-top .final span { color: var(--ink-3); }
+  .ratingbox { border: 1px solid var(--ink); border-radius: 12px; padding: 14px 16px; }
+  .ratingbox .big { display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); }
+  .ratingbox .big b { font-size: 34px; font-weight: 500; }
+  .ratingbox .big s { color: var(--ink-3); font-size: 18px; text-decoration: none; }
+  .ratingbox .big em { font-style: normal; color: var(--green); font-size: 18px; font-weight: 600; margin-left: auto; }
+  .maths { margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+  .maths div { display: flex; justify-content: space-between; padding: 3px 0; border-top: 1px dotted var(--rule); }
+  .timing { margin-top: 14px; }
+  .timing .legend { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .timing .legend span { font-size: 11px; color: var(--ink-3); display: flex; gap: 10px; }
+  .timing .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+  .tchart { display: flex; gap: 3px; align-items: flex-end; height: 92px; border-bottom: 1px solid var(--ink); }
+  .tchart .pair { flex: 1; display: flex; gap: 1px; align-items: flex-end; height: 100%; }
+  .tchart .pair i { flex: 1; border-radius: 1px 1px 0 0; }
+  .tchart .pair i.me { background: var(--ink); }
+  .tchart .pair i.op { background: var(--red); opacity: .55; }
+  .tchart .pair i.miss { background: repeating-linear-gradient(45deg, var(--red), var(--red) 2px, #fff 2px, #fff 4px); opacity: 1; }
+  .insight { margin-top: 12px; background: var(--sky-soft); border-radius: 10px; padding: 11px 13px; font-size: 13px; color: var(--ink); line-height: 1.4; }
+  .insight b { font-weight: 600; }
+
+  /* 5 daily */
+  .daily-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .daily-head .serif { font-size: 32px; }
+  .target { border: 1px solid var(--ink); border-radius: 14px; text-align: center; padding: 14px 0 12px; margin: 10px 0 12px; }
+  .target b { font-family: var(--mono); font-size: 62px; font-weight: 500; line-height: 1; display: block; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 12px; }
+  .tl { height: 54px; border-radius: 10px; background: var(--paper); display: grid; place-items: center; font-family: var(--mono); font-size: 22px; font-weight: 500; }
+  .tl.used { background: #fff; border: 1px dashed var(--rule); color: var(--ink-3); text-decoration: line-through; }
+  .steps { border-top: 1px solid var(--rule); }
+  .stp { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 16px; }
+  .stp span { color: var(--ink-3); font-size: 11px; }
+  .stp.done { color: var(--green); font-weight: 600; }
+  .share { margin-top: 12px; background: var(--paper); border-radius: 12px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 14px); gap: 3px; }
+  .grid5 i { width: 14px; height: 14px; border-radius: 2px; background: var(--rule); }
+  .grid5 i.n { background: var(--ink); }
+  .grid5 i.r { background: var(--red); }
+  .grid5 i.s { background: var(--sky); }
+  .share .txt { font-size: 13px; line-height: 1.4; flex: 1; }
+  .share .txt b { font-family: var(--mono); }
+
+  /* 6 league */
+  .lg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .lg-head .serif { font-size: 32px; }
+  .lg-sub { font-size: 13px; color: var(--ink-2); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .divs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .divs i { flex: 1; height: 6px; border-radius: 3px; background: var(--rule); }
+  .divs i.past { background: var(--ink); }
+  .divs i.now { background: var(--red); }
+  table.lg { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.lg td { padding: 7.5px 0; border-bottom: 1px solid var(--rule); }
+  table.lg td.p { font-family: var(--mono); width: 28px; color: var(--ink-3); }
+  table.lg td.pts { text-align: right; font-family: var(--mono); }
+  table.lg tr.me { background: var(--sky-soft); }
+  table.lg tr.me td:first-child { box-shadow: inset 3px 0 0 var(--ink); padding-left: 6px; }
+  table.lg tr.me td { font-weight: 600; }
+  .zone { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 6px 0; text-align: center; }
+  .zone.up { color: var(--green); border-bottom: 1.5px solid var(--green); }
+  .zone.down { color: var(--red); border-bottom: 1.5px solid var(--red); }
+  .mini-av { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 600; color: #fff; margin-right: 8px; vertical-align: middle; }
+
+  /* 7 profile */
+  .prof { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .prof .av { width: 60px; height: 60px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-size: 30px; }
+  .prof .nm { font-weight: 700; font-size: 20px; }
+  .prof .meta { font-size: 12.5px; color: var(--ink-3); }
+  .streak { border: 1px solid var(--ink); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .streak .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .streak .top b { font-family: var(--mono); font-size: 28px; font-weight: 500; }
+  .streak .top small { font-size: 12px; color: var(--ink-3); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+  .cal i { aspect-ratio: 1; border-radius: 3px; background: var(--paper); }
+  .cal i.p { background: var(--ink); }
+  .cal i.f { background: var(--sky); }
+  .cal i.t { background: var(--red); }
+  .calw { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; font-family: var(--mono); font-size: 9.5px; color: var(--ink-3); text-align: center; }
+  .ratings { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .ratings div { padding: 10px 12px; border-right: 1px solid var(--rule); }
+  .ratings div:last-child { border-right: 0; }
+  .ratings b { font-family: var(--mono); font-size: 20px; font-weight: 500; display: block; margin-top: 2px; }
+  .ratings small { font-size: 11px; color: var(--ink-3); }
+  .overall { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-2); padding: 9px 2px 10px; }
+  .overall b { font-family: var(--mono); font-size: 15px; color: var(--ink); }
+  .recent .rw { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
+  .wl { font-family: var(--mono); font-size: 11px; font-weight: 600; width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; }
+  .wl.w { background: var(--ink); color: #fff; }
+  .wl.l { background: var(--red-soft); color: var(--red); }
+  .recent .sc { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+  .recent .dl { font-family: var(--mono); font-size: 12.5px; min-width: 36px; text-align: right; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="fencer" viewBox="0 0 130 120">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M47 38 L33 26 L30 12" stroke-width="6"/><path d="M62 38 L86 42" stroke-width="6"/><path d="M86 42 L128 37" stroke-width="2"/>
+        <path d="M61 64 L80 82 L84 108" stroke-width="7"/><path d="M50 64 L34 88 L14 106" stroke-width="7"/>
+        <path d="M80 108 L92 108" stroke-width="5"/><path d="M14 106 L22 110" stroke-width="5"/>
+      </g>
+      <path d="M44 33 L64 33 L67 64 L47 66 Z" fill="currentColor"/><rect x="45" y="12" width="17" height="19" rx="7" fill="currentColor"/>
+    </symbol>
+    <symbol id="fencer-guard" viewBox="0 0 130 120">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M54 38 L40 30 L36 16" stroke-width="6"/><path d="M66 40 L80 54 L92 48" stroke-width="6"/><path d="M92 48 L124 22" stroke-width="2"/>
+        <path d="M66 66 L78 86 L80 108" stroke-width="7"/><path d="M56 66 L46 88 L40 108" stroke-width="7"/>
+        <path d="M76 108 L88 108" stroke-width="5"/><path d="M34 108 L44 108" stroke-width="5"/>
+      </g>
+      <path d="M52 34 L70 34 L71 66 L54 67 Z" fill="currentColor"/><rect x="53" y="12" width="17" height="19" rx="7" fill="currentColor"/>
+    </symbol>
+    <symbol id="sbar" viewBox="0 0 70 12">
+      <rect x="0" y="7" width="3" height="5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/>
+      <path d="M26 4.2a9 9 0 0 1 12 0M28.4 6.8a5.5 5.5 0 0 1 7.2 0M30.8 9.3a2 2 0 0 1 2.4 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <rect x="45" y="1" width="21" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="47" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><rect x="67" y="4" width="1.6" height="4" rx=".8" fill="currentColor" fill-opacity=".45"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 19 L19 5 M14 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 5l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-daily" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-league" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-prof" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c1.3-3.6 4-5.2 7.5-5.2s6.2 1.6 7.5 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="dirbar">
+  <div class="in">
+    <a href="../index.html">← All directions</a>
+    <span>Direction A · Parry</span>
+    <div class="toggle"><a href="index.html">Site</a><a class="on" href="app.html">App screens</a></div>
+  </div>
+</div>
+
+<div class="head">
+  <div>
+    <div class="k">Parry · iOS and Android · light theme</div>
+    <h1>App screens, from lobby to profile.</h1>
+  </div>
+  <p>The app reads like a scoreboard. Navy is always you and red is always your opponent, on every screen where both appear. Numbers are set in a monospace face so scores and timers don't shift as they change.</p>
+</div>
+
+<div class="canvas">
+
+<!-- 1 HOME -->
+<figure>
+  <figcaption><b>01</b><span>Home</span><em>Lobby with modes, daily and league</em></figcaption>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 70 12" width="70"><use href="#sbar"/></svg></span></div>
+    <div class="body">
+      <div class="topline">
+        <div class="avatar">M</div>
+        <div class="streakchip"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 0c1 3 5 4.5 5 8.5A5 5 0 0 1 1 8.5C1 6 3 5 3 3c1.5 1 2 2 2 3 .8-1.6 1.2-3.6 1-6z" fill="#E2412E"/></svg>23 days</div>
+      </div>
+      <div class="hello">Good evening, Maya.</div>
+      <div class="sub">Your Sprint rating went up 31 points this week.</div>
+      <div class="modecard">
+        <svg viewBox="0 0 60 44"><use href="#fencer" width="46" height="42" x="0" y="2" style="color:#0E1A2B"/><path d="M48 14h10M48 22h7M48 30h4" stroke="#E2412E" stroke-width="3" stroke-linecap="round"/></svg>
+        <div><div class="n">Sprint</div><div class="d">First to 20 · 90 s</div></div>
+        <div class="r"><b>1427</b><small>+15</small></div>
+      </div>
+      <div class="modecard">
+        <svg viewBox="0 0 60 44"><use href="#fencer-guard" width="46" height="42" x="0" y="2" style="color:#0E1A2B"/><circle cx="52" cy="22" r="7" fill="none" stroke="#E2412E" stroke-width="3"/></svg>
+        <div><div class="n">Reach</div><div class="d">Hit the target · best of 5</div></div>
+        <div class="r"><b>1388</b><small style="color:var(--ink-3)">±0</small></div>
+      </div>
+      <div class="modecard" style="border-bottom:1px solid var(--rule)">
+        <svg viewBox="0 0 60 44"><use href="#fencer" width="46" height="42" x="0" y="2" style="color:#0E1A2B"/><rect x="47" y="12" width="11" height="8" rx="2" fill="#8FB8FF"/><rect x="47" y="24" width="11" height="8" rx="2" fill="#E2412E"/></svg>
+        <div><div class="n">Recall</div><div class="d">Flashed sums · sudden death</div></div>
+        <div class="r"><b>1302</b><small style="color:var(--red)">−9</small></div>
+      </div>
+      <div class="dailycard">
+        <div><div class="lab">Today's Reach</div><div class="t">742</div></div>
+        <div style="text-align:right;font-size:13px;color:#C9D1DE">18,240 solved<br><span style="color:#fff;font-weight:600">Play the daily →</span></div>
+      </div>
+      <div class="smallrow">
+        <div class="tile"><div class="lab">Silver league</div><b>5th <span style="font-size:13px;color:var(--ink-3)">of 30</span></b><small>2 days left</small></div>
+        <div class="tile"><div class="lab">Room</div><b style="font-size:16px;padding:3px 0 2px;font-family:var(--sans);font-weight:600">Play friends</b><small>Create or join a code</small></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab on"><svg><use href="#i-play"/></svg>Play</div>
+      <div class="tab"><svg><use href="#i-daily"/></svg>Daily</div>
+      <div class="tab"><svg><use href="#i-league"/></svg>League</div>
+      <div class="tab"><svg><use href="#i-prof"/></svg>Profile</div>
+    </div>
+    <div class="homebar"></div>
+  </div></div>
+</figure>
+
+<!-- 2 MATCHMAKING -->
+<figure>
+  <figcaption><b>02</b><span>Matchmaking</span><em>Ghost offered after 8 seconds</em></figcaption>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 70 12" width="70"><use href="#sbar"/></svg></span></div>
+    <div class="body">
+      <div class="topline"><span style="font-size:15px;color:var(--ink-2)">Cancel</span><span class="chip navy">Sprint · Rated</span></div>
+      <div class="mm">
+        <div class="radar">
+          <svg viewBox="0 0 230 230">
+            <circle cx="115" cy="115" r="110" fill="none" stroke="#E1E5EC"/>
+            <circle cx="115" cy="115" r="78" fill="none" stroke="#E1E5EC"/>
+            <circle cx="115" cy="115" r="46" fill="none" stroke="#E1E5EC"/>
+            <path d="M115 115 L115 5 A110 110 0 0 1 210 60 Z" fill="#E2412E" opacity=".08"/>
+            <line x1="115" y1="115" x2="210" y2="60" stroke="#E2412E" stroke-width="1.5"/>
+            <circle cx="170" cy="150" r="4" fill="#E1E5EC"/><circle cx="60" cy="70" r="4" fill="#E1E5EC"/><circle cx="80" cy="180" r="3" fill="#E1E5EC"/>
+            <use href="#fencer" x="80" y="80" width="70" height="66" style="color:#0E1A2B"/>
+          </svg>
+        </div>
+        <h2>Looking for an opponent</h2>
+        <div class="meta"><span class="chip line">1412 ± 120</span><span class="chip line">0:09</span><span class="chip line">218 online</span></div>
+        <div class="ghostcard">
+          <span class="lab">Nobody in range yet</span>
+          <div class="gh">
+            <div class="ghostav">PR</div>
+            <div><div style="font-weight:600">Ghost of priya_r</div><div class="mono" style="font-size:12px;color:var(--ink-3)">1409 · recorded Tuesday</div></div>
+            <span class="chip sky" style="margin-left:auto">Ghost</span>
+          </div>
+          <p>A ghost is a recorded run by a real player near your rating, replayed question by question. It counts for half the usual rating change.</p>
+          <div class="twobtn"><div class="btno">Keep waiting</div><div class="btnp">Play the ghost</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="homebar"></div>
+  </div></div>
+</figure>
+
+<!-- 3 DUEL -->
+<figure>
+  <figcaption><b>03</b><span>Live duel</span><em>Sprint, question 15</em></figcaption>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 70 12" width="70"><use href="#sbar"/></svg></span></div>
+    <div class="body" style="padding-bottom:0">
+      <div class="duelhead">
+        <div class="pl"><span class="nm">maya.k</span><span class="rt">1412</span><span class="sc">14</span></div>
+        <div class="clock"><b>0:38</b><small>left</small></div>
+        <div class="pl r"><span class="nm" style="color:var(--red)">tomasz_w</span><span class="rt">1398 · live</span><span class="sc" style="color:var(--red)">12</span></div>
+      </div>
+      <div class="race">
+        <div class="lane"><div class="fill" style="width:70%;background:var(--ink)"></div><div class="mk" style="left:70%;background:var(--ink)"></div><span class="goal">20</span></div>
+        <div class="lane"><div class="fill" style="width:60%;background:var(--red)"></div><div class="mk" style="left:60%;background:var(--red)"></div><span class="goal">20</span></div>
+      </div>
+      <div class="qbox">
+        <span class="qn">Question 15</span>
+        <div class="q">47 × 6</div>
+        <div class="answer">28<i>|</i></div>
+      </div>
+      <div class="pad">
+        <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+        <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+        <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+        <div class="key alt">−</div><div class="key">0</div><div class="key alt">Delete</div>
+      </div>
+    </div>
+    <div class="homebar"></div>
+  </div></div>
+</figure>
+
+<!-- 4 RESULT -->
+<figure>
+  <figcaption><b>04</b><span>Result</span><em>Rating change and per-question timing</em></figcaption>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 70 12" width="70"><use href="#sbar"/></svg></span></div>
+    <div class="body">
+      <div class="res-top">
+        <div class="lab">Sprint · Rated · vs tomasz_w</div>
+        <div class="won" style="margin-top:8px">You won.</div>
+        <div class="final">20 <span>—</span> <span style="color:var(--red)">17</span> <span style="font-size:13px">· 1:12</span></div>
+      </div>
+      <div class="ratingbox">
+        <div class="lab">Sprint rating</div>
+        <div class="big"><s>1412</s><span style="color:var(--ink-3)">→</span><b>1427</b><em>+15</em></div>
+        <div class="maths">
+          <div><span>Expected score vs 1398</span><span>0.52</span></div>
+          <div><span>Actual score</span><span>1.00</span></div>
+          <div><span>Your rating deviation</span><span>58</span></div>
+          <div><span>Change (Glicko-2)</span><span>+15</span></div>
+        </div>
+      </div>
+      <div class="timing">
+        <div class="legend"><b style="font-size:13px">Seconds per question</b><span><span><i style="background:var(--ink)"></i>You</span><span><i style="background:var(--red);opacity:.55"></i>tomasz_w</span></span></div>
+        <div class="tchart">
+          <div class="pair"><i class="me" style="height:28%"></i><i class="op" style="height:32%"></i></div>
+          <div class="pair"><i class="me" style="height:34%"></i><i class="op" style="height:30%"></i></div>
+          <div class="pair"><i class="me" style="height:22%"></i><i class="op" style="height:40%"></i></div>
+          <div class="pair"><i class="me" style="height:88%"></i><i class="op" style="height:52%"></i></div>
+          <div class="pair"><i class="me" style="height:30%"></i><i class="op" style="height:36%"></i></div>
+          <div class="pair"><i class="me" style="height:26%"></i><i class="op" style="height:44%"></i></div>
+          <div class="pair"><i class="me" style="height:38%"></i><i class="op miss" style="height:70%"></i></div>
+          <div class="pair"><i class="me" style="height:74%"></i><i class="op" style="height:48%"></i></div>
+          <div class="pair"><i class="me" style="height:24%"></i><i class="op" style="height:30%"></i></div>
+          <div class="pair"><i class="me" style="height:20%"></i><i class="op" style="height:28%"></i></div>
+          <div class="pair"><i class="me" style="height:36%"></i><i class="op" style="height:38%"></i></div>
+          <div class="pair"><i class="me" style="height:30%"></i><i class="op" style="height:34%"></i></div>
+          <div class="pair"><i class="me" style="height:66%"></i><i class="op" style="height:42%"></i></div>
+          <div class="pair"><i class="me" style="height:28%"></i><i class="op" style="height:26%"></i></div>
+          <div class="pair"><i class="me" style="height:42%"></i><i class="op" style="height:50%"></i></div>
+          <div class="pair"><i class="me" style="height:26%"></i><i class="op miss" style="height:62%"></i></div>
+          <div class="pair"><i class="me" style="height:30%"></i><i class="op" style="height:30%"></i></div>
+          <div class="pair"><i class="me" style="height:24%"></i><i class="op" style="height:36%"></i></div>
+          <div class="pair"><i class="me" style="height:32%"></i><i class="op" style="height:40%"></i></div>
+          <div class="pair"><i class="me" style="height:22%"></i><i class="op" style="height:0%"></i></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-3);margin-top:4px"><span>Q1</span><span>Q10</span><span>Q20</span></div>
+      </div>
+      <div class="insight"><b>Two-digit × one-digit</b> took you 4.1 s on average, against 2.3 s for everything else. A five-minute drill on it is ready.</div>
+      <div class="twobtn" style="margin-top:12px"><div class="btno">Practise</div><div class="btnp">Rematch</div></div>
+    </div>
+    <div class="homebar"></div>
+  </div></div>
+</figure>
+
+<!-- 5 DAILY -->
+<figure>
+  <figcaption><b>05</b><span>Daily</span><em>Reach puzzle, solved, with share grid</em></figcaption>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 70 12" width="70"><use href="#sbar"/></svg></span></div>
+    <div class="body">
+      <div class="daily-head"><span class="serif">Daily Reach</span><span class="mono" style="font-size:12px;color:var(--ink-3)">No. 348 · 18 Dec</span></div>
+      <div style="font-size:13px;color:var(--ink-2)">Use each tile once to make the target exactly.</div>
+      <div class="target"><span class="lab">Target</span><b>742</b></div>
+      <div class="tiles">
+        <div class="tl used">50</div><div class="tl">25</div><div class="tl used">8</div><div class="tl used">6</div><div class="tl used">3</div>
+      </div>
+      <div class="steps">
+        <div class="stp"><span style="font-size:11px">1</span>50 + 3 = 53</div>
+        <div class="stp"><span style="font-size:11px">2</span>6 + 8 = 14</div>
+        <div class="stp done"><span style="font-size:11px;color:var(--green)">3</span>53 × 14 = 742</div>
+      </div>
+      <div style="text-align:center;margin:12px 0 2px">
+        <div class="serif" style="font-size:28px">Solved in 1:12.</div>
+        <div style="font-size:13px;color:var(--ink-2)">Faster than 71% of players today. Your streak is now 23 days.</div>
+      </div>
+      <div class="share">
+        <div class="grid5">
+          <i class="n"></i><i class="n"></i><i></i><i></i><i></i>
+          <i class="n"></i><i class="r"></i><i class="n"></i><i></i><i></i>
+          <i class="n"></i><i class="n"></i><i class="n"></i><i class="s"></i><i class="s"></i>
+        </div>
+        <div class="txt">Parry daily No. 348<br><b>3 steps · 1:12</b></div>
+        <div class="btnp" style="height:40px;padding:0 14px;font-size:14px">Share</div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg><use href="#i-play"/></svg>Play</div>
+      <div class="tab on"><svg><use href="#i-daily"/></svg>Daily</div>
+      <div class="tab"><svg><use href="#i-league"/></svg>League</div>
+      <div class="tab"><svg><use href="#i-prof"/></svg>Profile</div>
+    </div>
+    <div class="homebar"></div>
+  </div></div>
+</figure>
+
+<!-- 6 LEAGUE -->
+<figure>
+  <figcaption><b>06</b><span>League</span><em>Weekly league of 30, top 7 move up</em></figcaption>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 70 12" width="70"><use href="#sbar"/></svg></span></div>
+    <div class="body">
+      <div class="lg-head"><span class="serif">Silver league</span><span class="chip line">Week 51</span></div>
+      <div class="lg-sub"><span>Ends Sunday 23:00 · 2 days left</span><span class="mono">30 players</span></div>
+      <div class="divs"><i class="past"></i><i class="past"></i><i class="now"></i><i></i><i></i><i></i></div>
+      <table class="lg">
+        <tr><td class="p">1</td><td><span class="mini-av" style="background:#0E1A2B">AO</span>ade.okafor</td><td class="pts">604</td></tr>
+        <tr><td class="p">2</td><td><span class="mini-av" style="background:#3A4658">LC</span>lucia.c</td><td class="pts">571</td></tr>
+        <tr><td class="p">3</td><td><span class="mini-av" style="background:#E2412E">HN</span>hiro_n</td><td class="pts">498</td></tr>
+        <tr><td class="p">4</td><td><span class="mini-av" style="background:#6B7586">SB</span>sam.b</td><td class="pts">436</td></tr>
+        <tr class="me"><td class="p">5</td><td><span class="mini-av" style="background:#0E1A2B">MK</span>maya.k (you)</td><td class="pts">412</td></tr>
+        <tr><td class="p">6</td><td><span class="mini-av" style="background:#8FB8FF;color:#0E1A2B">JR</span>jonas_r</td><td class="pts">390</td></tr>
+        <tr><td class="p">7</td><td><span class="mini-av" style="background:#3A4658">FA</span>fatima.a</td><td class="pts">368</td></tr>
+        <tr><td colspan="3" style="padding:0;border:0"><div class="zone up">Promotion to Gold above this line</div></td></tr>
+        <tr><td class="p">8</td><td><span class="mini-av" style="background:#E2412E">DW</span>dan.wu</td><td class="pts">351</td></tr>
+        <tr><td class="p">9</td><td><span class="mini-av" style="background:#6B7586">EP</span>elena.p</td><td class="pts">329</td></tr>
+        <tr><td class="p">10</td><td><span class="mini-av" style="background:#0E1A2B">KM</span>kwame.m</td><td class="pts">301</td></tr>
+        <tr><td class="p" style="color:var(--ink-3)">…</td><td style="color:var(--ink-3)">15 more players</td><td></td></tr>
+        <tr><td colspan="3" style="padding:0;border:0"><div class="zone down">Bottom 5 move down to Bronze</div></td></tr>
+      </table>
+      <div style="font-size:12.5px;color:var(--ink-2);margin-top:10px">A rated win is 20 points, a loss 8, and the daily 30. You need 25 more to pass 4th place.</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg><use href="#i-play"/></svg>Play</div>
+      <div class="tab"><svg><use href="#i-daily"/></svg>Daily</div>
+      <div class="tab on"><svg><use href="#i-league"/></svg>League</div>
+      <div class="tab"><svg><use href="#i-prof"/></svg>Profile</div>
+    </div>
+    <div class="homebar"></div>
+  </div></div>
+</figure>
+
+<!-- 7 PROFILE -->
+<figure>
+  <figcaption><b>07</b><span>Profile</span><em>Streak, ratings per mode, recent duels</em></figcaption>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="icons"><svg viewBox="0 0 70 12" width="70"><use href="#sbar"/></svg></span></div>
+    <div class="body">
+      <div class="prof">
+        <div class="av">M</div>
+        <div><div class="nm">maya.k</div><div class="meta">Silver II · joined October 2026 · 214 duels</div></div>
+      </div>
+      <div class="streak">
+        <div class="top"><span><b>23</b> <small>day streak</small></span><small>Best 31 · 1 freeze saved</small></div>
+        <div class="calw"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="cal">
+          <i></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i>
+          <i class="p"></i><i class="p"></i><i class="p"></i><i class="f"></i><i class="p"></i><i class="p"></i><i class="p"></i>
+          <i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i>
+          <i class="p"></i><i class="p"></i><i class="p"></i><i class="t"></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="ratings">
+        <div><span class="lab">Sprint</span><b>1427</b><small>Silver II</small></div>
+        <div><span class="lab">Reach</span><b>1388</b><small>Silver I</small></div>
+        <div><span class="lab">Recall</span><b>1302</b><small>Bronze III</small></div>
+      </div>
+      <div class="overall"><span>Overall · 50% Sprint, 30% Reach, 20% Recall</span><b>1390</b></div>
+      <div class="lab" style="margin-bottom:4px">Recent duels</div>
+      <div class="recent">
+        <div class="rw"><span class="wl w">W</span><span>tomasz_w · Sprint</span><span class="sc">20–17</span><span class="dl" style="color:var(--green)">+15</span></div>
+        <div class="rw"><span class="wl l">L</span><span>hiro_n · Reach</span><span class="sc">2–3</span><span class="dl" style="color:var(--red)">−11</span></div>
+        <div class="rw"><span class="wl w">W</span><span>Ghost of priya_r · Sprint</span><span class="sc">20–19</span><span class="dl" style="color:var(--green)">+6</span></div>
+        <div class="rw"><span class="wl l">L</span><span>lucia.c · Recall</span><span class="sc">R7</span><span class="dl" style="color:var(--red)">−9</span></div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg><use href="#i-play"/></svg>Play</div>
+      <div class="tab"><svg><use href="#i-daily"/></svg>Daily</div>
+      <div class="tab"><svg><use href="#i-league"/></svg>League</div>
+      <div class="tab on"><svg><use href="#i-prof"/></svg>Profile</div>
+    </div>
+    <div class="homebar"></div>
+  </div></div>
+</figure>
+
+</div>
+</body>
+</html>

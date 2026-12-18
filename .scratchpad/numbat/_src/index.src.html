@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbat · Mental maths duels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,100&family=Nunito+Sans:opsz,wght@6..12,400..900&display=swap" rel="stylesheet">
+<style>
+{{CSS}}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.012em}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.lead{font-size:19px;line-height:1.6;color:var(--ink2)}
+.cta{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px;border-radius:18px;font-weight:800;font-size:16.5px}
+.cta.coral{background:var(--coral);color:#2a0f08;box-shadow:0 6px 0 #c24a2c}
+.cta.line{border:1.5px solid rgba(255,246,232,.35);color:var(--ink)}
+
+/* nav */
+nav.top{position:absolute;left:0;right:0;top:41px;z-index:10}
+nav.top .wrap{display:flex;align-items:center;height:84px;gap:40px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:26px;font-weight:700}
+.logo svg{width:38px;height:38px}
+nav.top .links{display:flex;gap:30px;font-weight:700;font-size:15px;color:var(--ink2);margin-left:auto}
+nav.top .get{height:44px;padding:0 20px;border-radius:14px;background:var(--ink);color:var(--night);display:flex;align-items:center;font-weight:800;font-size:15px}
+
+/* hero */
+.hero{position:relative;height:860px;overflow:hidden}
+.hero .scene{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;height:100%;display:flex;align-items:center}
+.hero .copy{width:560px;padding-top:20px}
+.hero h1{font-size:66px;line-height:1.04;margin:18px 0 22px}
+.hero h1 em{font-style:italic;color:var(--gold);font-weight:500}
+.hero .btns{display:flex;gap:14px;margin-top:34px}
+.hero small{display:block;margin-top:22px;color:var(--ink3);font-size:14px;font-weight:600}
+.hero .ph{position:absolute;right:60px;top:150px;transform:scale(.8);transform-origin:top right}
+.hero .nimhero{position:absolute;right:360px;bottom:58px;width:290px}
+
+/* sections */
+section{padding:120px 0}
+.sh{max-width:680px;margin-bottom:56px}
+.sh h2{font-size:48px;line-height:1.08;margin:14px 0 16px}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.step{border-radius:32px;background:var(--card);border:1px solid var(--line);padding:30px;position:relative;overflow:hidden}
+.step .n{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--night);background:var(--gold);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.step h3{font-size:27px;margin:20px 0 10px}
+.step p{color:var(--ink2);line-height:1.6;font-size:16px}
+.step .vis{height:150px;margin:-6px -6px 22px;border-radius:22px;background:linear-gradient(170deg,#3A2F7A,#2a2263);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+
+.modes{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}
+.mode{grid-column:span 2;border-radius:32px;padding:28px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.mode.wide{grid-column:span 3}
+.mode .tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mode h3{font-size:30px;margin:8px 0 10px}
+.mode p{color:var(--ink2);line-height:1.6;font-size:15.5px}
+.mode .demo{margin-top:24px;border-radius:22px;background:rgba(0,0,0,.18);padding:20px;flex:1;display:flex;align-items:center;justify-content:center;min-height:150px}
+.tl{display:flex;gap:8px}
+.tl span{width:46px;height:54px;border-radius:14px;background:var(--ink);color:var(--night);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;box-shadow:0 4px 0 #c9b9a4}
+.flash{display:flex;gap:10px;align-items:center}
+.flash span{font-family:var(--serif);font-size:34px;font-weight:600;opacity:.25}
+.flash span.on{opacity:1;color:var(--gold);font-size:52px}
+
+.fair{display:grid;grid-template-columns:1.05fr 1fr;gap:64px;align-items:center}
+.fair ul{list-style:none;display:grid;gap:14px}
+.fair li{display:flex;gap:14px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:16px;line-height:1.55;color:var(--ink2)}
+.fair li b{color:var(--ink)}
+.fair li i{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(127,200,169,.18);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.fair li i:after{content:"";width:10px;height:6px;border-left:2.4px solid var(--euc);border-bottom:2.4px solid var(--euc);transform:rotate(-45deg) translate(1px,-1px)}
+.proc{border-radius:36px;padding:36px;background:linear-gradient(165deg,#4B3F96,#2d2468);border:1px solid rgba(255,246,232,.16);position:relative;overflow:hidden}
+.proc h3{font-size:34px;margin:8px 0 6px}
+.proc .price{font-size:17px;color:var(--ink2)}
+.proc .price b{color:var(--gold);font-size:22px}
+.proc ul.f{list-style:none;margin:22px 0 0;display:grid;gap:10px}
+.proc ul.f li{background:none;border:0;padding:0 0 0 22px;position:relative;font-size:15.5px;color:var(--ink)}
+.proc ul.f li:before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.quote{border-radius:28px;padding:28px;border:1.5px dashed rgba(255,246,232,.22);background:rgba(255,246,232,.03)}
+.quote p{font-family:var(--serif);font-size:20px;line-height:1.45;font-weight:400}
+.quote .who{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:14px;color:var(--ink2);font-weight:700}
+.sample{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,200,87,.14);color:var(--gold);font-weight:800;font-size:13px;margin-bottom:26px}
+
+.dl{position:relative;border-radius:44px;overflow:hidden;min-height:430px;display:flex;align-items:center}
+.dl .scene{position:absolute;inset:0;width:100%;height:100%}
+.dl .in{position:relative;padding:64px;max-width:720px}
+.dl h2{font-size:46px;line-height:1.06;margin-bottom:16px}
+.badges{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:10px;height:58px;padding:0 20px 0 16px;border-radius:16px;background:#0b0920;border:1px solid rgba(255,246,232,.25)}
+.badge svg{width:26px;height:26px}
+.badge small{display:block;font-size:10.5px;color:var(--ink2);font-weight:700;line-height:1}
+.badge b{display:block;font-size:18px;line-height:1.15}
+
+footer{padding:80px 0 50px;border-top:1px solid var(--line);margin-top:120px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+footer h4{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:16px}
+footer ul{list-style:none;display:grid;gap:10px;font-size:15px;color:var(--ink2)}
+footer .base{display:flex;justify-content:space-between;margin-top:60px;padding-top:24px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink3)}
+</style>
+</head>
+<body>
+{{ART}}
+<div class="review"><a href="../index.html">← All directions</a><div class="toggle"><a class="on" href="index.html">Site</a><a href="app.html">App screens</a></div><span>Direction D · Numbat</span></div>
+
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 64 64"><use href="#av-nim"/></svg>Numbat</a>
+  <div class="links"><a href="#how">How it works</a><a href="#modes">Modes</a><a href="#fair">Fair play</a><a href="#pro">Pro</a></div>
+  <a class="get" href="#get">Get the app</a>
+</div></nav>
+
+<header class="hero">
+  <svg class="scene" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#110c30"/><stop offset=".3" stop-color="#1B1642"/><stop offset=".5" stop-color="#2e2468"/><stop offset=".6" stop-color="#57398a"/><stop offset=".68" stop-color="#b9577a"/><stop offset=".74" stop-color="#FF8A66"/>
+      </linearGradient>
+      <radialGradient id="moonglow"><stop offset="0" stop-color="#FFF6E8" stop-opacity=".35"/><stop offset="1" stop-color="#FFF6E8" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1440" height="860" fill="url(#sky)"/>
+    {{STARS}}
+    <!-- dice-face star groups -->
+    <g fill="#FFC857">
+      <g transform="translate(730,430)"><circle r="3"/><circle cx="22" cy="22" r="3"/><circle cx="44" cy="44" r="3"/></g>
+      <g transform="translate(1290,300)"><circle r="2.6"/><circle cx="20" r="2.6"/><circle cy="20" r="2.6"/><circle cx="20" cy="20" r="2.6"/><circle cx="10" cy="10" r="2.6"/></g>
+      <g transform="translate(110,230)"><circle r="2.4"/><circle cx="18" r="2.4"/><circle cy="13" r="2.4"/><circle cx="18" cy="13" r="2.4"/><circle cy="26" r="2.4"/><circle cx="18" cy="26" r="2.4"/></g>
+      <g transform="translate(560,90)"><circle r="2.4"/><circle cx="18" cy="18" r="2.4"/></g>
+    </g>
+    <!-- constellations: a plus and a times -->
+    <g stroke="#FFF6E8" stroke-opacity=".28" stroke-width="1.2" fill="none">
+      <path d="M1010,110 L1010,190 M970,150 L1050,150"/>
+      <path d="M1360,120 L1410,170 M1410,120 L1360,170"/>
+    </g>
+    <g fill="#FFF6E8"><circle cx="1010" cy="110" r="2.4"/><circle cx="1010" cy="190" r="2.4"/><circle cx="970" cy="150" r="2.4"/><circle cx="1050" cy="150" r="2.4"/><circle cx="1010" cy="150" r="3.2"/><circle cx="1360" cy="120" r="2.2"/><circle cx="1410" cy="170" r="2.2"/><circle cx="1410" cy="120" r="2.2"/><circle cx="1360" cy="170" r="2.2"/><circle cx="1385" cy="145" r="3"/></g>
+    <circle cx="800" cy="310" r="120" fill="url(#moonglow)"/>
+    <circle cx="800" cy="310" r="40" fill="#FFF3DC"/>
+    <circle cx="813" cy="299" r="7" fill="#F1DFC0"/><circle cx="790" cy="324" r="4.5" fill="#F1DFC0"/>
+    <!-- hills -->
+    <path d="M0,640 C180,580 330,610 480,590 C640,568 760,520 920,548 C1080,575 1220,540 1440,560 L1440,860 L0,860 Z" fill="#4a2f74"/>
+    <path d="M0,690 C160,660 300,676 470,652 C640,628 790,660 960,640 C1140,620 1290,650 1440,630 L1440,860 L0,860 Z" fill="#2f2463"/>
+    <!-- gum trees on mid hill -->
+    <g fill="#1f1850">
+      <g transform="translate(1110,0)"><path d="M248,668 C250,640 246,610 252,580 L258,580 C256,612 262,640 262,668 Z"/>
+      <ellipse cx="236" cy="570" rx="34" ry="18"/><ellipse cx="270" cy="556" rx="38" ry="20"/><ellipse cx="252" cy="538" rx="28" ry="16"/><ellipse cx="292" cy="578" rx="22" ry="12"/></g>
+      <path d="M1118,640 C1120,610 1114,584 1122,556 L1128,556 C1126,586 1132,612 1132,640 Z"/>
+      <ellipse cx="1104" cy="548" rx="30" ry="16"/><ellipse cx="1138" cy="534" rx="34" ry="18"/><ellipse cx="1122" cy="518" rx="24" ry="14"/>
+      <g transform="translate(-500,30)"><path d="M560,652 C561,632 558,616 562,598 L567,598 C565,616 569,632 569,652 Z"/>
+      <ellipse cx="552" cy="592" rx="22" ry="11"/><ellipse cx="575" cy="582" rx="24" ry="13"/></g>
+    </g>
+    <path d="M0,760 C200,730 380,744 560,726 C760,706 900,742 1080,722 C1240,704 1340,716 1440,706 L1440,860 L0,860 Z" fill="#1B1642"/>
+    <g fill="#26205a" opacity=".9"><ellipse cx="200" cy="770" rx="60" ry="8"/><ellipse cx="760" cy="760" rx="90" ry="9"/></g>
+    <!-- grass tufts -->
+    <g stroke="#2f2770" stroke-width="2" stroke-linecap="round"><path d="M120,770 l-4,-14 M124,770 l2,-16 M128,770 l6,-12"/><path d="M680,752 l-4,-12 M684,752 l2,-14 M688,752 l6,-10"/></g>
+  </svg>
+  <div class="wrap">
+    <div class="copy">
+      <span class="eyebrow">Live mental maths duels</span>
+      <h1>Mental maths duels with real people, <em>about 90 seconds</em> each.</h1>
+      <p class="lead">You're matched with someone near your level, you both answer the same questions, and the result shows where your time went. The first duel runs in your browser, with no account needed.</p>
+      <div class="btns">
+        <a class="cta coral" href="#get"><svg class="ic"><use href="#i-play"/></svg>Play a duel in your browser</a>
+        <a class="cta line" href="#get">Get the app</a>
+      </div>
+      <small>Free on iPhone and Android. Duels, the daily puzzle and leagues stay free.</small>
+    </div>
+    <svg class="nimhero" viewBox="0 0 210 140"><use href="#nim"/></svg>
+    <div class="ph">
+      <div class="phone"><div class="scr">
+        {{SB}}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 18px 0">
+          <div style="display:flex;align-items:center;gap:9px"><svg class="av" width="40" height="40"><use href="#av-nim"/></svg><div><b style="font-size:14px">maya.r</b><div style="font-size:11.5px;color:var(--ink3);font-weight:800">1427</div></div></div>
+          <div style="padding:6px 14px;border-radius:12px;background:rgba(255,200,87,.14);color:var(--gold);font-weight:900;font-size:18px">0:41</div>
+          <div style="display:flex;align-items:center;gap:9px;flex-direction:row-reverse;text-align:right"><svg class="av" width="40" height="40"><use href="#av-quokka"/></svg><div><b style="font-size:14px">tomasz_k</b><div style="font-size:11.5px;color:var(--ink3);font-weight:800">1419</div></div></div>
+        </div>
+        <div style="padding:14px 18px 0">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:5px"><span style="color:var(--coral)">You · 12</span><span style="color:var(--ink3)">First to 20</span><span style="color:var(--euc)">10 · tomasz_k</span></div>
+          <div style="display:flex;gap:6px"><div class="bar" style="flex:1"><i style="width:60%;background:var(--coral)"></i></div><div class="bar" style="flex:1;transform:scaleX(-1)"><i style="width:50%;background:var(--euc)"></i></div></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+          <div style="font-family:var(--serif);font-size:64px;font-weight:600">47 × 6</div>
+          <div style="min-width:150px;height:64px;border-radius:18px;background:rgba(255,246,232,.08);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800">28<span style="width:2px;height:34px;background:var(--gold);margin-left:3px"></span></div>
+        </div>
+        <div class="kp" style="padding:0 18px 40px">
+          <b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b class="k2">−</b><b>0</b><b class="k2"><svg><use href="#i-del"/></svg></b>
+        </div>
+        <div class="hi"></div>
+      </div></div>
+    </div>
+  </div>
+</header>
+
+<section id="how"><div class="wrap">
+  <div class="sh"><span class="eyebrow">How it works</span><h2>Play, see what changed, come back tomorrow</h2><p class="lead">A session can be one duel or ten. Each one is short, rated and followed by a result that tells you something useful.</p></div>
+  <div class="steps3">
+    <div class="step">
+      <div class="vis">
+        <svg viewBox="0 0 300 150" width="100%" height="100%"><g fill="#FFC857" opacity=".6"><circle cx="40" cy="30" r="1.6"/><circle cx="260" cy="40" r="1.6"/><circle cx="150" cy="20" r="1.4"/></g>
+          <path d="M126,75 L174,75" stroke="#FFF6E8" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 5"/>
+          <svg x="54" y="39" width="72" height="72" viewBox="0 0 64 64"><use href="#av-nim"/></svg>
+          <svg x="174" y="39" width="72" height="72" viewBox="0 0 64 64"><use href="#av-bilby"/></svg>
+          <text x="150" y="82" text-anchor="middle" font-family="Fraunces" font-size="20" font-weight="600" fill="#FFC857">vs</text>
+        </svg>
+      </div>
+      <div class="n">1</div><h3>Play a duel</h3>
+      <p>Tap Play and you're matched by rating in a few seconds. You both race through the same questions, and the first to 20 correct wins.</p>
+    </div>
+    <div class="step">
+      <div class="vis">
+        <svg viewBox="0 0 300 150" width="100%" height="100%">
+          <text x="38" y="72" font-family="Fraunces" font-size="44" font-weight="700" fill="#FFF6E8">1427</text>
+          <text x="150" y="70" font-family="Nunito Sans" font-size="20" font-weight="900" fill="#FFC857">+15</text>
+          <g>{{MINIBARS}}</g>
+        </svg>
+      </div>
+      <div class="n">2</div><h3>See what changed</h3>
+      <p>Your rating moves, and the result shows time per question for both of you, with one drill for your slowest question type.</p>
+    </div>
+    <div class="step">
+      <div class="vis">
+        <svg viewBox="0 0 300 150" width="100%" height="100%">
+          <text x="150" y="64" text-anchor="middle" font-family="Fraunces" font-size="42" font-weight="700" fill="#FFC857">317</text>
+          <g transform="translate(78,86)">
+            <rect width="24" height="24" rx="7" fill="#FFC857"/><rect x="30" width="24" height="24" rx="7" fill="#FF7A59"/><rect x="60" width="24" height="24" rx="7" fill="#7FC8A9"/><rect x="90" width="24" height="24" rx="7" fill="#FFF6E8" opacity=".15"/><rect x="120" width="24" height="24" rx="7" fill="#FFF6E8" opacity=".15"/>
+          </g>
+        </svg>
+      </div>
+      <div class="n">3</div><h3>Come back for the daily</h3>
+      <p>One puzzle a day, the same for everyone. Duels and the daily earn points in a weekly league of 30 players near your level.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="modes" style="padding-top:0"><div class="wrap">
+  <div class="sh"><span class="eyebrow">Modes</span><h2>Three duels, a daily puzzle and rooms for friends</h2><p class="lead">Each duel mode has its own rating, so getting better at one doesn't hide a weaker one.</p></div>
+  <div class="modes">
+    <div class="mode">
+      <span class="tag" style="color:var(--coral)">Duel · 90 seconds</span><h3>Sprint</h3>
+      <p>Arithmetic race with the same questions for both players, scaled to your ratings. First to 20 correct wins. A wrong answer locks the keypad for one second.</p>
+      <div class="demo"><div style="text-align:center"><div style="font-family:var(--serif);font-size:44px;font-weight:600">84 ÷ 7</div><div style="display:flex;gap:6px;margin-top:14px;width:200px"><div class="bar" style="flex:1"><i style="width:70%;background:var(--coral)"></i></div><div class="bar" style="flex:1;transform:scaleX(-1)"><i style="width:55%;background:var(--euc)"></i></div></div></div></div>
+    </div>
+    <div class="mode">
+      <span class="tag" style="color:var(--gold)">Duel · best of five</span><h3>Reach</h3>
+      <p>Combine five number tiles with + − × ÷ to hit the target exactly. The first valid answer takes the round, with 40 seconds a round.</p>
+      <div class="demo"><div style="text-align:center"><div style="font-family:var(--serif);font-size:40px;font-weight:700;color:var(--gold);margin-bottom:12px">208</div><div class="tl"><span>9</span><span>25</span><span>4</span><span>8</span><span>2</span></div></div></div>
+    </div>
+    <div class="mode">
+      <span class="tag" style="color:var(--euc)">Duel · sudden death</span><h3>Recall</h3>
+      <p>Numbers flash one at a time and you type the sum. Each round is longer and faster, until one of you misses.</p>
+      <div class="demo"><div class="flash"><span>14</span><span>8</span><span class="on">23</span><span>6</span></div></div>
+    </div>
+    <div class="mode wide">
+      <span class="tag" style="color:var(--gold)">Every day</span><h3>The daily</h3>
+      <p>One Reach puzzle and a five-question Sprint set, the same for everyone. Share a grid of your steps and time without giving the answer away.</p>
+      <div class="demo" style="justify-content:space-between;padding:22px 28px">
+        <div><div style="font-size:13px;color:var(--ink3);font-weight:800">Numbat Daily #214</div><div style="display:flex;gap:6px;margin:10px 0"><i style="width:26px;height:26px;border-radius:8px;background:var(--gold)"></i><i style="width:26px;height:26px;border-radius:8px;background:var(--coral)"></i><i style="width:26px;height:26px;border-radius:8px;background:var(--euc)"></i></div><div style="font-weight:800">Solved in 1:12 · 3 steps</div></div>
+        <svg viewBox="0 0 210 140" width="150"><use href="#nim"/></svg>
+      </div>
+    </div>
+    <div class="mode wide">
+      <span class="tag" style="color:#B9C8FF">With people you know</span><h3>Friend rooms</h3>
+      <p>Start a room and share a six-letter code. Pick the mode, length and whether it's rated. Free for up to 4 players, or 8 with Pro.</p>
+      <div class="demo" style="justify-content:space-between;padding:22px 28px">
+        <div><div style="font-size:13px;color:var(--ink3);font-weight:800">Room code</div><div style="font-family:var(--serif);font-size:38px;font-weight:700;letter-spacing:.12em">TQ7MBX</div></div>
+        <div style="display:flex"><svg class="av" width="52" height="52"><use href="#av-quokka"/></svg><svg class="av" width="52" height="52" style="margin-left:-14px"><use href="#av-kooka"/></svg><svg class="av" width="52" height="52" style="margin-left:-14px"><use href="#av-possum"/></svg><svg class="av" width="52" height="52" style="margin-left:-14px"><use href="#av-wombat"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="fair" style="padding-top:0"><div class="wrap fair">
+  <div>
+    <div class="sh" style="margin-bottom:30px"><span class="eyebrow">Fair play</span><h2>Free to play, and fair to rate</h2></div>
+    <ul>
+      <li><i></i><span><b>Try a duel before you sign up.</b> Your account is created afterwards, to keep the rating.</span></li>
+      <li><i></i><span><b>No paywall and no daily limit</b> on duels, the daily or leagues.</span></li>
+      <li><i></i><span><b>Nothing that changes a rating is for sale.</b> Streak freezes are earned by playing.</span></li>
+      <li><i></i><span><b>Ghosts are labelled.</b> When nobody is in range you can play a recorded run by a real player, for half the rating change.</span></li>
+      <li><i></i><span><b>Solve times are checked on our servers,</b> and a person reviews every ban.</span></li>
+    </ul>
+  </div>
+  <div class="proc" id="pro">
+    <svg viewBox="0 0 400 200" style="position:absolute;right:-20px;bottom:-10px;width:360px;opacity:.9"><path d="M0,200 L0,150 C100,120 200,150 300,126 C350,114 380,120 400,112 L400,200 Z" fill="#2a2263"/><svg x="190" y="40" width="200" height="134" viewBox="0 0 210 140"><use href="#nim"/></svg></svg>
+    <span class="eyebrow">Numbat Pro</span>
+    <h3>More depth, same game</h3>
+    <div class="price"><b>$5.99</b> a month or <b>$39.99</b> a year</div>
+    <ul class="f">
+      <li>Full duel history and trends</li>
+      <li>Practice plans from your slowest question types</li>
+      <li>Archive of past daily puzzles</li>
+      <li>Rooms for up to 8 with custom settings</li>
+      <li>Profile themes</li>
+    </ul>
+    <p style="margin-top:22px;font-size:14px;color:var(--ink2);max-width:240px;position:relative">7-day free trial, started from inside the app when you want it.</p>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="sh" style="margin-bottom:24px"><span class="eyebrow">What players say</span><h2>Notes from early players</h2></div>
+  <div class="sample">Sample quotes for layout, not real reviews</div>
+  <div class="quotes">
+    <div class="quote"><p>“The time-per-question chart showed me that most of my time went on sevens and eights. Two weeks of the drill fixed most of it.”</p><div class="who"><svg class="av" width="40" height="40"><use href="#av-bilby"/></svg>Sample · university student</div></div>
+    <div class="quote"><p>“Useful practice before timed aptitude tests. When nobody is online the ghost duels keep the wait short.”</p><div class="who"><svg class="av" width="40" height="40"><use href="#av-kooka"/></svg>Sample · graduate applicant</div></div>
+    <div class="quote"><p>“Our team plays a room on Friday afternoons. The room leaderboard is enough to keep it going.”</p><div class="who"><svg class="av" width="40" height="40"><use href="#av-wombat"/></svg>Sample · team lead</div></div>
+  </div>
+</div></section>
+
+<section id="get" style="padding-top:0;padding-bottom:0"><div class="wrap">
+  <div class="dl">
+    <svg class="scene" viewBox="0 0 1120 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="sky2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a2263"/><stop offset=".7" stop-color="#4B3F96"/><stop offset="1" stop-color="#c25d78"/></linearGradient></defs>
+      <rect width="1120" height="520" fill="url(#sky2)"/><g transform="translate(0,90)">
+      <g fill="#FFC857"><circle cx="760" cy="60" r="2.4"/><circle cx="778" cy="60" r="2.4"/><circle cx="769" cy="70" r="2.4"/><circle cx="760" cy="80" r="2.4"/><circle cx="778" cy="80" r="2.4"/><circle cx="1000" cy="110" r="2"/><circle cx="900" cy="40" r="1.6"/><circle cx="1060" cy="50" r="1.6"/></g>
+      <circle cx="960" cy="120" r="34" fill="#FFF3DC"/>
+      <path d="M0,430 L0,360 C200,330 400,360 600,340 C800,318 950,300 1120,310 L1120,430 Z" fill="#2a2263"/>
+      <path d="M560,430 C700,370 820,350 1120,360 L1120,430 Z" fill="#1B1642"/>
+    </g></svg>
+    <svg viewBox="0 0 210 140" style="position:absolute;right:70px;bottom:44px;width:250px"><use href="#nim"/></svg>
+    <div class="in">
+      <h2>Play a duel in your browser, or get the app</h2>
+      <p class="lead">Free on iPhone and Android. Your first duel doesn't need an account.</p>
+      <div class="badges">
+        <a class="badge" href="#"><svg><use href="#i-apple"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+        <a class="badge" href="#"><svg><use href="#i-gplay"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+        <a class="cta coral" href="#" style="height:58px"><svg class="ic"><use href="#i-play"/></svg>Play in browser</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="#"><svg viewBox="0 0 64 64"><use href="#av-nim"/></svg>Numbat</a><p style="color:var(--ink2);margin-top:14px;max-width:300px;line-height:1.6;font-size:15px">Live mental maths duels, a daily puzzle and weekly leagues, on iPhone, Android and the web.</p></div>
+    <div><h4>Product</h4><ul><li>Modes</li><li>The daily</li><li>Leagues</li><li>Friend rooms</li><li>Pro</li></ul></div>
+    <div><h4>Company</h4><ul><li>About</li><li>Blog</li><li>Press</li><li>Contact</li></ul></div>
+    <div><h4>Legal</h4><ul><li>Terms</li><li>Privacy</li><li>Fair play</li><li>Community guidelines</li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 Numbat</span><span>iPhone · Android · Web</span></div>
+</div></footer>
+</body>
+</html>
