@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rally: multiplayer backends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,800;1,900&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --white: #FFFFFF; --wash: #F6F6F6; --ink: #111111; --ink-2: #3A3A3A; --muted: #767676; --line: #E6E6E6; --sig: #FF4A1A; --sig-t: #FFE9E1; --ok: #111111; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Manrope", system-ui, sans-serif; background: var(--white); color: var(--ink); -webkit-font-smoothing: antialiased; font-size: 15px; }
+  a { color: inherit; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand .wm { font-family: Kanit, sans-serif; font-style: italic; font-weight: 900; font-size: 22px; letter-spacing: -.01em; }
+  .brand .wm i { color: var(--sig); font-style: italic; }
+  .brand small { color: var(--muted); font-size: 13px; }
+  nav.links { display: flex; gap: 2px; }
+  nav.links a { padding: 7px 12px; font-size: 13.5px; color: var(--muted); font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; }
+  nav.links a.on { color: var(--ink); border-bottom-color: var(--sig); }
+  nav.links a:not(.on):hover { color: var(--ink); }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 36px 32px 80px; }
+  .eyebrow { font-family: "JetBrains Mono", monospace; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--sig); font-weight: 500; }
+  h1 { font-family: Kanit, sans-serif; font-style: italic; font-weight: 900; font-size: 46px; line-height: 1.02; letter-spacing: -.01em; margin-top: 10px; text-transform: uppercase; }
+  .lede { color: var(--ink-2); margin-top: 14px; font-size: 16.5px; line-height: 1.6; max-width: 820px; }
+  .files { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .files code { font-size: 12px; background: var(--wash); padding: 2px 6px; border-radius: 4px; }
+
+  h2 { font-family: Kanit, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -.005em; margin: 56px 0 6px; display: flex; align-items: center; gap: 12px; }
+  h2::before { content: ""; width: 14px; height: 14px; background: var(--sig); transform: skewX(-14deg); display: inline-block; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 860px; margin-bottom: 18px; }
+
+  .pick { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-top: 32px; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 22px 24px; background: var(--white); }
+  .card.main { border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--sig); }
+  .card .tag { font-family: "JetBrains Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .card.main .tag { color: var(--sig); }
+  .card h3 { font-family: Kanit, sans-serif; font-weight: 700; font-size: 22px; margin-top: 6px; line-height: 1.15; }
+  .card p { color: var(--ink-2); font-size: 14.5px; line-height: 1.6; margin-top: 10px; }
+  .costs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .cost { background: var(--wash); border-radius: 4px; padding: 12px 14px; }
+  .cost b { font-family: Kanit, sans-serif; font-size: 22px; font-weight: 700; display: block; letter-spacing: -.01em; }
+  .cost span { font-size: 12px; color: var(--muted); }
+
+  .tablewrap { border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--white); }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  thead th { font-size: 11.5px; color: var(--muted); font-weight: 600; background: var(--wash); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; position: sticky; top: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #FCFCFC; }
+  tr.rec td { background: var(--sig-t) !important; }
+  td.rank { font-family: Kanit, sans-serif; font-weight: 700; font-size: 18px; width: 40px; color: var(--muted); }
+  tr.rec td.rank { color: var(--sig); }
+  td.name b { font-weight: 700; display: block; white-space: nowrap; }
+  td.name span { color: var(--muted); font-size: 12.5px; }
+  td.num { font-family: "JetBrains Mono", monospace; font-size: 12.5px; white-space: nowrap; text-align: right; }
+  th.num { text-align: right; }
+  td.note { color: var(--ink-2); min-width: 300px; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; }
+  .y { background: var(--ink); }
+  .p { background: linear-gradient(90deg, var(--ink) 50%, #fff 50%); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .n { box-shadow: inset 0 0 0 1.5px #C8C8C8; }
+  td.c { text-align: center; padding-left: 4px; padding-right: 4px; width: 62px; }
+  th.c { text-align: center; padding-left: 4px; padding-right: 4px; white-space: normal; line-height: 1.25; }
+  td.sdk { min-width: 170px; } td.reg { min-width: 140px; }
+  .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--muted); margin: 0 0 12px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; gap: 6px; align-items: center; }
+  .pill { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 10.5px; padding: 2px 7px; border-radius: 3px; font-weight: 500; white-space: nowrap; }
+  .pill.dead { background: #111; color: #fff; }
+  .pill.unv { background: #FFF4D6; color: #8A6100; }
+
+  .arch { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  pre { font-family: "JetBrains Mono", monospace; font-size: 12px; line-height: 1.55; background: var(--wash); border-radius: 6px; padding: 20px 22px; overflow-x: auto; color: var(--ink); }
+  ol.steps { list-style: none; counter-reset: s; display: grid; gap: 8px; }
+  ol.steps li { counter-increment: s; position: relative; padding: 2px 0 2px 38px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 24px; height: 24px; background: var(--ink); color: #fff; font-family: Kanit, sans-serif; font-weight: 700; font-size: 13px; display: grid; place-items: center; transform: skewX(-10deg); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  ul.plain { padding-left: 18px; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+  ul.plain li::marker { color: var(--sig); }
+  .assume td, .assume th { font-size: 13px; }
+  .src { font-size: 12.5px; color: var(--muted); margin-top: 40px; line-height: 1.8; border-top: 1px solid var(--line); padding-top: 18px; }
+
+  @media (max-width: 900px) {
+    .pick, .arch, .cols { grid-template-columns: 1fr; }
+    h1 { font-size: 34px; }
+  }
+  @media (max-width: 600px) {
+    header.top { padding: 14px 16px; flex-wrap: wrap; gap: 8px; }
+    main { padding: 24px 16px 60px; }
+    .costs { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="wm">RALL<i>Y</i></span><small>working name, exploration</small></a>
+  <nav class="links">
+    <a href="index.html">Directions</a>
+    <a href="names.html">Names</a>
+    <a href="research.html">Research</a>
+    <a class="on" href="multiplayer.html">Multiplayer</a>
+  </nav>
+</header>
+
+<main>
+  <div class="eyebrow">Backend research · read 18 December 2026</div>
+  <h1>Multiplayer backends</h1>
+  <p class="lede">Fifteen hosted options and a roll-your-own baseline, compared for Rally's 90-second live duels: the same server-generated questions for both players, answers checked on the server, live progress, skill matchmaking with a ghost fallback, ratings per mode, leaderboards and weekly leagues, on React Native and web.</p>
+  <p class="files">Full notes, sources and every assumption: <code>.docs/multiplayer-backends.md</code>. Costs are my estimates from list prices. Nothing was signed up for or called.</p>
+
+  <div class="pick">
+    <div class="card main">
+      <div class="tag">Recommended for v1</div>
+      <h3>Cloudflare Durable Objects for the live layer, Supabase for accounts and data</h3>
+      <p>Each duel runs as one small TypeScript object placed near both players. It holds the questions in memory, checks every answer and pushes progress straight to both sockets, with no servers or regions for us to run. Supabase gives Apple, Google and magic-link sign-in and the Postgres tables for ratings, leaderboards, leagues and the daily puzzle.</p>
+      <div class="costs">
+        <div class="cost"><b>$30–55</b><span>a month at 1k DAU</span></div>
+        <div class="cost"><b>$100–370</b><span>a month at 10k DAU</span></div>
+        <div class="cost"><b>$1.4k–4k</b><span>a month at 100k DAU</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">The range depends on whether a duel object can hibernate while it waits for its end timer. If it can't, the upper figure applies.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Runner-up</div>
+      <h3>Nakama, self-hosted or on Heroic Cloud</h3>
+      <p>The most complete game backend here: matchmaker, authoritative matches in TypeScript, leaderboards, tournaments that can model leagues, friends, presence and chat. Held back by a JS client last published in June 2024, an open-source build meant for a single node, and Heroic Cloud prices that aren't public.</p>
+      <p style="font-size:13px;color:var(--muted)">Closest like-for-like alternative to the pick: Colyseus Cloud plus Supabase, with TS rooms on Node from $15 a month per location.</p>
+    </div>
+  </div>
+
+  <h2>Ranking and features</h2>
+  <p class="sub">Ranked by fit for short, turn-light 1v1 duels with small messages, TypeScript clients and a small team. "Rooms" means we can run question generation and answer checking on the server and push results to both players.</p>
+  <div class="legend">
+    <span><i class="dot y"></i> Built in</span>
+    <span><i class="dot p"></i> Partial, or we build it on their primitives</span>
+    <span><i class="dot n"></i> Not provided</span>
+    <span>Match = matchmaking · Boards = leaderboards · Social = friends and presence · Tourn. = tournaments or leagues</span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Option</th><th class="c">Match</th><th class="c">Rooms</th><th class="c">Boards</th><th class="c">Social</th><th class="c">Tourn.</th><th class="c">Auth</th><th>RN and web client</th><th>Regions</th><th>Fit for Rally</th></tr>
+      </thead>
+      <tbody id="rank"></tbody>
+    </table>
+  </div>
+
+  <h2>Monthly cost</h2>
+  <p class="sub">Rough list-price estimates in USD, before tax, support plans and engineering time. Where a vendor only covers transport or matchmaking, the estimate includes the extra server or database we'd need. Supabase rows include 300k MAU over its allowance at 100k DAU, about $975.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Option</th><th class="num">1k DAU</th><th class="num">10k DAU</th><th class="num">100k DAU</th><th>Pricing basis</th><th>Lock-in and self-host</th></tr></thead>
+      <tbody id="cost"></tbody>
+    </table>
+  </div>
+
+  <h2>Assumptions</h2>
+  <p class="sub">Every cost above comes from these inputs. Change them and the totals move roughly in proportion.</p>
+  <div class="tablewrap assume">
+    <table>
+      <thead><tr><th>Input</th><th class="num">1k DAU</th><th class="num">10k DAU</th><th class="num">100k DAU</th><th>Basis</th></tr></thead>
+      <tbody>
+        <tr><td>MAU</td><td class="num">4k</td><td class="num">40k</td><td class="num">400k</td><td>4 × DAU, my assumption</td></tr>
+        <tr><td>Duels per month</td><td class="num">150k</td><td class="num">1.5M</td><td class="num">15M</td><td>10 per player per day, 2 players per duel, 30 days</td></tr>
+        <tr><td>Time connected per duel</td><td class="num">120 s</td><td class="num">120 s</td><td class="num">120 s</td><td>90 s play plus countdown and result</td></tr>
+        <tr><td>Messages per duel</td><td class="num">~200</td><td class="num">~200</td><td class="num">~200</td><td>~50 answers in, ~150 progress and events out, each under 200 bytes</td></tr>
+        <tr><td>Peak concurrent connections</td><td class="num">50</td><td class="num">500</td><td class="num">5,000</td><td>5% of DAU, my assumption</td></tr>
+        <tr><td>Egress per duel</td><td class="num">~100 KB</td><td class="num">~100 KB</td><td class="num">~100 KB</td><td>Including framing and TLS, my assumption</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Recommended architecture</h2>
+  <p class="sub">The duel rules live in a plain TypeScript package shared with the clients, so the same rules could later run in a Colyseus room or a Node server if duration cost at scale makes that worthwhile.</p>
+  <div class="arch">
+<pre>Expo app (iOS, Android)  ·  web player
+  │                     │
+  │ HTTPS               │ WSS, Supabase token
+  ▼                     ▼
+Supabase              Cloudflare Worker
+├ Auth: Apple,          │  verifies JWT via JWKS
+│ Google, magic link    │
+├ Postgres:             ├─▶ UserDO, one per player
+│  profiles, ratings,   │     presence, invites,
+│  matches, answers,    │     "match found", hibernates
+│  leaderboards,        │
+│  leagues, daily,      ├─▶ MatchmakerDO, per mode+region
+│  ghosts               │     widen window every 2 s,
+├ pg_cron: weekly       │     ghost offer at 8 s
+│  league rollover      │
+│                       ├─▶ DuelDO, one per duel
+│                       │     seed, questions, validate,
+│                       │     progress to both, result
+│                       │
+│                       └─▶ RoomDO, friend rooms ≤ 8
+│
+└◀── result, timings and Glicko-2 update,
+     one transaction</pre>
+    <ol class="steps">
+      <li>The player taps Play. Their UserDO sends a ticket with mode, rating and rough region to the matchmaker for that mode.</li>
+      <li>The matchmaker pairs ratings inside a window that widens every few seconds. After 8 seconds it offers a labelled ghost run at the player's rating.</li>
+      <li>On a match it creates a DuelDO with a location hint between the two players and pushes "match found" with a short-lived token.</li>
+      <li>Both apps connect to the DuelDO. Questions are generated from the seed and released one at a time, so the client never holds the next answer.</li>
+      <li>Each answer is checked and stamped with server time, and progress goes to both sockets. The wrong-answer lock is enforced on the server too.</li>
+      <li>At 20 correct or 90 seconds the result, per-answer timings and the Glicko-2 change are written in one Postgres transaction, and the new rating is pushed.</li>
+      <li>Leaderboards read from indexed tables with a one-minute cache. A weekly job closes leagues, moves divisions and forms new groups of 30.</li>
+    </ol>
+  </div>
+
+  <h2>What we build either way</h2>
+  <div class="cols">
+    <ul class="plain">
+      <li>Question generators for Sprint, Reach and Recall, seeded and scaled to the pair's rating, and the answer checker</li>
+      <li>Glicko-2 per mode, provisional ratings and the weighted overall rating</li>
+      <li>Matchmaking policy: window widening, regions, the 8-second ghost offer, avoiding repeat opponents</li>
+      <li>Ghost recording, selection and playback</li>
+      <li>Weekly leagues of 30, divisions, promotion and the per-region top 100</li>
+    </ul>
+    <ul class="plain">
+      <li>Friend rooms with codes and links; later group rooms and weekly contests</li>
+      <li>Fair-play checks on solve times and patterns, reports and a review queue</li>
+      <li>Result screen data, history and Pro analysis</li>
+      <li>The daily puzzle and streaks</li>
+      <li>Nakama would take the leaderboard, tournament, friends and presence plumbing off this list, but none of the items above that make the product</li>
+    </ul>
+  </div>
+
+  <h2>Still unverified</h2>
+  <ul class="plain">
+    <li>Whether a Durable Object with a pending alarm can hibernate, which sets the duration cost at scale.</li>
+    <li>Heroic Cloud prices, Nakama's multi-node limits in open source, and whether <code>nakama-js</code> needs a base64 polyfill on Expo.</li>
+    <li>PlayFab Multiplayer Servers VM rates; Ably's enterprise per-MAU rates and fair-use thresholds.</li>
+    <li>React Native support for Photon Realtime Core, Rivet and <code>partysocket</code>.</li>
+  </ul>
+
+  <p class="src">Main sources, all read 18 December 2026:
+    <a href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Durable Objects pricing</a> ·
+    <a href="https://developers.cloudflare.com/durable-objects/best-practices/websockets/">DO WebSockets</a> ·
+    <a href="https://docs.partykit.io/">PartyKit</a> ·
+    <a href="https://supabase.com/pricing">Supabase pricing</a> ·
+    <a href="https://heroiclabs.com/pricing/">Heroic Labs pricing</a> ·
+    <a href="https://heroiclabs.com/docs/nakama/concepts/multiplayer/matchmaker/">Nakama matchmaker</a> ·
+    <a href="https://colyseus.io/pricing/">Colyseus pricing</a> ·
+    <a href="https://docs.colyseus.io/matchmaker/queue">Colyseus queue room</a> ·
+    <a href="https://rivet.dev/pricing">Rivet pricing</a> ·
+    <a href="https://www.convex.dev/pricing">Convex pricing</a> ·
+    <a href="https://firebase.google.com/pricing">Firebase pricing</a> ·
+    <a href="https://ably.com/pricing">Ably pricing</a> ·
+    <a href="https://pusher.com/channels/pricing/">Pusher pricing</a> ·
+    <a href="https://liveblocks.io/pricing">Liveblocks pricing</a> ·
+    <a href="https://aws.amazon.com/gamelift/pricing/flexmatch-pricing/">FlexMatch pricing</a> ·
+    <a href="https://developer.microsoft.com/en-us/games/products/playfab/pricing/">PlayFab pricing</a> ·
+    <a href="https://edgegap.com/pricing">Edgegap pricing</a> ·
+    <a href="https://ai.photonengine.com/pricing.md">Photon pricing</a> ·
+    <a href="https://unity.com/products/gaming-services/pricing">Unity pricing</a> ·
+    <a href="https://status.unity.com/info_notices/362941">Multiplay deprecation</a> ·
+    <a href="https://docs.edgegap.com/docs/tools-and-integrations/switch-from-hathora">Hathora shutdown</a> ·
+    <a href="https://docs.fly.io/about/pricing">Fly.io pricing</a>.
+    The full list is in the doc.</p>
+</main>
+
+<script>
+  // y = built in, p = partial or built on their primitives, n = not provided
+  const rows = [
+    { name: "Cloudflare DO + Supabase", sub: "Recommended", rec: true, mm: "p", rooms: "y", lb: "p", social: "p", tour: "p", auth: "y",
+      sdk: "Plain WebSocket, partysocket; supabase-js", regions: "Edge; object placed by hint", fit: "Authoritative TS room per duel near both players, no servers. We build matchmaking, ratings, leaderboards on DO and Postgres." },
+    { name: "Nakama / Heroic Cloud", sub: "Runner-up", mm: "y", rooms: "y", lb: "y", social: "y", tour: "y", auth: "p",
+      sdk: "nakama-js, last npm release Jun 2024", regions: "NA, EU, Asia; one node in OSS", fit: "Most features out of the box. No magic link, no Glicko-2, window doesn't widen by itself, gated pricing." },
+    { name: "Colyseus Cloud + Supabase", sub: "Like-for-like alternative", mm: "p", rooms: "y", lb: "n", social: "p", tour: "n", auth: "p",
+      sdk: "@colyseus/sdk, RN listed", regions: "~33 locations, one endpoint each", fit: "TS rooms on Node with a rank queue room; portable MIT code. We run more of the topology." },
+    { name: "Roll-your-own", sub: "Node or Go, Postgres, Redis", mm: "n", rooms: "y", lb: "n", social: "n", tour: "n", auth: "n",
+      sdk: "ws / uWebSockets.js", regions: "Wherever we deploy", fit: "Cheapest at scale and no lock-in, with the most ops: deploys, scaling, regions, reconnects." },
+    { name: "Convex", sub: "Reactive backend", mm: "p", rooms: "y", lb: "p", social: "p", tour: "n", auth: "p",
+      sdk: "convex, Expo quickstart", regions: "One region per deployment", fit: "Simplest model, authoritative by design. Single region; per-call pricing grows with per-answer mutations." },
+    { name: "Rivet", sub: "Actors", mm: "p", rooms: "y", lb: "n", social: "n", tour: "n", auth: "p",
+      sdk: "rivetkit; RN not documented", regions: "One GCP region per cluster", fit: "Capable actor runtime, but the company now leads with AI agents." },
+    { name: "Supabase only", sub: "Realtime + Edge Functions", mm: "n", rooms: "p", lb: "p", social: "p", tour: "n", auth: "y",
+      sdk: "supabase-js, mature", regions: "One DB region", fit: "Each answer goes function → Postgres → broadcast; no in-memory room. Highest message bill at 100k." },
+    { name: "Firebase", sub: "RTDB + Functions", mm: "n", rooms: "p", lb: "p", social: "p", tour: "n", auth: "y",
+      sdk: "@react-native-firebase (dev build), firebase", regions: "3 RTDB regions", fit: "Works with extra hops and cold starts; most lock-in. Dynamic Links ends Jan 2027." },
+    { name: "Ably / Pusher", sub: "Hosted pub/sub", mm: "n", rooms: "n", lb: "n", social: "p", tour: "n", auth: "n",
+      sdk: "@ably/pubsub-device; Pusher RN wrapper", regions: "Ably edge; Pusher one cluster", fit: "Transport only. We'd run our own server and pay for both. Ably is now priced per MAU." },
+    { name: "AWS GameLift", sub: "FlexMatch, Servers", mm: "y", rooms: "p", lb: "n", social: "n", tour: "n", auth: "n",
+      sdk: "Realtime client C# only", regions: "AWS regions, Local Zones", fit: "FlexMatch has the widening rules we want and runs standalone; the rest is AWS assembly." },
+    { name: "PlayFab", sub: "Azure", mm: "y", rooms: "p", lb: "y", social: "p", tour: "n", auth: "p",
+      sdk: "REST only; realtime SDKs C/C++", regions: "Azure regions", fit: "Good matchmaking and leaderboards, but no JS realtime path. Free tier now 1,000 lifetime players." },
+    { name: "Edgegap", sub: "Hosting + matchmaker", mm: "y", rooms: "p", lb: "n", social: "n", tour: "n", auth: "n",
+      sdk: "No JS SDK; REST", regions: "615+ edge locations", fit: "Container per match by default, built for engine servers. Poor fit for many 90-second duels." },
+    { name: "Photon", sub: "Realtime, Fusion, Quantum", mm: "p", rooms: "n", lb: "n", social: "p", tour: "n", auth: "p",
+      sdk: "WASM TS client; Fusion, Quantum Unity only", regions: "16 regions", fit: "Relay only on the public cloud; server logic is C# plugins on Enterprise or self-hosted." },
+    { name: "Unity Gaming Services", sub: "Lobby, Relay, Matchmaker", mm: "y", rooms: "n", lb: "y", social: "y", tour: "n", auth: "p",
+      sdk: "No JS SDK; Relay is Unity only", regions: "Not verified", fit: "Generous free tiers, but realtime paths are Unity only and Multiplay hosting ended April 2026." },
+    { name: "Liveblocks", sub: "Collaboration rooms", mm: "n", rooms: "n", lb: "n", social: "p", tour: "n", auth: "n",
+      sdk: "@liveblocks/client, atob polyfill", regions: "Multi-region on Enterprise", fit: "Built for documents; per user-minute pricing reaches about $120k a month at 100k DAU." },
+    { name: "Hathora", sub: "Game hosting", dead: true, mm: "n", rooms: "n", lb: "n", social: "n", tour: "n", auth: "n",
+      sdk: "–", regions: "–", fit: "Game hosting shut down on 5 May 2026. Not an option." },
+  ];
+
+  const costs = [
+    { name: "Cloudflare DO + Supabase", rec: true, a: "$30–55", b: "$100–370", c: "$1.4k–4k", basis: "Workers Paid $5 min; DO $0.15/M requests, $12.50/M GB-s at 128 MB; Supabase Pro $25 + compute", lock: "DO API is Cloudflare-specific; keep duel rules in a pure package. Supabase is open source Postgres." },
+    { name: "Nakama, self-hosted", a: "~$40", b: "~$80", c: "~$250–400", basis: "One Fly VM ($33–66+) and managed Postgres ($19–72)", lock: "Apache-2.0; single node without Enterprise (unverified)" },
+    { name: "Nakama, Heroic Cloud", a: "~$600+", b: "~$600+", c: "~$1.2k–2k+", basis: "Per Nakama CPU and DB CPU; page is gated", lock: "Same server as open source", unv: true },
+    { name: "Colyseus Cloud + Supabase", a: "~$45", b: "~$185", c: "~$1.3k–1.5k", basis: "$18–72 per server per location; 1 then 3 locations; Upstash $20", lock: "MIT, same code self-hosted" },
+    { name: "Roll-your-own", a: "~$35", b: "~$110", c: "~$250–1.3k", basis: "2 Fly VMs, Postgres, Upstash fixed; upper figure adds Supabase Auth at 400k MAU", lock: "None" },
+    { name: "Convex", a: "~$59", b: "~$550", c: "~$5.6k", basis: "~170 function calls per duel; $2–2.20 per million", lock: "FSL licence, Apache after 2 years; Convex-specific model" },
+    { name: "Rivet Cloud + Supabase", a: "~$70", b: "~$145", c: "~$1.55k", basis: "Hobby $18 or Team $156 plus nodes $29–148", lock: "Apache-2.0, self-hostable" },
+    { name: "Supabase only", a: "~$105", b: "~$960", c: "~$10.2k", basis: "$2.50/M Realtime messages, $2/M function calls", lock: "Apache-2.0, plain Postgres" },
+    { name: "Firebase only", a: "~$10", b: "~$200", c: "~$3.5k", basis: "RTDB $1/GB down, $0.40/M functions, Identity Platform MAU", lock: "Highest; no self-host" },
+    { name: "Ably + own server", a: "~$165", b: "~$1.26k", c: "Sales quote", basis: "MAU packages $129 (5k), $1,149 (50k), $0.05 per extra MAU", lock: "Proprietary transport, easy to swap" },
+    { name: "Pusher + own server", a: "~$135", b: "~$810", c: "Enterprise", basis: "Pro $99 (4M msgs/day), Growth $699 (40M/day)", lock: "Proprietary transport, easy to swap" },
+    { name: "Photon Realtime + own server", a: "~$45", b: "~$205", c: "~$1.75k", basis: "$8 (200 CCU), $95 (500 CCU), $0.29 per peak CCU", lock: "Proprietary protocol; self-host licence" },
+    { name: "AWS GameLift + FlexMatch", a: "~$80", b: "~$250", c: "~$1.5k–2k", basis: "$20/M player packages, $1 per matchmaking hour, c6a.large $0.099/h", lock: "Proprietary; Anywhere fleets on own hardware" },
+    { name: "PlayFab", a: "~$50+", b: "~$400+", c: "~$3.5k+", basis: "$9.90/M matchmaking requests; VM rates not readable", lock: "Proprietary, no self-host", unv: true },
+    { name: "Unity Gaming Services", a: "~$10+", b: "~$110+", c: "~$1.1k+", basis: "Free under fair use; Cloud Code $1.50/M; still needs a room host", lock: "Proprietary" },
+    { name: "Edgegap", a: "~$190", b: "~$970", c: "~$8.7k", basis: "$0.00115 per vCPU-minute, container per duel; matchmaker ~$105", lock: "Proprietary matchmaker; portable images" },
+    { name: "Liveblocks", a: "~$1.2k", b: "~$12k", c: "~$120k", basis: "$0.002 per user-minute with 2+ in a room", lock: "Proprietary" },
+  ];
+
+  const dot = v => `<i class="dot ${v}" title="${{ y: "Built in", p: "Partial", n: "Not provided" }[v]}"></i>`;
+  document.getElementById("rank").innerHTML = rows.map((r, i) => `
+    <tr class="${r.rec ? "rec" : ""}">
+      <td class="rank">${r.dead ? "–" : i + 1}</td>
+      <td class="name"><b>${r.name}</b><span>${r.sub}</span>${r.dead ? ` <span class="pill dead">Shut down</span>` : ""}</td>
+      <td class="c">${dot(r.mm)}</td><td class="c">${dot(r.rooms)}</td><td class="c">${dot(r.lb)}</td>
+      <td class="c">${dot(r.social)}</td><td class="c">${dot(r.tour)}</td><td class="c">${dot(r.auth)}</td>
+      <td class="sdk">${r.sdk}</td><td class="reg">${r.regions}</td><td class="note">${r.fit}</td>
+    </tr>`).join("");
+  document.getElementById("cost").innerHTML = costs.map(r => `
+    <tr class="${r.rec ? "rec" : ""}">
+      <td class="name"><b>${r.name}</b>${r.unv ? `<span class="pill unv">Unverified</span>` : ""}</td>
+      <td class="num">${r.a}</td><td class="num">${r.b}</td><td class="num">${r.c}</td>
+      <td>${r.basis}</td><td>${r.lock}</td>
+    </tr>`).join("");
+</script>
+</body>
+</html>
