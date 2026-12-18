@@ -9,6 +9,8 @@ anything, log in or call a paid API. Facts I could not confirm on an official pa
 **unverified**. Every cost figure is my own estimate from list prices, and the inputs are listed
 below so they can be changed.
 
+**Update, 18 December 2026.** Naib chose Durable Objects for the live layer, as recommended, but Neon Postgres and Neon Auth instead of Supabase for accounts and data, to match his other apps. `plan.md` is the build plan that follows from that; the Supabase parts below are kept as the comparison.
+
 ## Summary
 
 For v1 I recommend **Cloudflare Durable Objects for the live layer** (matchmaking, duel rooms,

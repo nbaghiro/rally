@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rally: build plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700;1,800;1,900&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--wash); }
+  .canvas { padding: 64px 32px 0; position: relative; overflow: hidden; }
+  .canvas::before { content: ""; position: absolute; top: 0; right: 0; width: 46%; height: 300px; background: var(--sig); clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
+  .wrap { max-width: 1320px; margin: 0 auto; position: relative; }
+  .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 56px; }
+  .intro h1 { font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 60px; letter-spacing: -.045em; margin-top: 18px; line-height: 1; }
+  .intro p { font-size: 16px; line-height: 1.6; color: #fff; max-width: 520px; font-weight: 500; }
+  .intro p code { font-family: var(--mono); font-size: 13.5px; background: rgba(0,0,0,.14); padding: 1px 6px; border-radius: 3px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 72px; }
+  .stat { background: #fff; border-radius: 8px; padding: 18px 20px; }
+  .stat b { display: block; font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: -.03em; }
+  .stat span { font-size: 13.5px; color: var(--ink-2); font-weight: 500; display: block; margin-top: 6px; line-height: 1.45; }
+  .stat.you { background: var(--sig); color: #fff; } .stat.you span { color: rgba(255,255,255,.9); }
+  .stat.them { background: var(--hatch); color: #fff; } .stat.them span { color: rgba(255,255,255,.8); }
+
+  section.s { padding: 0 0 96px; }
+  .sh { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 28px; }
+  .sh .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sig-d); }
+  .sh h2 { font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 44px; letter-spacing: -.04em; line-height: 1; margin-top: 8px; }
+  .sh p { font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 540px; }
+  code { font-family: var(--mono); font-size: .9em; }
+
+  /* architecture */
+  .arch { background: #fff; border-radius: 8px; padding: 40px 40px 44px; }
+  .tier { display: grid; gap: 20px; }
+  .tier-l { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .box { border-radius: 6px; padding: 16px 18px; background: var(--wash); min-height: 92px; }
+  .box b { display: block; font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 20px; letter-spacing: -.02em; line-height: 1.1; }
+  .box small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .box p { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin-top: 8px; }
+  .box.worker { background: var(--ink); color: #fff; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 24px; }
+  .box.worker p { color: rgba(255,255,255,.75); margin: 0; max-width: 640px; }
+  .box.do { background: var(--sig); color: #fff; position: relative; overflow: hidden; }
+  .box.do::before { content: ""; position: absolute; inset: -40%; background: repeating-linear-gradient(-62deg, transparent 0 34px, rgba(255,255,255,.1) 34px 38px); }
+  .box.do > * { position: relative; }
+  .box.do small, .box.do p { color: rgba(255,255,255,.88); }
+  .box.data { background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+  .box.ext { background: transparent; box-shadow: inset 0 0 0 1.5px var(--wash-2); min-height: 0; }
+  .link { display: flex; justify-content: center; gap: 40%; height: 56px; position: relative; }
+  .link i { width: 2px; background: var(--ink); position: relative; }
+  .link i::after { content: ""; position: absolute; bottom: -1px; left: 50%; translate: -50% 0; border: 6px solid transparent; border-top: 8px solid var(--ink); border-bottom: 0; }
+  .link span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; background: #fff; padding: 2px 10px; font-family: var(--mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+  .c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ext-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; padding-top: 28px; border-top: 1px dashed var(--wash-2); }
+  .ext-row .tier-l { width: 100%; margin: 0; }
+  .ext-row .box { padding: 10px 14px; font-size: 13px; font-weight: 600; }
+
+  /* flow */
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .step { background: #fff; border-radius: 8px; padding: 18px 18px 20px; }
+  .step .n { font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 26px; color: var(--sig); line-height: 1; }
+  .step b { display: block; font-size: 15px; margin-top: 8px; }
+  .step p { font-size: 13px; line-height: 1.55; color: var(--ink-2); margin-top: 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+  .panel { background: #fff; border-radius: 8px; padding: 24px 26px; }
+  .panel h3 { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 24px; letter-spacing: -.03em; }
+  .panel ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+  .panel li { font-size: 13.5px; line-height: 1.55; padding-left: 16px; position: relative; color: var(--ink-2); }
+  .panel li::before { content: ""; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; background: var(--sig); transform: skewX(-18deg); }
+  .panel li b { color: var(--ink); }
+  .seq { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .seq div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; font-size: 13px; line-height: 1.5; color: var(--ink-2); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .seq div:last-child { border-bottom: 0; }
+  .seq span { font-family: var(--mono); font-size: 11px; color: var(--sig-d); }
+  .seq p { margin: 0; }
+
+  /* schema */
+  .model { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px; }
+  .mg h4 { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sig-d); margin-bottom: 14px; font-weight: 500; }
+  .ent { background: #fff; border-radius: 6px; margin-bottom: 14px; overflow: hidden; }
+  .ent b { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; font-family: var(--mono); font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--line); }
+  .ent b small { font-size: 10.5px; color: var(--muted); font-weight: 400; text-align: right; }
+  .ent b small.j { color: var(--sig-d); }
+  .ent p { padding: 10px 14px 12px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); line-height: 1.7; }
+  .derived { margin-top: 40px; background: #fff; border-radius: 8px; overflow: hidden; }
+  table.dv { width: 100%; border-collapse: collapse; }
+  .dv th { text-align: left; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .dv td { padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; vertical-align: top; }
+  .dv tr:last-child td { border-bottom: 0; }
+  .dv td:first-child { font-weight: 700; }
+  .dv td:nth-child(2) { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .dv .w { display: inline-block; height: 20px; padding: 0 8px; border-radius: 3px; font-family: var(--mono); font-size: 10.5px; line-height: 20px; transform: skewX(-12deg); background: var(--wash); }
+  .dv .w.r { background: var(--sig); color: #fff; } .dv .w.q { background: var(--ink); color: #fff; }
+
+  /* repo and ports */
+  .tree { background: var(--ink); color: #D8D8D8; border-radius: 8px; padding: 24px 26px; font-family: var(--mono); font-size: 12.5px; line-height: 1.85; white-space: pre; overflow-x: auto; }
+  .tree b { color: #fff; font-weight: 500; } .tree i { color: #8A8A8A; font-style: normal; } .tree em { color: var(--sig); font-style: normal; }
+  .ports { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 24px; margin-top: 14px; }
+  .ports div { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+  .ports span { font-family: var(--mono); font-size: 12px; color: var(--ink); width: 44px; flex: none; }
+
+  /* milestones */
+  .ms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .m { background: #fff; border-radius: 8px; padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .m .hd { display: flex; align-items: baseline; justify-content: space-between; }
+  .m .hd b { font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 30px; letter-spacing: -.03em; line-height: 1; }
+  .m .hd small { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .m h3 { font-size: 16px; }
+  .m p { font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .m .ok { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
+  .m .ok b { color: var(--ink); }
+  .m.cut { background: var(--sig); color: #fff; }
+  .m.cut p, .m.cut .ok, .m.cut .hd small { color: rgba(255,255,255,.9); } .m.cut .ok { border-color: rgba(255,255,255,.3); } .m.cut .ok b { color: #fff; }
+  .m.spike { box-shadow: inset 0 0 0 2px var(--ink); }
+  .after { margin-top: 16px; background: var(--hatch); color: #fff; border-radius: 8px; padding: 18px 22px; font-size: 14px; line-height: 1.55; }
+  .after b { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 18px; margin-right: 10px; }
+
+  /* risks, decisions */
+  .risks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .rk { background: #fff; border-radius: 8px; padding: 20px; }
+  .rk b { display: block; font-size: 15px; }
+  .rk p { font-size: 13px; line-height: 1.55; color: var(--ink-2); margin-top: 6px; }
+  .rk .mm { font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; line-height: 1.5; }
+  .rk .mm span { font-family: var(--mono); font-size: 10.5px; color: var(--sig-d); text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 2px; }
+  .dec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: d; }
+  .dec > div { background: #fff; border-radius: 8px; padding: 20px; }
+  .dec > div::before { counter-increment: d; content: counter(d, decimal-leading-zero); font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 22px; color: var(--sig); }
+  .dec b { display: block; font-size: 15px; margin-top: 6px; }
+  .dec p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); margin-top: 6px; }
+  .dec .new { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: 6px; font-weight: 400; }
+
+  footer.f { background: var(--ink); color: #9A9A9A; padding: 32px; font-size: 13px; }
+  footer.f .wrap { display: flex; justify-content: space-between; gap: 20px; }
+
+  @media (max-width: 1080px) {
+    .flow, .ms, .risks, .dec { grid-template-columns: 1fr 1fr; }
+    .model, .c4, .c5 { grid-template-columns: 1fr 1fr; }
+    .two { grid-template-columns: 1fr; }
+    .link { gap: 30%; }
+  }
+  @media (max-width: 760px) {
+    .canvas { padding: 40px 14px 0; }
+    .canvas::before { width: 100%; height: 200px; clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%); }
+    .intro { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .intro h1 { font-size: 44px; }
+    .intro p { padding-top: 30px; color: var(--ink-2); }
+    .intro p code { background: var(--wash-2); }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .flow, .ms, .risks, .dec, .model, .c4, .c5, .ports { grid-template-columns: 1fr; }
+    .arch { padding: 24px 18px; }
+    .box.worker { flex-direction: column; align-items: flex-start; }
+    .sh { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .sh h2 { font-size: 34px; }
+    .derived { overflow-x: auto; }
+    footer.f .wrap { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction F3 · Rally</span><div class="seg"><a href="index.html">Site</a><a href="app.html">App screens</a><a href="surfaces.html">Surfaces</a><a class="on" href="plan.html">Plan</a></div></div>
+
+<div class="canvas">
+<div class="wrap">
+  <div class="intro">
+    <div><span class="logo"><span class="mk"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path class="b" d="M9 0h11L13 24H2z"/><path class="a" d="M22 0h12l-7 24H15z"/></svg></span>RALLY</span><h1>Build plan</h1></div>
+    <p>How v1 gets built: Cloudflare Durable Objects for the live layer, Neon Postgres and Neon Auth for data and sign-in, a minimal schema of facts, and eight milestones to launch. This page is the summary; the detail is in <code>.docs/plan.md</code>.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat you"><b>4</b><span>Durable Object classes: Player, Queue, Duel and Room</span></div>
+    <div class="stat"><b>23</b><span>tables in v1, each a single word, storing facts only</span></div>
+    <div class="stat them"><b>M0 to M7</b><span>milestones, with the v1 cut at M7</span></div>
+    <div class="stat"><b>9500</b><span>to 9519 for local ports; the test stack at 19500</span></div>
+  </div>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Architecture</div><h2>One Worker in front of everything</h2></div>
+      <p>Clients never talk to Neon directly. The Worker verifies each token, then routes to the objects, which hold everything live. Postgres is read when a search starts and written when a duel ends, never during play.</p>
+    </div>
+    <div class="arch">
+      <div class="tier-l">Clients</div>
+      <div class="tier c4">
+        <div class="box"><b>App</b><small>Expo · iOS and Android</small><p>Duel screens check answers locally with the shared rules for instant feedback.</p></div>
+        <div class="box"><b>Web player</b><small>Expo web · /play</small><p>The guest ghost duel in v1, the rest in v1.1.</p></div>
+        <div class="box"><b>Site</b><small>Astro · static</small><p>Marketing and legal pages.</p></div>
+        <div class="box"><b>Admin</b><small>Vite · Cloudflare Access</small><p>Lookup, match inspector, queues, actions with audits.</p></div>
+      </div>
+      <div class="link"><i></i><span>HTTPS and WebSockets with a JWT</span><i></i></div>
+      <div class="box worker"><div><b>Cloudflare Worker</b><small style="color:rgba(255,255,255,.6)">Hono · /v1 API · auth proxy · webhooks · cron · static assets</small></div><p>Verifies the Neon JWT or the guest JWT against cached keys, then passes the player id to the objects in an internal header.</p></div>
+      <div class="link"><i></i><span>object bindings</span><i></i></div>
+      <div class="tier-l">Durable Objects</div>
+      <div class="tier c4">
+        <div class="box do"><b>Player</b><small>one per player</small><p>Home socket, presence pushed to friends, challenges, match found, one live duel at a time.</p></div>
+        <div class="box do"><b>Queue</b><small>one per mode and rated setting</small><p>Tickets, widening windows every 500 ms, the ghost offer at 8 s. Idle when empty.</p></div>
+        <div class="box do"><b>Duel</b><small>one per match</small><p>Seed, stream, clock, answer checks, ghost playback, result, outbox until written.</p></div>
+        <div class="box do"><b>Room</b><small>one per code</small><p>Members, ready, host settings, starts duels, refuses a code for 7 days after close.</p></div>
+      </div>
+      <div class="link"><i></i><span>Hyperdrive · R2 · Cache API</span><i></i></div>
+      <div class="tier-l">Data</div>
+      <div class="tier c5">
+        <div class="box data"><b>Neon Postgres</b><small>AWS · Drizzle migrations</small><p>23 tables of facts. Branches: production, staging, dev.</p></div>
+        <div class="box data"><b>Neon Auth</b><small>neon_auth schema</small><p>Email codes, Google, Apple. Sessions and the JWT keys.</p></div>
+        <div class="box data"><b>R2</b><small>logs/&lt;match id&gt;.json.gz</small><p>Keystrokes and client timings, kept 12 months.</p></div>
+        <div class="box data"><b>Cache API</b><small>30 to 60 s</small><p>Leaderboards and league tables.</p></div>
+        <div class="box data"><b>Cron</b><small>hourly, 10 min, nightly</small><p>League settlement, views, pushes, purges.</p></div>
+      </div>
+      <div class="ext-row">
+        <div class="tier-l">Outside services</div>
+        <div class="box ext">Resend: code emails through Neon's send.otp webhook</div>
+        <div class="box ext">Expo Push</div>
+        <div class="box ext">RevenueCat webhook</div>
+        <div class="box ext">Sentry</div>
+        <div class="box ext">Cloudflare Access for admin</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">End to end</div><h2>A duel, and how it's saved</h2></div>
+      <p>The match id is a uuidv7 minted by the queue. It names the object, keys the result write and orders history by time.</p>
+    </div>
+    <div class="flow">
+      <div class="step"><div class="n">01</div><b>Search</b><p>The app tells its Player object. Player checks for an active match and a cooldown, then adds a ticket to the Queue with the rating from <code>ratings</code>.</p></div>
+      <div class="step"><div class="n">02</div><b>Pair or ghost</b><p>Queue widens windows and pairs two tickets inside each other's range. At 8 s it offers a ghost from the <code>ghosts</code> view.</p></div>
+      <div class="step"><div class="n">03</div><b>Play</b><p>Duel syncs clocks, sends questions three ahead, re-checks every answer, stamps server time and relays progress to both sockets.</p></div>
+      <div class="step"><div class="n">04</div><b>Write once</b><p>The result goes to the object's own storage first, then one transaction: matches, seats, answers, ratings, days. <code>on conflict do nothing</code> makes a retry harmless.</p></div>
+      <div class="step"><div class="n">05</div><b>Tell and sleep</b><p>Both sockets get the rating change and stay open 15 s for a rematch. The log goes to R2, then the object clears its storage.</p></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Reconnects and failures</h3>
+        <ul>
+          <li><b>Socket drops:</b> the app reconnects to the same Duel and gets a full snapshot.</li>
+          <li><b>Disconnected 3 s:</b> the opponent is told; the clock runs; over 20 s in total forfeits by alarm.</li>
+          <li><b>Object restarts:</b> it rebuilds from a checkpoint written on every accepted answer.</li>
+          <li><b>Postgres down:</b> the outbox retries by alarm for 24 hours; the screen says "Saving your rating".</li>
+          <li><b>Anti-cheat:</b> protocol checks in Duel, a suspicion score per seat at the end, nightly holds, the R2 log for review.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>How the Worker knows who you are</h3>
+        <div class="seq">
+          <div><span>Sign in</span><p>The Worker proxies Neon Auth: email code (sent by our webhook through Resend), Google by redirect and handoff, Apple native if M0's prototype passes.</p></div>
+          <div><span>Tokens</span><p>The app keeps Neon's opaque session token in secure storage and a 15-minute EdDSA JWT in memory, refreshed through <code>get-session</code>'s <code>set-auth-jwt</code> header.</p></div>
+          <div><span>Verify</span><p><code>jose</code> checks the JWT against <code>/.well-known/jwks.json</code>, cached per isolate: EdDSA, <code>iss</code> and <code>aud</code> equal to the Auth URL's origin. No call to Neon per request.</p></div>
+          <div><span>Sockets</span><p>The JWT travels as a second WebSocket subprotocol. The objects trust only the id the Worker forwards.</p></div>
+          <div><span>Guests</span><p>A Worker-signed guest JWT for the first duel. On sign-up the guest's rows move to the account id.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Schema</div><h2>Facts in, everything else computed</h2></div>
+      <p>No totals, counts, streaks, ranks, divisions, XP or standings in any table. Four things are kept on purpose, marked below, each with its reason in the plan.</p>
+    </div>
+    <div class="model" id="model"></div>
+    <div class="derived"><table class="dv" id="dv"></table></div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Repo and local</div><h2>One workspace, rules that can move</h2></div>
+      <p>The rules package imports nothing, so if Durable Object costs ever call for it, only the four object files are rewritten for a Node server.</p>
+    </div>
+    <div class="two" style="margin-top:0">
+<div class="tree"><b>apps/</b>
+  <b>app/</b>       <i>Expo: iOS, Android, web player; maestro/</i>
+  <b>worker/</b>    <i>Hono routes, auth, player, queue, duel, room, jobs</i>
+  <b>site/</b>      <i>Astro marketing and legal</i>
+  <b>admin/</b>     <i>Vite console behind Access</i>
+<b>packages/</b>
+  <em>rules/</em>     <i>generators, checker, Glicko-2, matchmaking,</i>
+              <i>scoring, divisions, XP, streaks, leagues</i>
+  <b>contract/</b>  <i>zod: HTTP bodies and socket messages</i>
+  <b>db/</b>        <i>Drizzle schema, migrations, views</i>
+  <b>brand/</b>     <i>tokens, Kanit, Manrope, the mark</i>
+<b>e2e/</b>         <i>Playwright</i>
+<b>scripts/</b>     <i>ports, load, rebuild-ratings, neon-smoke</i></div>
+      <div class="panel">
+        <h3>Running it locally</h3>
+        <ul>
+          <li><b>wrangler dev</b> runs the Worker and all four objects in workerd, with alarms, hibernation, R2 and storage under <code>.wrangler/state</code>.</li>
+          <li><b>Docker Postgres 18</b> on 9502; Hyperdrive's <code>localConnectionString</code> points at it.</li>
+          <li><b>Stand-in auth</b> (<code>RALLY_STAND_INS=1</code>): code <code>000000</code>, its own JWKS, so verification runs the production code path. Real Neon is the <code>dev</code> branch.</li>
+          <li><b>Bots</b> over WebSocket for matchmaking, duels and rooms on one device.</li>
+        </ul>
+        <div class="ports" id="ports"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Milestones</div><h2>Spikes first, launch at M7</h2></div>
+      <p>Estimates are mine, for one engineer working with agents, and will move. M0 answers the questions that could change the architecture.</p>
+    </div>
+    <div class="ms" id="ms"></div>
+    <div class="after"><b>After v1</b>Weekly events, replays, seasons, achievements, follow and activity, the full web app with Stripe, Estimate and Endurance.</div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Risks</div><h2>What could change the plan</h2></div>
+      <p>Each one has a measurement scheduled before the work that depends on it.</p>
+    </div>
+    <div class="risks" id="risks"></div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">For Naib</div><h2>Open decisions</h2></div>
+      <p>Carried from the product doc with a recommendation each, plus three the plan adds.</p>
+    </div>
+    <div class="dec" id="dec"></div>
+  </section>
+</div>
+</div>
+
+<footer class="f"><div class="wrap"><span>Rally is a working name. Nothing here is built yet.</span><span>Vendor docs read 18 December 2026.</span></div></footer>
+
+<script>
+  const M = [
+    ["Players", [
+      ["players", "", "id (Neon Auth user id), username, born, country, timezone, settings, created_at, signed_up_at, deleted_at"],
+      ["names", "past usernames", "username, player_id, released_at"],
+      ["devices", "per install", "id, player_id, platform, push_token, version, integrity, seen_at"]]],
+    ["Play", [
+      ["matches", "", "id (uuidv7), mode, kind, rated, seed, generator, settings, room, colo, started_at, ended_at, ending"],
+      ["seats", "result kept", "match_id, seat, player_id | ghost_match, ghost_seat, result, rating, deviation, rating_after, deviation_after, volatility_after, suspicion", 1],
+      ["answers", "template kept", "match_id, seat, idx, template, ms, wrong, value · partitioned by month", 1],
+      ["ratings", "cache, kept", "player_id, mode, rating, deviation, volatility, played_at", 1]]],
+    ["Daily, practice, progress", [
+      ["puzzles", "", "day, tiles, target, generator"],
+      ["plays", "", "player_id, day, opened_at, closed_at, path, five"],
+      ["drills", "from the device", "id, player_id, mode, template, started_at, ms"],
+      ["days · outages", "", "player_id, day · starts_at, ends_at"],
+      ["leagues · members", "move kept", "id, week, tier, band · league_id, player_id, joined_at, move", 1]]],
+    ["Social, money, safety", [
+      ["friends · blocks", "", "a, b, asker, asked_at, accepted_at · player_id, blocked_id, at"],
+      ["purchases · pushes", "", "id (RevenueCat event), player_id, type, product, store, expires_at, at · player_id, category, sent_at"],
+      ["reports · sanctions", "", "reporter_id, subject_id, match_id, reason, note, closed_at, outcome · player_id, type, starts_at, ends_at, reason, staff"],
+      ["staff · audits · events", "", "email, role · staff, action, target, reason, data, at · player_id, name, props, at"],
+      ["contests", "v1.1", "id, format, opens_at, closes_at, seed"]]],
+  ];
+  document.getElementById("model").innerHTML = M.map(([g, es]) => `<div class="mg"><h4>${g}</h4>${es.map(([n, s, f, j]) => `<div class="ent"><b>${n}<small${j ? ' class="j"' : ""}>${s}</small></b><p>${f}</p></div>`).join("")}</div>`).join("");
+
+  const D = [
+    ["Questions and puzzles", "seed, generator", "r", "Rules"],
+    ["Score, games, peak", "answers, seats", "q", "SQL view"],
+    ["Division and provisional", "seats history, ratings", "r", "Rules"],
+    ["Displayed deviation", "ratings.played_at", "r", "Rules"],
+    ["Leaderboards", "ratings, sanctions, settings", "q", "SQL, cached 60 s"],
+    ["XP, level, league points", "seats, plays, drills", "r", "Rules"],
+    ["League tier", "members.move, leagues.tier", "r", "Rules"],
+    ["Streak and freezes", "days, outages", "r", "Rules"],
+    ["Ghost pool and uses", "seats, ratings, sanctions", "q", "View, every 10 min"],
+    ["Human floors, weak spots", "answers", "q", "View nightly; SQL"],
+    ["Pro, holds, bans", "purchases, sanctions", "q", "SQL"],
+    ["Queues, presence, rooms", "", "", "Durable Objects"],
+  ];
+  document.getElementById("dv").innerHTML = `<tr><th>Derived value</th><th>From</th><th>Where</th></tr>` +
+    D.map(([v, f, k, w]) => `<tr><td>${v}</td><td>${f}</td><td><span class="w ${k}">${w}</span></td></tr>`).join("");
+
+  const P = [["9500", "Site"], ["9501", "Worker and objects"], ["9502", "Postgres"], ["9503", "Metro"], ["9504", "Web player"], ["9505", "Admin"], ["9506", "Mailpit web"], ["9507", "Mailpit SMTP"], ["9508", "Drizzle Studio"], ["9509", "Fakes"], ["9510", "Inspector"], ["9511+", "Spare"]];
+  document.getElementById("ports").innerHTML = P.map(([p, s]) => `<div><span>${p}</span>${s}</div>`).join("");
+
+  const MS = [
+    ["M0", "1 wk", "Spikes", "Duel billing with and without a pending alarm, Hyperdrive from an object, Neon Auth on Workers and native Apple, latency from India.", "Each spike has numbers in decisions.md and a fallback picked where it failed.", "spike"],
+    ["M1", "1.5 wk", "Rules package", "Generators for three modes, checker, Reach solver, Glicko-2, matchmaking policy, latency rule, scoring, divisions, XP, streaks, leagues.", "Golden hashes committed; the same functions run in Node, workerd and the app."],
+    ["M2", "2.5 wk", "Live duels", "Worker, Player, Queue and Duel, ghosts, the outbox and result write, R2 logs, stand-in auth, guests, bots.", "Rated duels in all modes locally; a database outage still saves once; ratings match a rebuild."],
+    ["M3", "1.5 wk", "Accounts", "Neon Auth through the Worker, usernames, the age gate, guest merge, deletion, device integrity.", "Every method signs in on iOS, Android and web against dev; deletion removes the Neon user."],
+    ["M4", "3 wk", "The app", "First run, lobby, matchmaking, duels, results, rematch, profile, history, settings, the web player guest duel.", "Maestro and Playwright flows pass; first question within 15 s of first launch."],
+    ["M5", "2.5 wk", "Progress and social", "Daily, streaks, XP, leagues, leaderboards, friends, blocks, challenges, rooms of 8, presence, push.", "A league week settles across timezone bands; challenges arrive by push within 5 s."],
+    ["M6", "2 wk", "Safety, money, ops", "Holds and pairing, reports, admin v1 with audits, Pro through RevenueCat, analytics, Sentry.", "A cheating bot is held overnight; a sandbox purchase and refund toggle Pro."],
+    ["M7", "2 wk", "Launch: v1 cut", "Load test at 1,000 concurrent duels, site and legal pages, store listings, closed beta that fills the ghost pool.", "Realtime budgets met under load; crash-free sessions above 99.5%; open decisions settled.", "cut"],
+  ];
+  document.getElementById("ms").innerHTML = MS.map(([n, t, h, p, ok, c]) => `<div class="m${c ? " " + c : ""}"><div class="hd"><b>${n}</b><small>about ${t}</small></div><h3>${h}</h3><p>${p}</p><div class="ok"><b>Accepted when</b> ${ok}</div></div>`).join("");
+
+  const RK = [
+    ["Durable Object duration billing", "A duel is rarely idle, and it's unclear whether a pending end alarm blocks hibernation: about $300 or $2,900 a month at 100k DAU on the earlier estimate.", "1,000 bot duels in M0, read from Cloudflare's analytics; again under load in M7."],
+    ["Neon connections from Workers", "Many isolates and objects opening connections could exhaust Neon's limit.", "Hyperdrive pools in front; one transaction per match; Neon's connection count watched in M0 and M7."],
+    ["Hyperdrive inside objects", "No Cloudflare page says it's supported.", "M0 spike; fallback is Neon's HTTP serverless driver from the objects."],
+    ["Latency in India", "Matiks' players are mostly in India, and a pair split across regions sees one side's round trip.", "Bot duels from India in M0; matches.colo and client round trips in the beta; location hints per pair."],
+    ["Native Apple sign-in", "Not documented by Neon and not confirmed for Linework.", "M0 prototype; fallback is Apple by web redirect with the same handoff as Google."],
+    ["Generator compatibility", "Ghosts, replays and history rebuild questions from the seed.", "Golden hashes in CI from M1; old versions stay, chosen by matches.generator."],
+  ];
+  document.getElementById("risks").innerHTML = RK.map(([b, p, m]) => `<div class="rk"><b>${b}</b><p>${p}</p><div class="mm"><span>Measure and mitigate</span>${m}</div></div>`).join("");
+
+  const DEC = [
+    ["League names", "Keep metals for rating divisions; give weekly leagues their own names."],
+    ["Overall rating", "Keep 50/30/20. It's computed, so the weights can change later at no cost."],
+    ["Rated friend duels", "Allow, with 3 rated games per pair per day, enforced as a query over seats."],
+    ["Under-13 players", "Block at launch; school accounts come with the Teams plan."],
+    ["Pricing", "Regional store tiers from day one, yearly shown first, the 7-day trial kept."],
+    ["Day boundaries", "Local midnight; the days table stores the local date, which keeps it right across travel."],
+    ["Launch region", "Duels run near players, so this is only where Neon lives: us-east-2 unless India comes first."],
+    ["Orange as brand and you", "Keep it with the blue alternative; needed before colour tokens in M4."],
+    ["Name", "Trademark and store checks before M7; domain and bundle ids by M3."],
+    ["Apple sign-in method", "Native if M0 passes, otherwise web redirect for v1.", 1],
+    ["Web player technology", "Expo web export; a small renderer over the rules package if it's too heavy.", 1],
+    ["Email code wording", "Neon fixes code expiry and attempts; change the copy to match after M0.", 1],
+  ];
+  document.getElementById("dec").innerHTML = DEC.map(([b, p, n]) => `<div><b>${b}${n ? '<span class="new">new</span>' : ""}</b><p>${p}</p></div>`).join("");
+</script>
+</body>
+</html>

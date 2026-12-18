@@ -229,8 +229,8 @@ already filled in.
 one." "That username is taken. Try amara_o2 or choose another." Offline: the sheet explains
 that signing in needs a connection and the guest result is kept on the device.
 
-**Data.** Player, auth identities, birth year and month, country (from the store region or IP
-at sign-up, editable later, 3.3), sessions.
+**Data.** Player, birth year and month, country (from the store region or IP at sign-up,
+editable later, 3.3). Identities and sessions live in Neon Auth (`plan.md`).
 
 **Edge cases.** The same Apple or Google identity already belongs to another account: offer to
 sign in to it instead. Email typo: the code screen has "Change email". A player who fails the age
@@ -359,7 +359,7 @@ found counts as an abort (2.3).
 connection, so the search stopped." The app goes to the background: the search ends after 10
 seconds, because the player cannot answer a match-found prompt reliably.
 
-**Data.** Queue entries in memory (Redis): player, mode, rated flag, rating, deviation, joined
+**Data.** Queue entries in the `Queue` Durable Object's memory: player, mode, rated flag, rating, deviation, joined
 at, region, blocked list. Ghost pool index by mode and rating.
 
 **Realtime.** Match found must reach both players within 500 ms. The search timer is local; the
@@ -413,7 +413,7 @@ winner. They feed the "best combo" stat and some achievements.
   and play resumes.
 - More than 20 seconds disconnected in total forfeits the match: it counts as a loss for the
   disconnected player and a win for the other.
-- If the server loses both players, or a match server fails, the match is void and no rating
+- If the server loses both players, or a duel object fails for good, the match is void and no rating
   changes.
 - Backgrounding the app on iOS or Android is treated as a disconnect, because the OS may close
   the socket. A phone call is treated the same way. The opponent's view is the same.
@@ -444,11 +444,11 @@ faster connection without trusting the client blindly.
 scoreboard, input disabled. Server error mid-match: "This match was cancelled because of a
 problem on our side. Your rating hasn't changed."
 
-**Data.** Match state in memory on the match server: seed, generator version, both players'
+**Data.** Match state in memory in the `Duel` Durable Object: seed, generator version, both players'
 question index, score, lock state, timestamps. At the end, the match record and an append-only
 log of answers and keystrokes (6.3, 5.4).
 
-**Realtime.** WebSocket per player to the match server. Opponent progress relayed within 150 ms
+**Realtime.** WebSocket per player to the `Duel` object. Opponent progress relayed within 150 ms
 median and 300 ms p95. Answer acknowledgement within 250 ms p95 (feedback is already shown
 locally). Clock offset within 30 ms.
 
@@ -708,7 +708,7 @@ cannot start.
 
 **Data.** Room: code, host, settings, members, state, expiry.
 
-**Realtime.** Room presence and ready state within 500 ms. Matches use the same match servers as
+**Realtime.** Room presence and ready state within 500 ms. Matches use the same `Duel` objects as
 public duels.
 
 **Source.** Matiks, verified: challenge a friend, invite links, groups. Ours: the room rules.
@@ -899,7 +899,8 @@ decision 1.
 **States.** Before the first XP of the week: "Play a rated duel or the daily to join this week's
 league." During rollover (a few minutes after 21:00): "This week's league is being settled."
 
-**Data.** League weeks, groups and members, the XP ledger.
+**Data.** League weeks, groups and members; points are computed from the week's duels, dailies
+and drills (`plan.md`).
 
 **Realtime.** Your own points update within 5 seconds of a match ending. The table refreshes on
 open and every 30 seconds while visible.
@@ -923,7 +924,8 @@ friends.
   days.
 - Global and country positions refresh every minute; friends boards update immediately.
 
-**Data.** Sorted sets per mode and country in Redis, rebuilt nightly from Postgres.
+**Data.** A ranked query over `ratings` per mode and country, cached for a minute at the edge
+(`plan.md`).
 
 ### 3.4 Profile · v1
 
@@ -1268,7 +1270,7 @@ listing content.
 - **Daily puzzle schedule:** the next 60 days, each puzzle with its shortest solution and
   difficulty, with swap and preview.
 - **Queue health:** players searching per mode and band, median and p95 wait, ghost and pace
-  share of rated games, match server load per region.
+  share of rated games, duel object load and location.
 - **Config:** maintenance banner, minimum app version, feature flags.
 
 **v1.1.** Event setup, league rollover status and reruns, ghost pool browser, push campaign tool
@@ -1308,38 +1310,31 @@ push_permission_result, notification_opened, freeze_used, streak_lost, report_se
 
 ## Core data model
 
-Kept to what the surfaces above need. Postgres is the system of record. Redis holds queues,
-presence, rate limits and leaderboard sorted sets. Match logs go to object storage.
+The schema is in `plan.md`, which is the source of truth; this is the summary. Neon Postgres is
+the system of record and holds only facts. Durable Objects hold queues, presence, rooms and live
+duel state, so there is no Redis. Match logs (keystrokes and client timings) go to R2. Identities,
+emails and sessions live in Neon Auth.
 
-| Table | Key fields | Notes |
-| --- | --- | --- |
-| `player` | id, username, email, birth_ym, country, timezone, status (active, held, banned, deleted), settings, created_at | `held` is internal and never shown to the player |
-| `auth_identity` | player_id, provider (apple, google, email), subject | several per player |
-| `rating` | player_id, mode, rating, deviation, volatility, games, last_played_at, peak | one row per player and mode |
-| `match` | id, mode, kind (rated, unrated, ghost, pace, room, daily), seed, generator_version, settings, room_id, region, started_at, ended_at, end_reason (normal, resign, forfeit, abort, void) | |
-| `match_player` | match_id, seat, player_id or ghost_run_id, score, result (1, 0.5, 0), rating_before, rating_after, deviation_before, deviation_after, weight (1 or 0.5), suspicion | one row per seat |
-| `match_log` | match_id, object key | answers, keystrokes and timings, append-only |
-| `template_stat` | player_id, template, count, accuracy, avg_ms, median_ms | from rated duels only |
-| `ghost_run` | id, match_id, seat, player_id, mode, rating_at, uses, status | timeline read from the match log |
-| `daily_puzzle` | date, number, tiles, target, min_steps, five_seed | scheduled ahead |
-| `daily_result` | player_id, date, solved, steps, ms, five_correct, five_ms | |
-| `event`, `event_entry` | id, format, opens_at, closes_at, seed; event_id, player_id, score, ms, status | v1.1 |
-| `league_group`, `league_member` | id, week, tier, tz_band; group_id, player_id, xp, rank, outcome | |
-| `season` | id, starts_at, ends_at | v1.1 |
-| `xp_entry` | player_id, amount, source, source_id, created_at | a ledger; weekly XP is a sum |
-| `streak` | player_id, current, longest, last_day, freezes_held | plus `streak_day` (player_id, day, played or frozen) |
-| `friendship`, `block` | player_a, player_b, status, created_at; player_id, blocked_id | |
-| `room` | code, host_id, settings, state, expires_at | members live in Redis |
-| `entitlement` | player_id, store, product_id, original_transaction_id, status, trial, expires_at | mirrored from RevenueCat webhooks |
-| `report` | id, reporter_id, subject_id, match_id, reason, note, status, resolution, reviewer_id | |
-| `fair_play_case`, `sanction` | id, player_id, score, signals, status, decision, reviewer_id; player_id, type, starts_at, ends_at, reason | |
-| `achievement` | player_id, key, earned_at | v1.1 |
-| `device` | player_id, platform, push_token, integrity_verdict, last_seen_at | |
-| `audit_log` | staff_id, action, target, reason, created_at | |
+| Group | Tables |
+| --- | --- |
+| Players | `players`, `names`, `devices` |
+| Play | `matches`, `seats`, `answers`, `ratings` |
+| Daily and practice | `puzzles`, `plays`, `drills` |
+| Progress | `days`, `outages`, `leagues`, `members` |
+| Social | `friends`, `blocks` |
+| Money and messages | `purchases`, `pushes` |
+| Safety and operations | `reports`, `sanctions`, `staff`, `audits`, `events` |
+| v1.1 | `contests` |
+
+Nothing that can be computed is stored: scores, games played, peak rating, divisions, XP, levels,
+league points and places, streaks and freezes, template stats, ghost use counts, Pro state and
+hold state are all worked out from these facts, and `plan.md` says where each is computed. Four
+things are kept on purpose and justified there: the `ratings` table (a cache of the latest
+Glicko-2 state), `answers.template`, `seats.result` and `members.move`.
 
 Questions are not stored. They are rebuilt from the seed and generator version, which keeps the
 database small and makes replays and ghosts exact. The generator must stay backward compatible:
-old versions are kept in the package and selected by `generator_version`.
+old versions are kept in the package and selected by `matches.generator`.
 
 ## Realtime requirements
 
@@ -1349,25 +1344,27 @@ checks and its local display of the clock.
 | Surface | What is live | Transport | Budget | Server owns |
 | --- | --- | --- | --- | --- |
 | Matchmaking | queue state, match found | WebSocket | match found to both players within 500 ms | pairing, ranges, ghost choice |
-| Live duel | opponent progress, clock, lock, end | WebSocket to the match server | relay 150 ms median, 300 ms p95; answer ack 250 ms p95; clock offset within 30 ms | clock, stream, scores, finish order, result |
+| Live duel | opponent progress, clock, lock, end | WebSocket to the `Duel` object | relay 150 ms median, 300 ms p95; answer ack 250 ms p95; clock offset within 30 ms | clock, stream, scores, finish order, result |
 | Recall flashes | synced sequence start | WebSocket | start within ±50 ms between players | start time, sequence |
 | Results | rating change | same socket | within 1 s of the end | ratings |
 | Rematch | both players' choice | same socket, open 15 s | 500 ms | new match creation |
 | Rooms | presence, ready, host changes | WebSocket | 500 ms | membership, settings, start |
 | Friend challenge | invite and answer | push plus socket | push within 5 s; accept to start within 1 s | expiry, match creation |
-| League | own points; table | HTTP, refresh | points within 5 s of a match; table every 30 s while open | XP ledger, rollover |
+| League | own points; table | HTTP, refresh | points within 5 s of a match; table every 30 s while open | XP from stored facts, settlement |
 | Leaderboards | positions | HTTP | friends immediate, global within 60 s | ranking |
 | Daily | start and submit | HTTP | not live; start time stamped on the server | puzzle, timer start, scoring |
 | Practice | nothing | on device, synced later | works offline | nothing at play time |
 | Profile, history, settings | nothing | HTTP, cached | normal | everything stored |
 | Admin queue health | counts | HTTP polling | within 10 s | |
 
-**Regions.** Match servers run in one region at launch, chosen from the beta's player locations,
-with a second added when players outside it reach about a third of matches (open decision 7).
-A Sprint duel tolerates round trips up to about 250 ms because feedback is local and close
+**Regions.** Each duel runs in a Cloudflare Durable Object placed near its players, so there are
+no match server regions to choose. Postgres sits in one AWS region and is read at search start and
+written at match end, never during play (open decision 7). A Sprint duel tolerates round trips up to about 250 ms because feedback is local and close
 finishes use the latency rule in 2.3.
 
 ## Open decisions for Naib
+
+`plan.md` carries these with a recommendation for each, and adds three from the build plan.
 
 1. **League tiers and rating divisions share names.** Both use Copper to Diamond, but one is
    skill per mode and the other is weekly activity. I'd keep the metals for rating divisions,
@@ -1388,8 +1385,9 @@ finishes use the latency rule in 2.3.
 6. **Day boundaries.** Local midnight for the daily and streaks (as written, like Wordle and
    Duolingo) or one global reset, which makes daily leaderboards cleaner but changes the puzzle
    at awkward local times.
-7. **Launch region.** Where the match servers start, which depends on whether launch marketing
-   targets North America, the UK or India first.
+7. **Launch region.** Where Neon's Postgres lives (duels run near players on Cloudflare; see
+   `plan.md`), which depends on whether launch marketing targets North America, the UK or India
+   first.
 8. **Orange is both the brand and "you".** In Rally the brand colour and the player's own colour
    are the same orange by design, and the opponent is hatched ink. This keeps the palette to one
    colour, but it means brand moments (the logo, primary buttons, the lobby card) and "this is

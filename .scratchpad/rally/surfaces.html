@@ -192,7 +192,7 @@
 </style>
 </head>
 <body>
-<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction F3 · Rally</span><div class="seg"><a href="index.html">Site</a><a href="app.html">App screens</a><a class="on" href="surfaces.html">Surfaces</a></div></div>
+<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction F3 · Rally</span><div class="seg"><a href="index.html">Site</a><a href="app.html">App screens</a><a class="on" href="surfaces.html">Surfaces</a><a href="plan.html">Plan</a></div></div>
 
 <div class="canvas">
 <div class="wrap">
@@ -322,7 +322,7 @@
   <section class="s">
     <div class="sh">
       <div><div class="lbl">Data</div><h2>Core data model</h2></div>
-      <p>Postgres holds the record, Redis the queues, presence and leaderboards, object storage the match logs. Questions are never stored: the seed and generator version rebuild them.</p>
+      <p>Neon Postgres holds facts only; anything that can be computed from them is computed. Durable Objects hold queues, presence, rooms and live duels, R2 the match logs, Neon Auth the identities. Questions are never stored. The full schema is in the <a href="plan.html" style="text-decoration:underline">build plan</a>.</p>
     </div>
     <div class="model" id="model"></div>
   </section>
@@ -469,10 +469,10 @@
     `<div class="${i === 6 ? "end" : ""}">${d}<small>${i === 0 ? "00:00 opens" : i === 6 ? "21:00 closes" : "play"}</small></div>`).join("");
 
   const M = [
-    ["Players", [["player", "", "id, username, email, birth_ym, country, timezone, status, settings"], ["auth_identity", "many", "player_id, provider, subject"], ["device", "many", "player_id, platform, push_token, integrity"], ["rating", "per mode", "player_id, mode, rating, deviation, volatility, games, peak"]]],
-    ["Play", [["match", "", "id, mode, kind, seed, generator_version, settings, room_id, region, end_reason"], ["match_player", "per seat", "match_id, seat, player_id | ghost_run_id, score, result, rating and deviation before and after, weight"], ["match_log", "object store", "answers, keystrokes, timings"], ["ghost_run", "", "match_id, seat, player_id, mode, rating_at, uses, status"], ["room", "", "code, host_id, settings, state, expires_at"]]],
-    ["Progress", [["template_stat", "", "player_id, template, count, accuracy, median_ms"], ["daily_puzzle · daily_result", "", "date, tiles, target, min_steps · solved, steps, ms"], ["xp_entry", "ledger", "player_id, amount, source, source_id"], ["league_group · league_member", "", "week, tier, tz_band · xp, rank, outcome"], ["streak · streak_day", "", "current, longest, freezes_held · day, played | frozen"], ["event · season · achievement", "v1.1", "format, window, seed · starts, ends · key, earned_at"]]],
-    ["Social, money, safety", [["friendship · block", "", "player_a, player_b, status · player_id, blocked_id"], ["entitlement", "from RevenueCat", "store, product_id, status, trial, expires_at"], ["report", "", "reporter, subject, match_id, reason, status, resolution"], ["fair_play_case · sanction", "", "score, signals, decision, reviewer · type, until, reason"], ["audit_log", "", "staff_id, action, target, reason"]]],
+    ["Players", [["players", "", "id (Neon Auth user id), username, born, country, timezone, settings, signed_up_at, deleted_at"], ["names", "past usernames", "username, player_id, released_at"], ["devices", "per install", "id, player_id, platform, push_token, version, integrity, seen_at"]]],
+    ["Play", [["matches", "", "id (uuidv7), mode, kind, rated, seed, generator, settings, room, colo, started_at, ended_at, ending"], ["seats", "per seat", "match_id, seat, player_id | ghost_match + ghost_seat, result, rating and deviation before and after, volatility_after, suspicion"], ["answers", "per question", "match_id, seat, idx, template, ms, wrong, value"], ["ratings", "cache, justified", "player_id, mode, rating, deviation, volatility, played_at"]]],
+    ["Daily, practice, progress", [["puzzles · plays", "", "day, tiles, target, generator · player_id, day, opened_at, closed_at, path, five"], ["drills", "from the device", "id, player_id, mode, template, started_at, ms"], ["days · outages", "", "player_id, day · starts_at, ends_at"], ["leagues · members", "", "week, tier, band · league_id, player_id, joined_at, move"], ["contests", "v1.1", "id, format, opens_at, closes_at, seed"]]],
+    ["Social, money, safety", [["friends · blocks", "", "a, b, asker, asked_at, accepted_at · player_id, blocked_id, at"], ["purchases · pushes", "", "RevenueCat event id, player_id, type, product, expires_at · player_id, category, sent_at"], ["reports · sanctions", "", "reporter, subject, match, reason, outcome · type (hold, warn, rename, restrict, ban), starts_at, ends_at"], ["staff · audits · events", "", "email, role · staff, action, target, reason, data · analytics, by month"]]],
   ];
   document.getElementById("model").innerHTML = M.map(([g, es]) => `<div class="mg"><h4>${g}</h4>${es.map(([n, s, f]) => `<div class="ent"><b>${n}<small>${s}</small></b><p>${f}</p></div>`).join("")}</div>`).join("");
 
@@ -483,7 +483,7 @@
     ["Results and rematch", 1, "Rating change, rematch choice", "Rating within 1 s; rematch 500 ms", "Ratings, new match"],
     ["Rooms", 1, "Presence, ready, host", "500 ms", "Membership and start"],
     ["Friend challenge", 1, "Invite and answer", "Push within 5 s; accept to start within 1 s", "Expiry, match creation"],
-    ["League", 0, "Own points, table", "Points within 5 s; table every 30 s while open", "XP ledger, rollover"],
+    ["League", 0, "Own points, table", "Points within 5 s; table every 30 s while open", "XP from stored facts, settlement"],
     ["Leaderboards", 0, "Positions", "Friends immediate; global within 60 s", "Ranking"],
     ["Daily", 0, "Start and submit only", "Start stamped on the server", "Puzzle, timer, score"],
     ["Practice", 0, "Nothing; works offline", "Synced later", "Nothing at play time"],
@@ -498,7 +498,7 @@
     ["Under-13 players", "Block at launch, or plan teacher-made school accounts early, with the legal work that brings."],
     ["Pricing", "$5.99 and $39.99 are placeholders. Regional prices matter from day one. Confirm the 7-day trial."],
     ["Day boundaries", "Local midnight for the daily and streaks (as written) or one global reset."],
-    ["Launch region", "Where match servers start depends on the first market: North America, the UK or India."],
+    ["Launch region", "Duels run near players on Durable Objects, so this is now only where Neon lives. The plan suggests us-east-2 unless India comes first."],
     ["Orange is the brand and “you”", "In Rally the brand colour and your own colour are the same orange by design, with the opponent in hatched ink. On duel screens the meaning holds; elsewhere orange can mean either. Confirm before colour tokens are set."],
     ["Name", "Rally is the working name. It needs a trademark, store-name and domain check."],
   ];
