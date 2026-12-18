@@ -4,6 +4,7 @@ Exploration for a live mental-maths duel app, a product in the space Matiks occu
 
 - `.docs/research.md`: how Matiks works, with sources, marked verified or inferred.
 - `.docs/concept.md`: who our version is for, the core loop, what we do differently, monetisation and v1 scope.
+- `.docs/product.md`: every product surface of the chosen direction, Rally, with rules, states, data, release, the data model, realtime needs and open decisions. The visual summary is `.scratchpad/rally/surfaces.html`.
 - `.scratchpad/`: design directions (round 2: Twosum, Tenfold, Sumu; round 1 in `archive/round1/`), name options and a research summary as static pages.
 
 To view the pages, serve the scratchpad on port 9480:

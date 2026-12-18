@@ -85,6 +85,7 @@
     <a class="on" href="index.html">Directions</a>
     <a href="names.html">Names</a>
     <a href="research.html">Research</a>
+    <a href="index.html#rally/surfaces">Rally surfaces</a>
   </nav>
 </header>
 
@@ -107,6 +108,7 @@
       <div class="seg" id="seg">
         <button data-view="index" class="on">Marketing site</button>
         <button data-view="app">App screens</button>
+        <button data-view="surfaces" id="segSurf">Surfaces</button>
       </div>
       <a class="open" id="open" target="_blank">Open in new tab
         <svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2h6v6M10 2 3 9" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></a>
@@ -195,12 +197,15 @@
   function select(i) { current = (i + dirs.length) % dirs.length; render(); }
   function render() {
     const d = dirs[current];
+    const hasSurf = d.slug === "rally";
+    document.getElementById("segSurf").hidden = !hasSurf;
+    if (page === "surfaces" && !hasSurf) page = "index";
     cards.forEach((c, i) => c.classList.toggle("on", dirs[i].slug === d.slug));
     document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.view === page));
     const url = `${d.slug}/${page}.html`;
     if (!view.src.endsWith(url)) view.src = url;
     open.href = url;
-    title.innerHTML = `${d.name} <span>Direction ${d.letter} · ${page === "index" ? "marketing site" : "app screens"}</span>`;
+    title.innerHTML = `${d.name} <span>Direction ${d.letter} · ${page === "index" ? "marketing site" : page === "app" ? "app screens" : "product surfaces"}</span>`;
     history.replaceState(null, "", `#${d.slug}/${page}`);
   }
   document.addEventListener("keydown", e => {
@@ -210,7 +215,15 @@
   const [s, p] = location.hash.slice(1).split("/");
   const found = dirs.findIndex(d => d.slug === s);
   if (found >= 0) current = found;
-  if (p === "app") page = "app";
+  if (p === "app" || p === "surfaces") page = p;
+  window.addEventListener("hashchange", () => {
+    const [hs, hp] = location.hash.slice(1).split("/");
+    const i = dirs.findIndex(d => d.slug === hs);
+    if (i >= 0) current = i;
+    page = ["app", "surfaces"].includes(hp) ? hp : "index";
+    render();
+    document.querySelector(".stage").scrollIntoView({ behavior: "smooth" });
+  });
   function fitThumbs() {
     document.querySelectorAll(".thumb").forEach(t => { t.querySelector("iframe").style.transform = `scale(${t.clientWidth / 1440})`; });
   }

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rally: product surfaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700;1,800;1,900&family=Manrope:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--wash); }
+  .canvas { padding: 64px 32px 0; position: relative; overflow: hidden; }
+  .canvas::before { content: ""; position: absolute; top: 0; right: 0; width: 46%; height: 300px; background: var(--sig); clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
+  .wrap { max-width: 1320px; margin: 0 auto; position: relative; }
+  .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 56px; }
+  .intro h1 { font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 60px; letter-spacing: -.045em; margin-top: 18px; line-height: 1; }
+  .intro p { font-size: 16px; line-height: 1.6; color: #fff; max-width: 500px; font-weight: 500; }
+  .intro p code { font-family: var(--mono); font-size: 13.5px; background: rgba(0,0,0,.14); padding: 1px 6px; border-radius: 3px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 72px; }
+  .stat { background: #fff; border-radius: 8px; padding: 18px 20px; }
+  .stat b { display: block; font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13.5px; color: var(--ink-2); font-weight: 500; display: block; margin-top: 6px; line-height: 1.45; }
+  .stat.you { background: var(--sig); color: #fff; } .stat.you span { color: rgba(255,255,255,.9); }
+  .stat.them { background: var(--hatch); color: #fff; } .stat.them span { color: rgba(255,255,255,.8); }
+
+  section.s { padding: 0 0 96px; }
+  .sh { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 28px; }
+  .sh .lbl { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sig-d); }
+  .sh h2 { font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 44px; letter-spacing: -.04em; line-height: 1; margin-top: 8px; }
+  .sh p { font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 520px; }
+
+  /* group switcher: one row, scrolls sideways on small screens */
+  .switch { display: flex; overflow-x: auto; scrollbar-width: none; margin-bottom: 24px; }
+  .switch::-webkit-scrollbar { display: none; }
+  .switch .in { display: inline-flex; background: #fff; border-radius: 6px; padding: 4px; gap: 2px; flex: none; }
+  .switch button { border: 0; background: transparent; padding: 9px 16px; border-radius: 4px; font-weight: 600; font-size: 13.5px; color: var(--muted); cursor: pointer; white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; }
+  .switch button small { font-family: var(--mono); font-size: 11px; color: #AAA; }
+  .switch button.on { background: var(--ink); color: #fff; }
+  .switch button.on small { color: rgba(255,255,255,.6); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .sf { background: #fff; border-radius: 8px; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .sf .top { display: flex; align-items: baseline; gap: 10px; }
+  .sf .num { font-family: var(--mono); font-size: 12px; color: var(--sig-d); font-weight: 500; }
+  .sf h3 { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 22px; letter-spacing: -.025em; line-height: 1.1; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .tag { height: 22px; padding: 0 8px; border-radius: 3px; font-family: var(--mono); font-size: 10.5px; display: inline-flex; align-items: center; transform: skewX(-12deg); }
+  .tag > span { transform: skewX(12deg); }
+  .tag.v1 { background: var(--sig); color: #fff; }
+  .tag.v11 { background: var(--ink); color: #fff; }
+  .tag.later { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .tag.rt { background: var(--wash); color: var(--ink-2); }
+  .plat { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: auto; }
+  .sf p { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+  .sf ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .sf li { font-size: 13.5px; line-height: 1.5; padding-left: 16px; position: relative; }
+  .sf li::before { content: ""; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; background: var(--sig); transform: skewX(-18deg); }
+  .sf .next { font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; line-height: 1.5; }
+  .sf .next b { font-weight: 700; color: var(--ink); }
+  .sf .src { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .sf .src b { color: var(--ink-2); font-weight: 600; }
+
+  /* modes */
+  .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .mode { border-radius: 8px; overflow: hidden; background: #fff; }
+  .mode .hd { padding: 20px 22px; color: #fff; position: relative; overflow: hidden; }
+  .mode .hd::before { content: ""; position: absolute; inset: -40%; background: repeating-linear-gradient(-62deg, transparent 0 34px, rgba(255,255,255,.1) 34px 38px); }
+  .mode .hd > * { position: relative; }
+  .mode.sprint .hd { background: var(--sig); }
+  .mode.reach .hd { background: var(--ink); }
+  .mode.recall .hd { background: var(--hatch); }
+  .mode .hd small { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .mode .hd b { display: block; font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 40px; letter-spacing: -.04em; line-height: 1; margin-top: 6px; }
+  .mode .hd p { font-size: 13.5px; line-height: 1.5; margin-top: 8px; opacity: .92; }
+  .mode dl { display: grid; grid-template-columns: 92px 1fr; gap: 0; padding: 6px 22px 10px; }
+  .mode dt, .mode dd { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; }
+  .mode dt { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding-top: 12px; }
+  .mode dl > :nth-last-child(-n+2) { border-bottom: 0; }
+  .bands { margin: 0 22px 22px; border-radius: 6px; background: var(--wash); padding: 12px 14px; }
+  .bands .t { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .bands .r { display: grid; grid-template-columns: 78px 1fr; gap: 10px; font-size: 12.5px; line-height: 1.45; padding: 4px 0; }
+  .bands .r span:first-child { font-family: var(--mono); font-size: 11px; color: var(--ink-2); padding-top: 1px; }
+  .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .more > div { border-radius: 8px; padding: 18px 20px; box-shadow: inset 0 0 0 2px var(--ink); background: #fff; }
+  .more b { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 20px; letter-spacing: -.03em; }
+  .more p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); margin-top: 6px; }
+  .more .tags { margin-top: 10px; }
+
+  /* matchmaking timeline */
+  .panel { background: #fff; border-radius: 8px; padding: 28px 28px 30px; }
+  .tl { position: relative; height: 190px; margin: 8px 6px 0; }
+  .tl .win { position: absolute; top: 96px; height: 50px; left: 0; right: 0; }
+  .tl .win svg { width: 100%; height: 100%; display: block; }
+  .tl .mk { position: absolute; translate: -50% 0; display: flex; flex-direction: column; align-items: center; }
+  .tl .mk.l { translate: 0 0; align-items: flex-start; } .tl .mk.r { translate: -100% 0; align-items: flex-end; }
+  .tl .mk b { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 22px; letter-spacing: -.02em; white-space: nowrap; line-height: 1; }
+  .tl .mk i { width: 2px; background: var(--ink); margin-top: 8px; }
+  .tl .mk.hot b { color: var(--sig-d); } .tl .mk.hot i { background: var(--sig); }
+  .tl .ticks { position: absolute; top: 160px; left: 0; right: 0; }
+  .tl .ticks span { position: absolute; translate: -50% 0; font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .tl .ticks span:first-child { translate: 0 0; } .tl .ticks span:last-child { translate: -100% 0; }
+  .tleg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 18px; }
+  .tleg div { border-top: 2px solid var(--ink); padding-top: 10px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+  .tleg div.hot { border-color: var(--sig); }
+  .tleg b { display: block; font-family: var(--mono); font-size: 11px; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
+  .opp3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+  .opp3 > div { border-radius: 6px; padding: 14px 16px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; background: var(--wash); }
+  .opp3 .ic { width: 44px; height: 44px; border-radius: 5px; display: grid; place-items: center; font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 18px; }
+  .opp3 .live .ic { background: var(--hatch); color: #fff; }
+  .opp3 .ghost .ic { border: 2px dashed var(--ink); }
+  .opp3 .pace .ic { box-shadow: inset 0 0 0 2px var(--ink); background: repeating-linear-gradient(90deg, transparent 0 5px, var(--wash-2) 5px 7px); }
+  .opp3 b { font-size: 14px; } .opp3 p { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+
+  /* ratings */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .kv div { background: var(--wash); border-radius: 6px; padding: 12px 14px; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kv b { display: block; font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 24px; color: var(--ink); line-height: 1.1; }
+  .panel h3 { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 24px; letter-spacing: -.03em; }
+  .panel > p, .panel .note { font-size: 14px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+  .divs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 22px; }
+  .divs div { height: 74px; padding: 10px 12px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; transform: skewX(-12deg); border-radius: 3px; }
+  .divs div > * { transform: skewX(12deg); }
+  .divs b { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 16px; }
+  .divs span { font-family: var(--mono); font-size: 11px; opacity: .85; }
+  .league { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; margin-top: 22px; }
+  .league i { height: 46px; background: var(--wash-2); transform: skewX(-14deg); border-radius: 1px; }
+  .league i.up { background: var(--sig); }
+  .league i.dn { background: var(--hatch); }
+  .league i.me { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+  .lax { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 18px; }
+  .week div { background: var(--wash); border-radius: 4px; padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .week div small { display: block; font-family: var(--mono); font-weight: 400; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .week div.end { background: var(--ink); color: #fff; } .week div.end small { color: rgba(255,255,255,.65); }
+
+  /* data model */
+  .model { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 28px; }
+  .mg h4 { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sig-d); margin-bottom: 14px; font-weight: 500; }
+  .ent { background: #fff; border-radius: 6px; margin-bottom: 14px; overflow: hidden; }
+  .ent b { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-family: var(--mono); font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--line); }
+  .ent b small { font-size: 10.5px; color: var(--muted); font-weight: 400; }
+  .ent p { padding: 10px 14px 12px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); line-height: 1.7; }
+
+  /* realtime */
+  table.rt { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+  .rt th { text-align: left; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .rt td { padding: 13px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; vertical-align: top; }
+  .rt tr:last-child td { border-bottom: 0; }
+  .rt td:first-child { font-weight: 700; white-space: nowrap; }
+  .rt .b { font-family: var(--mono); font-size: 12px; }
+  .rt .lv { display: inline-block; width: 8px; height: 8px; background: var(--sig); transform: skewX(-18deg); margin-right: 8px; }
+  .rt .lv.no { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+
+  /* decisions */
+  .dec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: d; }
+  .dec > div { background: #fff; border-radius: 8px; padding: 20px; position: relative; }
+  .dec > div::before { counter-increment: d; content: counter(d, decimal-leading-zero); font-family: var(--disp); font-style: italic; font-weight: 900; font-size: 22px; color: var(--sig); }
+  .dec b { display: block; font-size: 15px; margin-top: 6px; }
+  .dec p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); margin-top: 6px; }
+
+  footer.f { background: var(--ink); color: #9A9A9A; padding: 32px; font-size: 13px; }
+  footer.f .wrap { display: flex; justify-content: space-between; gap: 20px; }
+  footer.f .logo { color: #fff; font-size: 20px; }
+  footer.f .logo .mk .b { fill: #fff; }
+
+  @media (max-width: 1080px) {
+    .grid, .modes, .more, .dec { grid-template-columns: 1fr 1fr; }
+    .model { grid-template-columns: 1fr 1fr; }
+    .two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .canvas { padding: 40px 14px 0; }
+    .canvas::before { width: 100%; height: 200px; clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%); }
+    .intro { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .intro h1 { font-size: 44px; }
+    .intro p { padding-top: 30px; color: var(--ink-2); }
+    .intro p code { background: var(--wash-2); }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .grid, .modes, .more, .dec, .model, .opp3 { grid-template-columns: 1fr; }
+    .sh { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .sh h2 { font-size: 34px; }
+    .tleg { grid-template-columns: 1fr 1fr; }
+    .divs { grid-template-columns: repeat(3, 1fr); }
+    .kv { grid-template-columns: 1fr 1fr; }
+    .rt-wrap { overflow-x: auto; }
+    footer.f .wrap { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction F3 · Rally</span><div class="seg"><a href="index.html">Site</a><a href="app.html">App screens</a><a class="on" href="surfaces.html">Surfaces</a></div></div>
+
+<div class="canvas">
+<div class="wrap">
+  <div class="intro">
+    <div><span class="logo"><span class="mk"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path class="b" d="M9 0h11L13 24H2z"/><path class="a" d="M22 0h12l-7 24H15z"/></svg></span>RALLY</span><h1>Product surfaces</h1></div>
+    <p>Every surface in the planned product, what it does, its rules and when it ships. This page is the summary; the full detail, edge cases and data for each surface are in <code>.docs/product.md</code>.</p>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="s" id="surfaces">
+    <div class="sh">
+      <div><div class="lbl">Inventory</div><h2>All surfaces</h2></div>
+      <p>Orange tags ship at launch, ink tags in v1.1, outlined tags later. Many launch surfaces grow afterwards, which the last line of each card says.</p>
+    </div>
+    <div class="switch"><div class="in" id="switch"></div></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Game modes</div><h2>Three duels, three ratings</h2></div>
+      <p>Each mode keeps its own Glicko-2 rating. Questions come from a seeded generator, so a match, its replay and any ghost of it use exactly the same stream.</p>
+    </div>
+    <div class="modes">
+      <div class="mode sprint">
+        <div class="hd"><small>01 · Speed</small><b>Sprint</b><p>Both players race through the same arithmetic stream.</p></div>
+        <dl>
+          <dt>Length</dt><dd>90 seconds</dd>
+          <dt>Win</dt><dd>First to 20 correct. At time, the higher count; equal counts go to whoever reached it first; 0 to 0 is a draw.</dd>
+          <dt>Input</dt><dd>Submits as soon as it's right. Wrong when the digit count matches but the value doesn't.</dd>
+          <dt>Miss</dt><dd>1 second lock, combo resets. After 3 misses on one question the answer shows and the stream moves on.</dd>
+          <dt>Mix</dt><dd>30% add, 25% subtract, 25% multiply, 20% divide. First 4 questions one band easier.</dd>
+        </dl>
+        <div class="bands"><div class="t">Band from the pair's mean rating</div>
+          <div class="r"><span>&lt; 1000</span><span>2d ± 2d, tables to 10</span></div>
+          <div class="r"><span>1000+</span><span>carries, 2d × 1d, 3d ÷ 1d</span></div>
+          <div class="r"><span>1400+</span><span>3d ± 3d, 2d × 2d to 25, squares</span></div>
+          <div class="r"><span>1800+</span><span>3d × 1d, 4d ÷ 2d, negatives</span></div>
+        </div>
+      </div>
+      <div class="mode reach">
+        <div class="hd"><small>02 · Planning</small><b>Reach</b><p>Combine tiles with + − × ÷ to hit a target exactly.</p></div>
+        <dl>
+          <dt>Length</dt><dd>Best of 5, first to 3. 40 seconds a round.</dd>
+          <dt>Win</dt><dd>First exact tile takes the round. At time, the closest tile reached at any point; ties to whoever got there first.</dd>
+          <dt>Moves</dt><dd>Two tiles and an operator make a new tile. Positive whole numbers only. Undo and reset.</dd>
+          <dt>Live</dt><dd>The opponent's distance shows live; their path shows after the round.</dd>
+          <dt>Puzzles</dt><dd>Generated offline, solver-checked, tagged by steps needed and solution count.</dd>
+        </dl>
+        <div class="bands"><div class="t">Band from the pair's mean rating</div>
+          <div class="r"><span>&lt; 1200</span><span>4 small tiles, target 10 to 99, 2 steps</span></div>
+          <div class="r"><span>1200+</span><span>4 small + 1 large, 100 to 499</span></div>
+          <div class="r"><span>1600+</span><span>3 small + 2 large, 100 to 999, 3 or 4 steps</span></div>
+        </div>
+      </div>
+      <div class="mode recall">
+        <div class="hd"><small>03 · Memory</small><b>Recall</b><p>Numbers flash one at a time; type the sum.</p></div>
+        <dl>
+          <dt>Length</dt><dd>Sudden death, up to 20 rounds.</dd>
+          <dt>Round</dt><dd>One try, 8 seconds after the last number. Next round adds a number and runs 8% faster.</dd>
+          <dt>Win</dt><dd>Right while the other is wrong. Both wrong: replay once at the same length; two double misses end it on total answer time.</dd>
+          <dt>Sync</dt><dd>Whole sequence sent ahead with a server start time; flashes within ±50 ms for both players.</dd>
+        </dl>
+        <div class="bands"><div class="t">Band from the pair's mean rating</div>
+          <div class="r"><span>&lt; 1100</span><span>3 numbers, 1 to 9, 900 ms</span></div>
+          <div class="r"><span>1100+</span><span>4 numbers, up to 30, 800 ms</span></div>
+          <div class="r"><span>1500+</span><span>4 numbers, 10 to 99, 750 ms</span></div>
+          <div class="r"><span>1800+</span><span>5 numbers, some over 100, 700 ms</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="more">
+      <div><b>Estimate</b><p>Ten approximate questions, 6 seconds each. 3 points within 2%, 2 within 5%, 1 within 10%. Its own rating.</p><div class="tags"><span class="tag v11"><span>v1.1</span></span></div></div>
+      <div><b>Endurance</b><p>Solo, 80 questions in 8 minutes, the interview screening format. Percentile among similar ratings, no Glicko rating. Also a weekly event.</p><div class="tags"><span class="tag v11"><span>v1.1</span></span></div></div>
+      <div><b>Medley</b><p>One round each of Sprint, Reach and Recall, two of three wins. Events and rooms only, unrated.</p><div class="tags"><span class="tag later"><span>Later</span></span></div></div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Matchmaking</div><h2>Short waits, labelled opponents</h2></div>
+      <p>Two players match when each is inside the other's range. The search keeps running after a ghost is offered, and a player always knows what they're playing.</p>
+    </div>
+    <div class="panel">
+      <div class="tl" id="tl"></div>
+      <div class="tleg" id="tleg"></div>
+      <div class="opp3">
+        <div class="live"><span class="ic">M</span><div><b>Live player</b><p>Rated or unrated, full rating change. Hatched ink plate.</p></div></div>
+        <div class="ghost"><span class="ic">G</span><div><b>Ghost</b><p>A real player's recorded run on the same stream. Half the rating change, dashed tag everywhere.</p></div></div>
+        <div class="pace"><span class="ic">P</span><div><b>Pace line</b><p>Synthetic times from players at your rating. Always unrated, for when no ghost is in range.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Ratings and leagues</div><h2>Skill per mode, activity per week</h2></div>
+      <p>Ratings measure skill and never reset. Leagues reward playing that week. They use the same tier names today, which is open decision 1 below.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Glicko-2 per mode</h3>
+        <p>Deviation tracks how sure we are of a rating, so a mode you rarely play moves faster when you come back. The result screen shows every input.</p>
+        <div class="kv">
+          <div><b>1200</b>Starting rating</div>
+          <div><b>350</b>Starting deviation</div>
+          <div><b>45</b>Deviation floor</div>
+          <div><b>10</b>Games shown with "?"</div>
+          <div><b>½</b>Change against a ghost</div>
+          <div><b>3</b>Rated games a pair a day</div>
+        </div>
+        <div class="divs" id="divs"></div>
+        <p class="note">Demotion needs a drop of 25 below the line, so Gold is kept until 1375.</p>
+      </div>
+      <div class="panel">
+        <h3>Weekly league of 30</h3>
+        <p>League points are the week's XP. Groups form as players earn their first XP of the week, by tier and timezone band.</p>
+        <div class="league" id="league"></div>
+        <div class="lax"><span>1st · top 7 move up</span><span>bottom 5 move down · 30th</span></div>
+        <div class="week" id="week"></div>
+        <p class="note">Seasons of 13 weeks arrive in v1.1. League tiers drop one at a season's end; ratings stay.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Data</div><h2>Core data model</h2></div>
+      <p>Postgres holds the record, Redis the queues, presence and leaderboards, object storage the match logs. Questions are never stored: the seed and generator version rebuild them.</p>
+    </div>
+    <div class="model" id="model"></div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">Realtime</div><h2>What must be live</h2></div>
+      <p>The server owns the clock, the stream, scores, results and ratings everywhere. The client checks its own answers only for instant feedback.</p>
+    </div>
+    <div class="rt-wrap"><table class="rt" id="rt"></table></div>
+  </section>
+
+  <section class="s">
+    <div class="sh">
+      <div><div class="lbl">For Naib</div><h2>Open decisions</h2></div>
+      <p>Each one changes the build or the copy. My suggestion is noted where I have one.</p>
+    </div>
+    <div class="dec" id="dec"></div>
+  </section>
+</div>
+</div>
+
+<footer class="f"><div class="wrap"><span class="logo"><span class="mk"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><path class="b" d="M9 0h11L13 24H2z"/><path class="a" d="M22 0h12l-7 24H15z"/></svg></span>RALLY</span><span>Planning page. Nothing here is built yet. Names and numbers are working values.</span></div></footer>
+
+<script src="shared.js"></script>
+<script>
+  const G = ["Getting in", "Playing", "Progress", "Social", "Safety and money", "Operations"];
+  const S = [
+    ["1.1", 0, "Marketing site", "v1", "Web", "Static", "Explains the game, offers a browser duel and sends people to the stores.",
+      ["Hero demo is scripted and labelled as an example", "Store buttons ordered by platform, QR on desktop", "Real Terms, Privacy, Community rules and Fair play pages before submission"], "", "One-page site with a browser player (verified)."],
+    ["1.2", 0, "Web player", "v1", "Web", "Live", "One full ghost duel in the browser with no account.",
+      ["Keyboard input for digits, minus and backspace; paste ignored", "Result offers the app or a web account to keep the rating", "Live and rated play need an account"], "v1.1: lobby, duels, daily, league and rooms on the web", "Browser player behind sign-in (verified)."],
+    ["1.3", 0, "First run and first duel", "v1", "iOS · Android · Web", "Live", "A real duel within seconds of opening the app, then an account offer.",
+      ["One welcome screen, no quiz, test or paywall", "Beginner ghost rated 1000 to 1150", "Saving makes it your first rated game at ghost weight"], "", "Scored test then plans with no free way in (verified, reviews)."],
+    ["1.4", 0, "Sign-up and sign-in", "v1", "iOS · Android · Web", "Request", "An account with very little typing.",
+      ["Apple, Google, or email with a link and a six-digit code", "Month and year of birth; under 13 cannot sign up", "Usernames 3 to 20 characters, one change every 30 days"], "v1.1: signed-in devices list", "Collects username, email, birth date (verified)."],
+    ["1.5", 0, "Invites and deep links", "v1", "All", "Request", "A link or code opens a room, profile or daily on any device.",
+      ["/r/ room, /u/ profile, /d/ daily, /play web player", "No deferred deep linking or attribution SDK", "Six-letter room codes from 31 unambiguous characters"], "", "Invite links (verified)."],
+    ["2.1", 1, "Lobby", "v1", "iOS · Android", "Request", "Where you stand, and a duel in one tap.",
+      ["Rating card, three mode tiles, Rated / Unrated / Friend, Play", "Daily row and Practice underneath", "Offline, maintenance and forced-update states"], "", ""],
+    ["2.2", 1, "Matchmaking", "v1", "All apps", "Live", "A fair opponent in seconds, or a labelled alternative.",
+      ["Range ±40 widening to ±350; provisional starts at ±150", "Ghost offered at 8 s, pace line at 30 s if no ghost", "Pair limit, blocks and fair-play holds respected"], "", "Skill-based matchmaking; bots before real players (verified)."],
+    ["2.3", 1, "Live duel shell", "v1", "All apps", "Live", "Countdown, scoreboard, input, clock, disconnects and resign.",
+      ["Server start time; clocks synced within 30 ms", "Disconnect after 3 s silence; forfeit after 20 s in total", "Close finishes decided by a round-trip-checked latency rule"], "", "Server-side solve-time checks (verified)."],
+    ["2.4", 1, "Sprint", "v1", "All apps", "Live", "First to 20 correct in 90 seconds on the same stream.",
+      ["Auto-submit, 1 second lock on a miss", "Combos are shown but never decide the winner", "Band from the pair's mean rating"], "", "Sprint Duels named in reviews (verified)."],
+    ["2.5", 1, "Reach", "v1", "All apps", "Live", "Hit the target exactly with the tiles. Best of five.",
+      ["First exact answer wins the round", "Closest tile wins at 40 seconds", "Solver-checked puzzle pool by band"], "", "Its Dots duel is a different path format (verified)."],
+    ["2.6", 1, "Recall", "v1", "All apps", "Live", "Hold a running sum while numbers flash. Sudden death.",
+      ["One try per round, 8 second window", "Each round one number longer, 8% faster", "Double misses replay, then total answer time decides"], "", "Flash Anzan game type exists (verified)."],
+    ["2.7", 1, "Further modes", "v1.1", "All apps", "Live", "Estimate, Endurance and Medley after launch.",
+      ["Estimate: approximate answers, own rating", "Endurance: 80 questions in 8 minutes, percentile", "Medley: one round of each, events only"], "Medley is later", "80 in 8 contest exists (verified)."],
+    ["2.8", 1, "Results", "v1", "All apps", "Live", "Who won, the exact rating maths and where your time went.",
+      ["Opponent, expected score, result, deviation before and after", "Seconds per question for both players", "One drill for your slowest template, after 15 answers of it"], "", "Post-duel review is in Matiks Pro (verified)."],
+    ["2.9", 1, "Rematch", "v1", "All apps", "Live", "Play the same person again straight away.",
+      ["Open for 15 seconds; both must tap", "Becomes unrated after 3 rated games a day for the pair", "Not offered for ghost or pace duels"], "", ""],
+    ["2.10", 1, "Friend duels and rooms", "v1", "All apps", "Live", "Challenge a friend, or play a group with a code.",
+      ["Challenges expire after 60 seconds", "Rooms up to 4 on Free, 8 with a Pro host", "Rated only with exactly 2 players"], "Later: persistent rooms with a leaderboard (Teams)", "Challenges, invite links, groups (verified)."],
+    ["2.11", 1, "Daily puzzle", "v1", "All apps", "Request", "One Reach puzzle and five a day, the same for everyone.",
+      ["Changes at local midnight; one attempt", "Scored by solved, steps, then time", "Share grid shows the path's shape, not the numbers"], "Pro: the archive of past dailies", "Daily challenges exist (verified)."],
+    ["2.12", 1, "Weekly events", "v1.1", "All apps", "Request", "A weekend goal with a leaderboard that resets.",
+      ["Saturday 00:00 to Monday 00:00 UTC, one scored attempt", "Endurance, Reach ladder or Recall ladder", "Top 100 reviewed before results are final; no prizes"], "Later: live events with a shared start", "Weekly contests with names (verified)."],
+    ["2.13", 1, "Practice and drills", "v1", "All apps", "Offline", "Fix a weakness without touching your rating.",
+      ["2-minute drills by template, with a pace target", "Weak spot = your median against players near your rating", "Works offline; never feeds rating or weak-spot stats"], "v1.1: weekly practice plans (Pro)", "Practice is in Matiks Pro (verified)."],
+    ["2.14", 1, "History and replays", "v1", "All apps", "Request", "Every past duel, and watching it back.",
+      ["Full list free; detail for the last 20 free, all with Pro", "Replays rebuilt from seed and answer log", "Logs kept 12 months, then per-question times"], "v1.1: replays", ""],
+    ["3.1", 2, "Ratings and divisions", "v1", "All apps", "Live", "A rating per mode that players can follow.",
+      ["Glicko-2, 1200 start, deviation 350, floor 45", "Copper to Diamond, 200 points apart from 1000", "Overall is a labelled 50/30/20 average"], "", "Elo-style per game type; ratings not comparable (verified)."],
+    ["3.2", 2, "Leagues and seasons", "v1", "All apps", "Batch", "A weekly table of 30 players at your level.",
+      ["Points are the week's XP", "Top 7 up, bottom 5 down, Sunday 21:00", "Groups by tier and timezone band"], "v1.1: 13-week seasons", "Leagues exist; structure unpublished (verified)."],
+    ["3.3", 2, "Leaderboards", "v1", "All apps", "Request", "Global, country and friends, per mode.",
+      ["Top 100 plus your own position", "Not provisional and active in the last 30 days", "Country change once every 30 days"], "", ""],
+    ["3.4", 2, "Profile", "v1", "All apps", "Request", "Your record, and a way to challenge someone else.",
+      ["Streak bars, ratings per mode, recent duels", "Head-to-head on other players' profiles", "Initial tiles only, no photo uploads"], "v1.1: achievements on the profile", ""],
+    ["3.5", 2, "Streaks and freezes", "v1", "All apps", "Batch", "A day counts with one rated duel or the daily.",
+      ["Freezes earned at 7, 14, 30, then every 30 days", "Hold up to 3, used automatically", "No paid repair, ever"], "Later: a free repair by playing", "Pies protect streaks (verified)."],
+    ["3.6", 2, "XP, levels, achievements", "v1", "All apps", "Request", "Activity that drives the league and a lifetime level.",
+      ["Rated duel 10, plus 10 for a win", "Unrated capped at 50 a day, drills at 30", "Levels unlock nothing that affects play"], "v1.1: about twenty achievements, no rewards", "XP, ranks and Pies (verified)."],
+    ["4.1", 3, "Friends, follow, activity", "v1", "All apps", "Live", "Play and follow people you know.",
+      ["Mutual friends by username, link or QR", "Block hides you and stops challenges and matching", "No contact upload, no chat"], "v1.1: follow and an activity list", "Friends, groups, chat (verified)."],
+    ["4.2", 3, "Notifications", "v1", "iOS · Android · Email", "Batch", "Pushes that are useful and rare.",
+      ["At most 2 non-transactional pushes a day", "Permission asked when it explains itself", "No marketing email under 18"], "v1.1: weekly summary email", ""],
+    ["5.1", 4, "Settings and accessibility", "v1", "All apps", "Request", "Make the duel comfortable and the account yours.",
+      ["Left-handed keypad, phone or calculator order, large keys", "Reduced motion; colour never the only you-vs-them cue", "Data export and in-app account deletion"], "", ""],
+    ["5.2", 4, "Age and parental rules", "v1", "All apps", "Request", "One minimum age, and safer defaults for teens.",
+      ["13+ everywhere, stated once in Terms and Privacy", "Under 13: guest practice only", "13 to 17: friends-only challenges, not searchable"], "Later: teacher-made school accounts", "Matiks' two policies disagree on age (verified)."],
+    ["5.3", 4, "Reporting and moderation", "v1", "All apps · Admin", "Request", "Report a player; a person decides.",
+      ["Cheating, username, harassment, other", "10 reports a day; upheld reporters rank higher", "Every action recorded with a reason"], "", "Reports and human review (verified)."],
+    ["5.4", 4, "Fair play", "v1", "Server · Admin", "Batch", "Keep ratings honest.",
+      ["Human time floors, rhythm, clock consistency, integrity", "Silent hold, then human review within 72 hours", "Rating refunds to a cheater's opponents"], "", "Plausibility checks, review, appeals (verified)."],
+    ["5.5", 4, "Pro and purchases", "v1", "iOS · Android", "Request", "Sell depth, never access or rating.",
+      ["$5.99 a month or $39.99 a year, 7-day trial", "Shown only where a Pro feature is", "RevenueCat; entitlement follows the account"], "Later: web billing, Teams plans", "Pro $19.99 a month in the US (verified)."],
+    ["6.1", 5, "Store listings", "v1", "App Store · Play", "Static", "Listings that match what the app does.",
+      ["“Rally: Mental Math Duels”, maths for en-GB", "No tracking, so no tracking prompt", "Closed beta fills the ghost pool"], "", "13+ rating, English only (verified)."],
+    ["6.2", 5, "Admin and ops console", "v1", "Internal web", "Live", "Support, moderation, fair play and live ops.",
+      ["Player lookup and match inspector with replay", "Review queues and audited actions", "Daily schedule and queue health"], "v1.1: events, rollover, ghost pool tools", ""],
+    ["6.3", 5, "Analytics", "v1", "Server · Clients", "Batch", "First-party events and the numbers we watch.",
+      ["No third-party analytics, ad or attribution SDKs", "Time to first question, guest to account, retention", "Queue wait and ghost share per band"], "", "Matiks ships many ad and analytics SDKs (third-party scan, unverified)."],
+  ];
+
+  const rel = { "v1": ["v1", "Launch"], "v1.1": ["v11", "v1.1"], "Later": ["later", "Later"] };
+  const v1 = S.filter(s => s[3] === "v1").length, grows = S.filter(s => s[3] === "v1" && s[8]).length;
+  document.getElementById("stats").innerHTML = `
+    <div class="stat you"><b>${S.length}</b><span>surfaces across iOS, Android, the web player, the site and internal tools</span></div>
+    <div class="stat"><b>${v1}</b><span>start at launch</span></div>
+    <div class="stat"><b>${grows}</b><span>launch surfaces with a planned v1.1 or later part</span></div>
+    <div class="stat them"><b>${S.length - v1}</b><span>start in v1.1: further modes and weekly events</span></div>`;
+
+  const sw = document.getElementById("switch"), grid = document.getElementById("grid");
+  let cur = -1;
+  const tabs = [["All", -1], ...G.map((g, i) => [g, i])];
+  sw.innerHTML = tabs.map(([t, i]) => `<button data-g="${i}">${t} <small>${i < 0 ? S.length : S.filter(s => s[1] === i).length}</small></button>`).join("");
+  const draw = () => {
+    sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.g === cur));
+    grid.innerHTML = S.filter(s => cur < 0 || s[1] === cur).map(([n, g, name, r, plat, rt, purpose, rules, next, src]) => `
+      <article class="sf">
+        <div class="top"><span class="num">${n}</span><h3>${name}</h3></div>
+        <div class="tags"><span class="tag ${rel[r][0]}"><span>${rel[r][1]}</span></span><span class="tag rt"><span>${rt}</span></span><span class="plat">${plat}</span></div>
+        <p>${purpose}</p>
+        <ul>${rules.map(x => `<li>${x}</li>`).join("")}</ul>
+        ${src ? `<div class="src"><b>Matiks:</b> ${src}</div>` : ""}
+        ${next ? `<div class="next"><b>Next.</b> ${next}</div>` : ""}
+      </article>`).join("");
+  };
+  sw.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = +b.dataset.g; draw(); } });
+  draw();
+
+  // matchmaking timeline: x is time on a 0 to 90 s scale, the band shows the range width
+  const X = s => (s / 90 * 100);
+  const marks = [[0, "±40", "Search starts. Provisional players start at ±150"], [8, "±80", "Ghost offered, search continues", 1], [26, "±350", "Range reaches its cap"], [30, "Pace", "Offered if no ghost is in range", 1], [90, "Stop", "Suggest a ghost or practice"]];
+  document.getElementById("tleg").innerHTML = marks.map(([sec, b, t, hot]) => `<div class="${hot ? "hot" : ""}"><b>${sec} s · ${b}</b>${t}</div>`).join("");
+  const w = s => s <= 8 ? 40 + 5 * s : Math.min(350, 80 + 15 * (s - 8));
+  const pts = []; for (let s = 0; s <= 90; s += 1) pts.push([X(s), w(s) / 350]);
+  const upper = pts.map(([x, h]) => `${x},${25 - h * 23}`).join(" "), bot = pts.slice().reverse().map(([x, h]) => `${x},${25 + h * 23}`).join(" ");
+  document.getElementById("tl").innerHTML = `
+    <div class="win"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><polygon points="${upper} ${bot}" fill="var(--sig-t)"/><line x1="0" y1="25" x2="100" y2="25" stroke="var(--sig)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+    ${marks.map(([sec, b, t, hot], i) => `<div class="mk${hot ? " hot" : ""}${sec === 0 ? " l" : sec === 90 ? " r" : ""}" style="left:${X(sec)}%;top:${i % 2 ? 40 : 0}px"><b>${b}</b><i style="height:${i % 2 ? 88 : 128}px"></i></div>`).join("")}
+    <div class="ticks">${[0, 8, 26, 30, 60, 90].map(s => `<span style="left:${X(s)}%">${s} s</span>`).join("")}</div>`;
+
+  const D = [["Copper", "< 1000", "#DADADA", "#111"], ["Bronze", "1000", "#B4B4B4", "#111"], ["Silver", "1200", "#8A8A8A", "#fff"], ["Gold", "1400", "#5E5E5E", "#fff"], ["Platinum", "1600", "#363636", "#fff"], ["Diamond", "1800", "#111", "#fff"]];
+  document.getElementById("divs").innerHTML = D.map(([n, r, c, t]) => `<div style="background:${c};color:${t}"><b>${n}</b><span>${r}</span></div>`).join("");
+  document.getElementById("league").innerHTML = Array.from({ length: 30 }, (_, i) => `<i class="${i < 7 ? "up" : i >= 25 ? "dn" : ""}${i === 4 ? " me" : ""}"></i>`).join("");
+  document.getElementById("week").innerHTML = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) =>
+    `<div class="${i === 6 ? "end" : ""}">${d}<small>${i === 0 ? "00:00 opens" : i === 6 ? "21:00 closes" : "play"}</small></div>`).join("");
+
+  const M = [
+    ["Players", [["player", "", "id, username, email, birth_ym, country, timezone, status, settings"], ["auth_identity", "many", "player_id, provider, subject"], ["device", "many", "player_id, platform, push_token, integrity"], ["rating", "per mode", "player_id, mode, rating, deviation, volatility, games, peak"]]],
+    ["Play", [["match", "", "id, mode, kind, seed, generator_version, settings, room_id, region, end_reason"], ["match_player", "per seat", "match_id, seat, player_id | ghost_run_id, score, result, rating and deviation before and after, weight"], ["match_log", "object store", "answers, keystrokes, timings"], ["ghost_run", "", "match_id, seat, player_id, mode, rating_at, uses, status"], ["room", "", "code, host_id, settings, state, expires_at"]]],
+    ["Progress", [["template_stat", "", "player_id, template, count, accuracy, median_ms"], ["daily_puzzle · daily_result", "", "date, tiles, target, min_steps · solved, steps, ms"], ["xp_entry", "ledger", "player_id, amount, source, source_id"], ["league_group · league_member", "", "week, tier, tz_band · xp, rank, outcome"], ["streak · streak_day", "", "current, longest, freezes_held · day, played | frozen"], ["event · season · achievement", "v1.1", "format, window, seed · starts, ends · key, earned_at"]]],
+    ["Social, money, safety", [["friendship · block", "", "player_a, player_b, status · player_id, blocked_id"], ["entitlement", "from RevenueCat", "store, product_id, status, trial, expires_at"], ["report", "", "reporter, subject, match_id, reason, status, resolution"], ["fair_play_case · sanction", "", "score, signals, decision, reviewer · type, until, reason"], ["audit_log", "", "staff_id, action, target, reason"]]],
+  ];
+  document.getElementById("model").innerHTML = M.map(([g, es]) => `<div class="mg"><h4>${g}</h4>${es.map(([n, s, f]) => `<div class="ent"><b>${n}<small>${s}</small></b><p>${f}</p></div>`).join("")}</div>`).join("");
+
+  const R = [
+    ["Matchmaking", 1, "Queue state, match found", "Match found to both within 500 ms", "Pairing, ranges, ghost choice"],
+    ["Live duel", 1, "Opponent progress, clock, lock, end", "Relay 150 ms median, 300 ms p95; answer ack 250 ms p95; clock within 30 ms", "Clock, stream, scores, finish order"],
+    ["Recall flashes", 1, "Synced sequence start", "Within ±50 ms between players", "Start time and sequence"],
+    ["Results and rematch", 1, "Rating change, rematch choice", "Rating within 1 s; rematch 500 ms", "Ratings, new match"],
+    ["Rooms", 1, "Presence, ready, host", "500 ms", "Membership and start"],
+    ["Friend challenge", 1, "Invite and answer", "Push within 5 s; accept to start within 1 s", "Expiry, match creation"],
+    ["League", 0, "Own points, table", "Points within 5 s; table every 30 s while open", "XP ledger, rollover"],
+    ["Leaderboards", 0, "Positions", "Friends immediate; global within 60 s", "Ranking"],
+    ["Daily", 0, "Start and submit only", "Start stamped on the server", "Puzzle, timer, score"],
+    ["Practice", 0, "Nothing; works offline", "Synced later", "Nothing at play time"],
+  ];
+  document.getElementById("rt").innerHTML = `<tr><th>Surface</th><th>What is live</th><th>Budget</th><th>Server owns</th></tr>` +
+    R.map(([s, l, w, b, o]) => `<tr><td><span class="lv${l ? "" : " no"}"></span>${s}</td><td>${w}</td><td class="b">${b}</td><td>${o}</td></tr>`).join("");
+
+  const DEC = [
+    ["League tiers and divisions share names", "Copper to Diamond means skill per mode and weekly activity. I'd keep metals for rating divisions and give leagues their own names."],
+    ["Overall rating", "Keep the fixed 50/30/20, weight by games played, or drop the overall number."],
+    ["Rated friend duels", "Allow with 3 rated games a pair a day (suggested), or keep all friend play unrated."],
+    ["Under-13 players", "Block at launch, or plan teacher-made school accounts early, with the legal work that brings."],
+    ["Pricing", "$5.99 and $39.99 are placeholders. Regional prices matter from day one. Confirm the 7-day trial."],
+    ["Day boundaries", "Local midnight for the daily and streaks (as written) or one global reset."],
+    ["Launch region", "Where match servers start depends on the first market: North America, the UK or India."],
+    ["Orange is the brand and “you”", "In Rally the brand colour and your own colour are the same orange by design, with the opponent in hatched ink. On duel screens the meaning holds; elsewhere orange can mean either. Confirm before colour tokens are set."],
+    ["Name", "Rally is the working name. It needs a trademark, store-name and domain check."],
+  ];
+  document.getElementById("dec").innerHTML = DEC.map(([b, p]) => `<div><b>${b}</b><p>${p}</p></div>`).join("");
+</script>
+</body>
+</html>
