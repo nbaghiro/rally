@@ -1,0 +1,31 @@
+{
+    "name": "@rally/db",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./connection": "./src/connection.ts",
+        "./columns": "./src/columns.ts",
+        "./migrate": "./src/migrate.ts"
+    },
+    "scripts": {
+        "generate": "drizzle-kit generate",
+        "migrate": "node --env-file-if-exists=../../.env src/migrate.ts",
+        "studio": "drizzle-kit studio --host 127.0.0.1 --port 9508",
+        "typecheck": "tsc",
+        "test": "vitest run",
+        "test:db": "vitest run --config vitest.db.config.ts"
+    },
+    "dependencies": {
+        "@rally/contract": "workspace:*",
+        "drizzle-orm": "^0.45.4",
+        "pg": "^8.23.1"
+    },
+    "devDependencies": {
+        "@types/node": "^26.0.0",
+        "@types/pg": "^8.23.1",
+        "drizzle-kit": "^0.31.11",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

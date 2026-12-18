@@ -1,0 +1,9 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "types": ["node"]
+    },
+    "include": ["scripts", "src/**/*.test.ts", "src/config.ts", "src/jobs.ts", "vitest.config.ts"]
+}

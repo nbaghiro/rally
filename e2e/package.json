@@ -1,0 +1,19 @@
+{
+    "name": "e2e",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "site": "playwright test --project site --pass-with-no-tests",
+        "web": "playwright test --project web --pass-with-no-tests",
+        "admin": "playwright test --project admin --pass-with-no-tests",
+        "store": "playwright test --project store --pass-with-no-tests",
+        "api": "playwright test --project api --pass-with-no-tests",
+        "typecheck": "tsc"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.66.1",
+        "@types/node": "^26.0.0",
+        "typescript": "catalog:"
+    }
+}

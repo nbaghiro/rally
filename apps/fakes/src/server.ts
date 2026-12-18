@@ -1,0 +1,59 @@
+import { serve, type ServerType } from "@hono/node-server";
+import { Hono } from "hono";
+
+import { oauthFakes } from "./oauth.ts";
+import { pushFake, type PushMessage } from "./push.ts";
+import { revenuecatFake, type WebhookEvent } from "./revenuecat.ts";
+
+export const FAKES_PORT = 9509;
+
+export type Fakes = {
+    url: string;
+    pushes: PushMessage[];
+    purchases: WebhookEvent[];
+    close: () => Promise<void>;
+};
+
+/**
+ * Apple and Google sign-in pages, the RevenueCat webhook sender and the Expo push sink, on one
+ * port. Never started in production.
+ */
+export async function startFakes(options: { port?: number } = {}): Promise<Fakes> {
+    if (process.env.NODE_ENV === "production") {
+        throw new Error("The fakes never run in production.");
+    }
+    const root = new Hono();
+    const server = await new Promise<ServerType>((resolve, reject) => {
+        const started = serve(
+            { fetch: root.fetch, port: options.port ?? 0, hostname: "127.0.0.1" },
+            () => resolve(started),
+        );
+        started.once("error", reject);
+    });
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : options.port;
+    const url = `http://localhost:${port}`;
+    const push = pushFake();
+    const revenuecat = revenuecatFake({
+        workerUrl: process.env.WORKER_URL ?? "http://localhost:9501",
+        auth: process.env.REVENUECAT_WEBHOOK_AUTH ?? "rally-local-revenuecat",
+    });
+    root.get("/health", (c) => c.json({ ok: true }));
+    root.route("/", await oauthFakes(url));
+    root.route("/", push.app);
+    root.route("/", revenuecat.app);
+    return {
+        url,
+        pushes: push.sent,
+        purchases: revenuecat.sent,
+        close: () =>
+            new Promise<void>((resolve, reject) =>
+                server.close((error) => (error ? reject(error) : resolve())),
+            ),
+    };
+}
+
+if (import.meta.main) {
+    const fakes = await startFakes({ port: Number(process.env.FAKES_PORT ?? FAKES_PORT) });
+    process.stdout.write(`${JSON.stringify({ level: "info", msg: "fakes", url: fakes.url })}\n`);
+}

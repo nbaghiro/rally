@@ -1,18 +1,37 @@
-# duels-tmp
+# Rally
 
-Exploration for a live mental-maths duel app, a product in the space Matiks occupies. Nothing here is built yet beyond research, a concept and design directions.
+Rally is a live mental-maths duel app by GalleoApp, Inc. Two players race through the same seeded
+questions in Sprint, Reach and Recall, with ghosts when the queue is thin, a daily puzzle, weekly
+leagues, friends and rooms. This repo holds the Expo app (iOS, Android and the web player), the
+Cloudflare Worker with its Durable Objects, the Astro site, the admin console and the shared
+packages. The repo is scaffolded; the plan's milestones build the rest.
 
-- `.docs/research.md`: how Matiks works, with sources, marked verified or inferred.
-- `.docs/concept.md`: who our version is for, the core loop, what we do differently, monetisation and v1 scope.
-- `.docs/product.md`: every product surface of the chosen direction, Rally, with rules, states, data, release, the data model, realtime needs and open decisions. The visual summary is `.scratchpad/rally/surfaces.html`.
-- `.docs/plan.md`: the build plan: architecture on Cloudflare Durable Objects with Neon Postgres and Neon Auth, the schema, repo layout, local development, testing, milestones and risks. The visual summary is `.scratchpad/rally/plan.html`.
-- `.docs/multiplayer-backends.md`: the backend comparison that led to Durable Objects.
-- `.scratchpad/`: design directions (round 2: Twosum, Tenfold, Sumu; round 1 in `archive/round1/`), name options and a research summary as static pages.
+- `.docs/architecture.md`: the folder map, rules, versions, ports and brand.
+- `.docs/plan.md`: the build plan on Cloudflare Durable Objects with Neon Postgres and Neon Auth,
+  the schema, local development, testing and milestones.
+- `.docs/product.md`: every product surface, with rules, states and data.
+- `.docs/decisions.md`: Naib's decisions and the build defaults pending his confirmation.
+- `.docs/concept.md`, `.docs/research.md` and `.docs/multiplayer-backends.md`: the background.
+- `.scratchpad/rally/`: the approved design (site, app screens, surfaces and plan pages).
 
-To view the pages, serve the scratchpad on port 9480:
+## Running it locally
+
+Needs Node 26, pnpm 10.33 and Docker.
 
 ```sh
-cd .scratchpad && python3 -m http.server 9480 --bind 127.0.0.1
+pnpm install
+pnpm services:up       # Postgres 18 on 9502 and Mailpit on 9506
+pnpm db:migrate
+pnpm dev               # Worker on 9501, site on 9500, admin on 9505, fakes on 9509
+pnpm app               # Metro on 9503
 ```
 
-Then open http://127.0.0.1:9480/.
+`pnpm check` runs formatting, lint, type checks, unit tests and the ports and env checks.
+
+To view the design pages, serve the scratchpad:
+
+```sh
+cd .scratchpad && python3 -m http.server 9482 --bind 127.0.0.1
+```
+
+Then open http://127.0.0.1:9482/rally/.

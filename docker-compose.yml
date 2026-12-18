@@ -1,0 +1,48 @@
+# Rally's local services. Host ports are in Rally's 9500 to 9519 block (see .docs/architecture.md)
+# and bind to loopback because the local passwords are in this file.
+name: rally
+
+services:
+  postgres:
+    image: postgres:18@sha256:979bccfde35445db618c65107d27d08c6c21339d8dc3ad4c830c6633947be0e4
+    container_name: rally-pg
+    # Docker's built-in bridge, so Compose doesn't have to carve a new network from address pools
+    # that other projects on this machine may have used up. Nothing here talks container to
+    # container; everything goes through the published ports.
+    network_mode: bridge
+    # Postgres 18 resets itself when a child it didn't start exits non-zero, and as PID 1 it would
+    # adopt every `docker exec` (including the health check). An init process reaps those instead.
+    init: true
+    ports:
+      - "127.0.0.1:9502:5432"
+    environment:
+      POSTGRES_USER: rally
+      POSTGRES_PASSWORD: rally
+      POSTGRES_DB: rally
+    volumes:
+      # The 18 image keeps a major-version subdirectory under this mount.
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rally -d rally_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Catches the sign-in emails: web on 9506, SMTP on 9507. The Worker sends through Mailpit's
+  # HTTP send API, since Workers can't open SMTP connections to localhost.
+  mailpit:
+    image: axllent/mailpit@sha256:b68349e3a014b90c5610bfb26b2ae36f3892d7b8cf25ee140c6c71c98d2fcf48
+    container_name: rally-mail
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:9506:8025"
+      - "127.0.0.1:9507:1025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

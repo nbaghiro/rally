@@ -1,0 +1,23 @@
+# The Worker's local settings. `pnpm worker` copies this to .dev.vars on the first run. Never
+# commit .dev.vars, and never print or log its values. Deployed values are in .docs/setup.md.
+
+# development, test, staging or production. wrangler.jsonc sets development for wrangler dev.
+RALLY_ENV=development
+
+# 1 turns on the stand-in auth, the fakes on 9509 and Mailpit in place of Neon Auth, Resend,
+# RevenueCat, Expo push, App Attest and Play Integrity. Staging and production refuse to start
+# with it on.
+RALLY_STAND_INS=1
+
+# Neon Auth's URL for the branch. Locally it's the Worker's own stand-in, which serves a JWKS at
+# /fake/neon/.well-known/jwks.json.
+NEON_AUTH_BASE_URL=http://localhost:9501/fake/neon
+
+# The site's address, for links in emails and Universal Links. Pending the name (open decision 9).
+SITE_URL=http://rally.localhost
+
+# The local fakes server (Apple and Google sign-in pages, RevenueCat sender, Expo push sink).
+FAKES_URL=http://localhost:9509
+
+# Mailpit's web and HTTP send API, which catches the sign-in emails.
+MAILPIT_URL=http://localhost:9506

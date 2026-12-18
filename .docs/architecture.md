@@ -1,0 +1,176 @@
+# Architecture
+
+Rally is a live mental-maths duel app by GalleoApp, Inc. Two players race through the same seeded
+questions in Sprint, Reach and Recall, with ghosts when the queue is thin, a daily puzzle, weekly
+leagues, friends and rooms. One Expo app runs on iPhone and Android phones and exports the web
+player; an Astro site and a small admin console sit beside it, and all of them talk to one
+Cloudflare Worker with four Durable Object classes, backed by Neon Postgres and Neon Auth.
+
+`.docs/plan.md` is the build plan (architecture, schema, where each derived value is computed,
+milestones), `.docs/product.md` is every surface, and `.docs/decisions.md` holds Naib's
+decisions, which override both. This file is the map, and it's kept up to date as each part is
+built.
+
+## What is built
+
+- The monorepo and its tooling: the pnpm workspace with the Expo catalogue shared with Pottage
+  and Linework; Prettier, ESLint and TypeScript configs; Docker Compose for Postgres 18 and
+  Mailpit; CI; the pre-commit hook; the dev-proxy names in `local.yaml`; `check:ports` and
+  `check:env` in `pnpm check`.
+- `packages/rules`: `modes.ts` (the three v1 modes).
+- `packages/contract`: `health.ts` (the protocol name and the health reply).
+- `packages/db`: the connection string rule, the `citext` column type, the migrator and the first
+  migration, which adds the `citext` extension. No tables yet.
+- `packages/brand`: the colour and type tokens, the mark, the product identity (name, scheme,
+  bundle id, site address and the settings that override them), the fonts and the renderer.
+- `apps/worker`: Hono with `/v1/health`, the four Durable Object classes and their migration, the
+  Hyperdrive, R2 and assets bindings, the cron schedules, and the static routing for the site,
+  `/play` and the admin host. The settings check refuses stand-ins and local addresses when
+  deployed.
+- `apps/fakes`: the Apple and Google stand-in pages, the RevenueCat webhook sender and the Expo
+  push sink on 9509.
+- `apps/app`: Expo Router on iOS, Android and the web player, phones only, the fonts embedded,
+  the icons and splash, a welcome screen and the not-found screen, and a Maestro launch flow.
+- `apps/site`: Astro on 9500 with the hero and the 404 page.
+- `apps/admin`: Vite and React on 9505 with the API status.
+- `scripts/`: `ports.ts`, `env-check.ts`, `dev.ts`, `bots.ts` (the control server's health and
+  list routes) and `assemble.ts`.
+
+Nothing is deployed, and no vendor is called. Everything else in `plan.md` is still to come.
+
+## Folder map
+
+| Path                   | What it holds                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/app`             | The Expo app: SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                                                           |
+| `apps/app/src`         | Screens and concepts, one file each: `root.tsx`, `welcome.tsx`, `not-found.tsx`, `mark.tsx`, `ui.ts`, and `copy.ts` with every string.        |
+| `apps/app/assets`      | The fonts, icons and splash, rendered by `pnpm brand`. Not edited by hand.                                                                    |
+| `apps/app/maestro`     | Maestro flows and `run.sh`, which runs them one platform at a time with output in `.tmp/maestro`.                                             |
+| `apps/worker`          | The Cloudflare Worker: `src/index.ts` (routes), `config.ts`, `env.ts`, `jobs.ts`, and `player.ts`, `queue.ts`, `duel.ts`, `room.ts`.          |
+| `apps/worker/public`   | The assembled static builds (`pnpm build:assets`). Ignored by git.                                                                            |
+| `apps/fakes`           | Local stand-ins on 9509. Never runs in production.                                                                                           |
+| `apps/site`            | The Astro site, static. Pages in `src/pages`, the layout and styles beside them.                                                              |
+| `apps/admin`           | The Vite and React console, served on the admin host behind Cloudflare Access.                                                                |
+| `packages/rules`       | Pure TypeScript with no imports outside itself: generators, checker, solver, ratings, matchmaking, scoring and progress rules.               |
+| `packages/contract`    | zod schemas for HTTP bodies and WebSocket messages. Imports only zod.                                                                         |
+| `packages/db`          | Drizzle schema, migrations, queries and views. Imports only `contract` from the repo. Runs on Node and on Workers.                            |
+| `packages/brand`       | Tokens, the mark, product identity, fonts (`fonts/`), the rendered SVGs (`svg/`), `render.ts` and `instance-fonts.py`.                        |
+| `e2e/`                 | Playwright, one project per suite: `site`, `web`, `admin`, `store`, `api`. Tests are `*.e2e.ts`.                                              |
+| `scripts/`             | Repo tools: ports, env check, dev runner, bots control, assets assembly. Later `load.ts`, `rebuild-ratings.ts` and `neon-smoke.ts`.           |
+| `docker/`              | The Postgres init script that creates `rally_test`.                                                                                           |
+| `.docs/`               | Product, plan, decisions, this map, and later the test plan, surface coverage, setup and deployment.                                          |
+| `.scratchpad/rally/`   | The approved design: `index.html`, `app.html`, `surfaces.html`, `plan.html`, `shared.css`, `shared.js`.                                       |
+| `.claude/workflows`    | `build-app.js`, the workflow that builds Rally from the plan.                                                                                 |
+| `.tmp/`                | Local scratch output (exports, Maestro and Playwright results). Ignored by git.                                                               |
+
+Workspace packages are imported by subpath, one per file (`@rally/brand/tokens`,
+`@rally/contract/health`). Each package's `exports` lists them.
+
+## Rules
+
+- `packages/rules` imports nothing from the repo, Cloudflare or npm; its tests may import vitest
+  and Node built-ins. It is the part that would move to a Node server if Durable Object costs ever
+  call for it.
+- `contract` imports only zod. `db` imports only `contract` from the repo. Apps never import each
+  other. ESLint enforces all of these.
+- One file per concept, longer files rather than many small ones. No `utils`, `helpers`, `types`
+  or `components` folders, no barrel files. Routes only pick a screen.
+- Tests sit beside the code they test. Database tests are `*.db.test.ts` and run with
+  `pnpm test:db` against Docker Postgres.
+- 4 spaces, double quotes, semicolons, width 100. No `any`, no `console` in app code, no `void`
+  on floating promises. Comments only for a non-obvious reason, and no phase or milestone numbers
+  in code.
+- The schema is the 23 tables `plan.md` names, with single-word names. Anything derivable is
+  computed where `plan.md`'s table says, never stored, apart from the four exceptions it
+  justifies.
+- No paid or real third-party calls in tests or development. Vendors sit behind seams with local
+  stand-ins (`RALLY_STAND_INS=1`, the fakes on 9509, Mailpit). Staging and production refuse to
+  start with the stand-ins on (`apps/worker/src/config.ts`).
+- Every environment variable the code reads is listed in `.env.example`,
+  `apps/app/.env.example` or `apps/worker/.dev.vars.example`, with safe local values only.
+  `pnpm check:env` enforces it, and also checks `.docs/setup.md` once that file exists.
+- `pnpm check` runs Prettier, ESLint, the type checks, the unit tests, `check:ports` and
+  `check:env`, and must pass before anything is called done. The pre-commit hook runs it too.
+
+## Scripts
+
+| Command              | What it does                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm check`         | Format check, lint, type checks, unit tests, the ports check and the env check                |
+| `pnpm services:up`   | Postgres 18 on 9502 and Mailpit on 9506/9507 in Docker, waiting until healthy                 |
+| `pnpm db:migrate`    | Applies the migrations in `packages/db/migrations` to `DATABASE_URL` (Docker by default)      |
+| `pnpm db:studio`     | Drizzle Studio on 9508                                                                         |
+| `pnpm test:db`       | The database tests, each in a throwaway database on the `rally_test` server                   |
+| `pnpm dev`           | The Worker on 9501 (inspector 9510), the site on 9500, the admin on 9505 and the fakes on 9509 |
+| `pnpm worker`        | Only the Worker. Copies `.dev.vars.example` to `.dev.vars` on the first run                   |
+| `pnpm build:assets`  | Builds the site, the admin console and the web player into `apps/worker/public`               |
+| `pnpm app`           | Metro on 9503 for the iOS and Android development builds                                       |
+| `pnpm web`           | The web player in Expo's dev server on 9504                                                    |
+| `pnpm bots`          | The bots control server on 9511                                                                |
+| `pnpm brand`         | Renders the icons, splash, favicons and social image, and copies the fonts                    |
+| `pnpm e2e:site` and the other `e2e:*` scripts | Playwright projects (`site`, `web`, `admin`, `store`, `api`) and Maestro (`ios`, `android`); `e2e:all` runs every suite |
+
+To re-cut the fonts: `python3 packages/brand/instance-fonts.py <Manrope[wght].ttf> <folder with
+Kanit-*.ttf>` with fontTools installed, then `pnpm brand`.
+
+## Versions
+
+Pinned in `pnpm-workspace.yaml`, copied from `../basilday` and kept in step with `../linework`:
+Expo SDK 58, React Native 0.88, React 19.3, Reanimated 4.7, TypeScript 6.0, zod 4, Vitest 5,
+Node 26, pnpm 10.33. The Worker uses Hono 4 and Wrangler 4 with `nodejs_compat` and compatibility
+date 2026-12-01; the fakes Hono 4 and jose 6; the site Astro 7; the admin Vite 8 and React 19.3;
+the database Drizzle ORM 0.45, Drizzle Kit 0.31 and `pg` 8 on Postgres 18. iOS 26.0 minimum on
+iPhone, Android API 29 minimum.
+
+## Ports
+
+| Port          | What                                                                         | Local name              |
+| ------------- | ---------------------------------------------------------------------------- | ----------------------- |
+| 9500          | Site (Astro)                                                                 | rally.localhost         |
+| 9501          | Worker and Durable Objects (`wrangler dev`)                                  | api.rally.localhost     |
+| 9502          | Postgres (`rally`, `rally_test`)                                             |                         |
+| 9503          | Metro (Expo)                                                                 |                         |
+| 9504          | Web player (Expo web)                                                        |                         |
+| 9505          | Admin (Vite)                                                                 | admin.rally.localhost   |
+| 9506 / 9507   | Mailpit web / SMTP                                                           | mail.rally.localhost    |
+| 9508          | Drizzle Studio                                                               |                         |
+| 9509          | Fakes: Apple and Google sign-in pages, RevenueCat sender, Expo push sink     |                         |
+| 9510          | Wrangler inspector                                                           |                         |
+| 9511          | Bots control                                                                 |                         |
+| 9512 to 9519  | Spare                                                                        |                         |
+| 19500 to 19519 | Test stacks for the e2e suites                                              |                         |
+
+Nothing outside these blocks; `pnpm check:ports` fails on any address or port setting outside
+them. Every dev server uses a strict port and stops rather than moving. Don't restart Docker or
+touch other projects' containers, processes or ports; other builds run on this machine at the
+same time. The names come from `local.yaml`; after changing it, run
+`node ~/Documents/code/dev-proxy/sync.mjs --project duels-tmp`.
+
+The iOS simulator is "Shared iPhone 17 Pro" (`79F65AB7-1C89-46C4-8748-BA64272A6136`), shared by
+every project. The Android emulator is the existing `Linework_Pixel`; from inside it this Mac is
+`10.0.2.2`, and `run.sh` sets up `adb reverse` for the ports the app uses. Never create, erase,
+rename or shut down the simulator, never uninstall another app, and run Maestro one run at a
+time.
+
+## Brand
+
+- **Name:** Rally, published by GalleoApp, Inc. Bundle id and Android package `app.rally.duels`,
+  scheme `rally`, site `https://rally.app`. All three are pending the name check (open decision
+  9) and come from `packages/brand/src/product.ts` with environment overrides.
+- **Colour:** white `#FFFFFF` pages, wash `#F2F2F2` and `#E2E2E2`, ink `#111111` and `#3A3A3A`,
+  muted `#7A7A7A`, line `#E3E3E3`. Orange `#FF4A1A` (deep `#E0360A`, tint `#FFE3D9`) is the brand
+  and "you". The opponent is hatched ink: `#111111` and `#2A2A2A` stripes at -62 degrees, never a
+  colour. The blue alternative for "you" is `#1F5BFF`. Colour is never the only cue: every score
+  has a name label and the opponent always keeps the hatch.
+- **Type:** Kanit in italic (500 to 900) for display and numbers, Manrope (400 to 800) for
+  everything else, both under the OFL. The app embeds static TTFs named by PostScript name
+  (`FONT` in `packages/brand/src/tokens.ts`); the web player loads the same files at start.
+- **Mark:** two slanted plates on a 34 by 24 grid, the other player behind on the left in ink
+  (white on ink) and you in front on the right in orange, beside RALLY in Kanit Black italic.
+  The app icon is the mark on ink. `pnpm brand` renders everything from
+  `packages/brand/render.ts`.
+- **Motion:** the keyframes in `.scratchpad/rally/` are rebuilt in CSS on the site and in
+  Reanimated in the app. Reduced motion follows the system with an override, and removes slides,
+  blurs, rushing lines and score flips while duels keep their timing (`product.md` 5.1).
+- Nothing from Matiks ships: not its name, mascot, lime-on-black palette, condensed display
+  type, grid background, sticker illustrations or copy.

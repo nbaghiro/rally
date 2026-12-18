@@ -1,0 +1,23 @@
+{
+    "name": "worker",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "node --env-file-if-exists=../../.env scripts/dev.ts",
+        "typecheck": "tsc && tsc -p tsconfig.node.json",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@rally/contract": "workspace:*",
+        "@rally/rules": "workspace:*",
+        "hono": "^4.13.27"
+    },
+    "devDependencies": {
+        "@cloudflare/workers-types": "^5.20261217.1",
+        "@types/node": "^26.0.0",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+        "wrangler": "^4.176.0"
+    }
+}

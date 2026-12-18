@@ -1,0 +1,8 @@
+# The development build opens on the welcome screen with the name and the product line.
+appId: ${APP_ID}
+name: 01-launch
+---
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: "RALLY", timeout: 60000 }
+- assertVisible: "Live mental-maths duels.*"
+- takeScreenshot: welcome

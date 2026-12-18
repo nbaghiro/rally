@@ -1,0 +1,69 @@
+@font-face {
+    font-family: "Kanit";
+    font-style: italic;
+    font-weight: 800;
+    font-display: swap;
+    src: url("/fonts/Kanit-ExtraBoldItalic.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Kanit";
+    font-style: italic;
+    font-weight: 900;
+    font-display: swap;
+    src: url("/fonts/Kanit-BlackItalic.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Manrope";
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/Manrope-Regular.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Manrope";
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/Manrope-Medium.ttf") format("truetype");
+}
+@font-face {
+    font-family: "Manrope";
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/Manrope-Bold.ttf") format("truetype");
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--white);
+    -webkit-font-smoothing: antialiased;
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+.wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+}
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 900;
+    font-size: 25px;
+    letter-spacing: 0.01em;
+    line-height: 1;
+}
+.logo svg {
+    width: 1.3em;
+    height: auto;
+    display: block;
+}

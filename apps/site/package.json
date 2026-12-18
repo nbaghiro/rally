@@ -1,0 +1,23 @@
+{
+    "name": "site",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "astro dev --ignore-lock",
+        "build": "astro build",
+        "preview": "astro preview",
+        "typecheck": "astro check --minimumSeverity warning",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@rally/brand": "workspace:*",
+        "astro": "^7.5.2"
+    },
+    "devDependencies": {
+        "@astrojs/check": "^0.9.12",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+        "@types/node": "^26.0.0"
+    }
+}

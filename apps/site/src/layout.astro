@@ -1,0 +1,61 @@
+---
+import { COLOR } from "@rally/brand/tokens";
+
+import "./site.css";
+
+type Props = { title: string; description: string };
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL("/og.png", Astro.site);
+const tokens = [
+    `--white: ${COLOR.white}`,
+    `--wash: ${COLOR.wash}`,
+    `--ink: ${COLOR.ink}`,
+    `--ink-2: ${COLOR.ink2}`,
+    `--muted: ${COLOR.muted}`,
+    `--line: ${COLOR.line}`,
+    `--sig: ${COLOR.signal}`,
+    `--disp: "Kanit", system-ui, sans-serif`,
+    `--sans: "Manrope", system-ui, sans-serif`,
+].join("; ");
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={canonical} />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={og} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <style set:html={`:root { ${tokens} }`}></style>
+    </head>
+    <body>
+        <header class="nav">
+            <div class="wrap">
+                <a class="logo" href="/">
+                    <svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true">
+                        <path d="M9 0h11L13 24H2z" fill="var(--ink)"></path>
+                        <path d="M22 0h12l-7 24H15z" fill="var(--sig)"></path>
+                    </svg>
+                    RALLY
+                </a>
+            </div>
+        </header>
+        <slot />
+    </body>
+</html>
+
+<style>
+    .nav {
+        padding: 22px 0;
+    }
+</style>

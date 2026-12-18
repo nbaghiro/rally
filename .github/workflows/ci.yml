@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start Postgres and Mailpit
+        run: docker compose up -d --wait
+      - run: pnpm check
+      - name: Migrate and run the database tests
+        run: |
+          pnpm db:migrate
+          pnpm test:db
+      - name: Build the site, the admin console and the web player for the Worker
+        run: pnpm build:assets
+      - name: Bundle the app for iOS and Android
+        run: |
+          pnpm --filter app export:ios
+          pnpm --filter app export:android
