@@ -6,7 +6,7 @@
 <title>Duels: design directions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Archivo:wdth,wght@125,800&family=Newsreader:opsz,wght@72,500&family=Inter+Tight:wght@700&family=Rubik:wght@700&family=Funnel+Display:wght@800&family=Saira:ital,wdth,wght@1,125,900&family=Outfit:wght@250&family=Kanit:ital,wght@1,900&family=Barlow:ital,wght@1,900&family=Red+Hat+Display:ital,wght@1,900&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Archivo:ital,wdth,wght@0,125,800;1,118,900&family=Newsreader:opsz,wght@72,500&family=Inter+Tight:wght@700&family=Rubik:wght@700&family=Funnel+Display:wght@800&family=Saira:ital,wdth,wght@1,125,900&family=Outfit:wght@250&family=Kanit:ital,wght@1,900&family=Barlow:ital,wght@1,900&family=Red+Hat+Display:ital,wght@1,900&family=Exo+2:ital,wght@1,900&family=Anybody:ital,wdth,wght@1,50..150,900&family=Sofia+Sans:ital,wght@1,900&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #F5F6F8; --panel: #FFFFFF; --ink: #14161A; --muted: #646A76; --line: #E3E6EC; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -91,7 +91,7 @@
 <section class="intro">
   <div>
     <h1>Directions to compare</h1>
-    <p>The three round 2 originals, two variations that take Sumu further from its hardware references, two new directions, and four variations of Pounce that keep its layout and motion but change the name, logo, palette and type. Each has its own name, type, palette and layout logic, and each hero runs a live duel. Pick one to preview the marketing site and seven app screens below. Everything is drawn in HTML, CSS and SVG with Google Fonts.</p>
+    <p>The three round 2 originals, two variations that take Sumu further from its hardware references, two new directions, four variations of Pounce that keep its layout and motion but change the name, logo, palette and type, and three more colour combos built from Rally. Each has its own name, type, palette and layout logic, and each hero runs a live duel. Pick one to preview the marketing site and seven app screens below. Everything is drawn in HTML, CSS and SVG with Google Fonts.</p>
   </div>
   <a class="arch" href="archive/round1/index.html">Round 1, archived
     <svg width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></a>
@@ -153,8 +153,17 @@
     { group: 3, slug: "riptide", name: "Riptide", letter: "F5", wm: `<span style="font-family:Barlow;font-style:italic;font-weight:900;letter-spacing:-.02em">riptide</span>`,
       line: "Pounce, cooler and fresher. Aqua brand, cobalt for you and navy for them on white and ice, wave-crest mark.",
       type: "Barlow · Manrope · JetBrains Mono", colors: ["#FFFFFF", "#14D9C4", "#2D4BFF", "#0E3550", "#EEF5F7"] },
+    { group: 4, slug: "lunge", name: "Lunge", letter: "F6", wm: `<span style="font-family:Anybody;font-style:italic;font-weight:900;font-stretch:125%;letter-spacing:-.01em">LUNGE</span>`,
+      line: "Electric violet brand, yellow for you and hatched ink for them, with a fencing-blade mark and wide italic type.",
+      type: "Anybody · Instrument Sans · IBM Plex Mono", colors: ["#FFFFFF", "#5B2EFF", "#FFD43B", "#0E0B1F", "#F3F2F9"] },
+    { group: 4, slug: "laptime", name: "Laptime", letter: "F7", wm: `<span style="font-family:Archivo;font-style:italic;font-stretch:118%;font-weight:900;letter-spacing:-.035em">laptime</span>`,
+      line: "Taxi yellow and ink only. Yellow for you, hatched ink for them, square signage corners and a stopwatch mark.",
+      type: "Archivo Expanded · Inter Tight · Geist Mono", colors: ["#FFFFFF", "#FFD000", "#111111", "#FFF4C2", "#F2F2F2"] },
+    { group: 4, slug: "onside", name: "Onside", letter: "F8", wm: `<span style="font-family:'Sofia Sans';font-style:italic;font-weight:900;letter-spacing:-.02em">onside</span>`,
+      line: "Pitch green brand, coral for you and deep green for them, mown-pitch bands and a ball-on-the-line mark.",
+      type: "Sofia Sans · Instrument Sans · Fragment Mono", colors: ["#FFFFFF", "#00B86B", "#FF5A4E", "#0A2A20", "#EFF4F1"] },
   ];
-  const groups = [["Round 2 originals", "Twosum, Tenfold and Sumu"], ["Sumu variations", "Same tactile idea, pushed somewhere more ownable"], ["New directions", "Unlike anything above"], ["Pounce variations", "Same structure and motion as Pounce, with new names, palettes, type and logos"]];
+  const groups = [["Round 2 originals", "Twosum, Tenfold and Sumu"], ["Sumu variations", "Same tactile idea, pushed somewhere more ownable"], ["New directions", "Unlike anything above"], ["Pounce variations", "Same structure and motion as Pounce, with new names, palettes, type and logos"], ["More combos", "Built from Rally and Pounce, with new colour pairings, names and logos"]];
   const rail = document.getElementById("rail");
   const view = document.getElementById("view");
   const open = document.getElementById("open");
