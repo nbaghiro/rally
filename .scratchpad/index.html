@@ -6,7 +6,7 @@
 <title>Duels: design directions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Archivo:wdth,wght@125,800&family=Newsreader:opsz,wght@72,500&family=Inter+Tight:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Archivo:wdth,wght@125,800&family=Newsreader:opsz,wght@72,500&family=Inter+Tight:wght@700&family=Rubik:wght@700&family=Funnel+Display:wght@800&family=Saira:ital,wdth,wght@1,125,900&family=Outfit:wght@250&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #F5F6F8; --panel: #FFFFFF; --ink: #14161A; --muted: #646A76; --line: #E3E6EC; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +28,10 @@
   .intro .arch { font-size: 13px; color: var(--muted); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
   .intro .arch:hover { color: var(--ink); }
 
-  .rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 32px; }
+  .rail { padding: 0 32px; display: flex; flex-direction: column; gap: 28px; }
+  .group h2 { font-size: 13px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .group h2 span { font-weight: 400; color: var(--muted); }
+  .group .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; cursor: pointer; text-align: left; font: inherit; color: inherit; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; padding: 0; }
   .card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -16px rgba(20,22,26,.28); }
   .card.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 18px 40px -18px rgba(20,22,26,.4); }
@@ -58,7 +61,7 @@
   .keys { font-family: "Geist Mono", monospace; font-size: 11.5px; color: var(--muted); }
 
   @media (max-width: 1000px) {
-    .rail { grid-template-columns: 1fr; }
+    .group .cards { grid-template-columns: 1fr; }
     .intro { flex-direction: column; align-items: flex-start; }
     .keys { display: none; }
   }
@@ -87,8 +90,8 @@
 
 <section class="intro">
   <div>
-    <h1>Round 2: three directions</h1>
-    <p>Each has its own name, type, palette and layout logic, and each hero runs a live duel. Pick one to preview the marketing site and seven app screens below. Everything is drawn in HTML, CSS and SVG with Google Fonts.</p>
+    <h1>Seven directions to compare</h1>
+    <p>The three round 2 originals, two variations that take Sumu further from its hardware references, and two new directions. Each has its own name, type, palette and layout logic, and each hero runs a live duel. Pick one to preview the marketing site and seven app screens below. Everything is drawn in HTML, CSS and SVG with Google Fonts.</p>
   </div>
   <a class="arch" href="archive/round1/index.html">Round 1, archived
     <svg width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></a>
@@ -114,22 +117,41 @@
 
 <script>
   const dirs = [
-    { slug: "twosum", name: "Twosum", letter: "A", wm: `<span style="font-family:Archivo;font-stretch:125%;font-weight:800;letter-spacing:-.04em">twosum</span>`,
+    { group: 0, slug: "twosum", name: "Twosum", letter: "A", wm: `<span style="font-family:Archivo;font-stretch:125%;font-weight:800;letter-spacing:-.04em">twosum</span>`,
       line: "Live broadcast. Dark stage, blue for you and ember for them, wide display type and a versus layout with race lanes.",
       type: "Archivo Expanded · JetBrains Mono", colors: ["#07090F", "#4C7DFF", "#FF5B3A", "#3DDC97", "#F5C451"] },
-    { slug: "tenfold", name: "Tenfold", letter: "B", wm: `<span style="font-family:Newsreader;font-weight:500;letter-spacing:-.02em">Tenfold</span>`,
+    { group: 0, slug: "tenfold", name: "Tenfold", letter: "B", wm: `<span style="font-family:Newsreader;font-weight:500;letter-spacing:-.02em">Tenfold</span>`,
       line: "Games section. White pages, serif numerals, number tiles and hairline rules, laid out like a newspaper's puzzle page.",
       type: "Newsreader · Schibsted Grotesk", colors: ["#FFFFFF", "#15171A", "#E5432A", "#0F7A70", "#F4B52F"] },
-    { slug: "sumu", name: "Sumu", letter: "C", wm: `<span style="font-family:'Inter Tight';font-weight:700;letter-spacing:-.05em">sumu</span>`,
+    { group: 0, slug: "sumu", name: "Sumu", letter: "C", wm: `<span style="font-family:'Inter Tight';font-weight:700;letter-spacing:-.05em">sumu</span>`,
       line: "Pocket instrument. Aluminium greys, keycaps you press and dot-matrix displays, with signal orange for you.",
       type: "Inter Tight · Doto · IBM Plex Mono", colors: ["#E6E7EA", "#18191C", "#FF5A1F", "#FFFFFF", "#4BE38D"] },
+    { group: 1, slug: "plink", name: "Plink", letter: "D", wm: `<span style="font-family:Rubik;font-weight:700;letter-spacing:-.03em">plink</span>`,
+      line: "Sumu, softer. Cool white, squishy rounded keycaps with spring physics, rounded dot numerals on plum screens. Coral is you.",
+      type: "Rubik · Doto (rounded)", colors: ["#F5F6FA", "#FF6F59", "#4FA3F7", "#FFCB57", "#2B1A3F"] },
+    { group: 1, slug: "carry", name: "Carry", letter: "E", wm: `<span style="font-family:'Funnel Display';font-weight:800;letter-spacing:-.04em">carry</span>`,
+      line: "Sumu, bolder. One Klein blue field, white keycaps and huge numerals that roll like an odometer. Amber marks the opponent.",
+      type: "Funnel Display · Funnel Sans · Doto · Martian Mono", colors: ["#2233FF", "#0C1696", "#FFFFFF", "#0B0D2E", "#FFB020"] },
+    { group: 2, slug: "pounce", name: "Pounce", letter: "F", wm: `<span style="font-family:Saira;font-style:italic;font-stretch:125%;font-weight:900;letter-spacing:-.02em">POUNCE</span>`,
+      line: "Sporty and kinetic. White base, pink for you and electric blue for them, angled cuts, speed stripes and italic wide type.",
+      type: "Saira · DM Sans · DM Mono", colors: ["#FFFFFF", "#FF3D6E", "#2747FF", "#FFD23F", "#0D0F1A"] },
+    { group: 2, slug: "remainder", name: "Remainder", letter: "G", wm: `<span style="font-family:Outfit;font-weight:250;letter-spacing:-.02em">remainder</span>`,
+      line: "Calm focus. Soft sage, lavender and peach washes, frosted glass, thin numerals and a breathing ring timer.",
+      type: "Outfit · Figtree", colors: ["#F7F8FA", "#1D2230", "#6E5FD3", "#E58A67", "#5FA386"] },
   ];
+  const groups = [["Round 2 originals", "Twosum, Tenfold and Sumu"], ["Sumu variations", "Same tactile idea, pushed somewhere more ownable"], ["New directions", "Unlike anything above"]];
   const rail = document.getElementById("rail");
   const view = document.getElementById("view");
   const open = document.getElementById("open");
   const title = document.getElementById("stageTitle");
   let current = 0, page = "index";
 
+  const cols = groups.map(([t, sub]) => {
+    const g = document.createElement("div"); g.className = "group";
+    g.innerHTML = `<h2>${t} <span>${sub}</span></h2><div class="cards"></div>`;
+    rail.appendChild(g); return g.querySelector(".cards");
+  });
+  const cards = [];
   dirs.forEach((d, i) => {
     const b = document.createElement("button");
     b.className = "card";
@@ -140,8 +162,8 @@
         <p>${d.line}</p>
         <div class="foot"><div class="swatches">${d.colors.map(c => `<i style="background:${c}"></i>`).join("")}</div><span class="type">${d.type}</span></div>
       </div>`;
-    b.addEventListener("click", () => select(i));
-    rail.appendChild(b);
+    b.addEventListener("click", () => { select(i); document.querySelector(".stage").scrollIntoView({ behavior: "smooth" }); });
+    cols[d.group].appendChild(b); cards.push(b);
   });
 
   document.querySelectorAll("#seg button").forEach(btn => btn.addEventListener("click", () => { page = btn.dataset.view; render(); }));
@@ -149,7 +171,7 @@
   function select(i) { current = (i + dirs.length) % dirs.length; render(); }
   function render() {
     const d = dirs[current];
-    [...rail.children].forEach((c, i) => c.classList.toggle("on", i === current));
+    cards.forEach((c, i) => c.classList.toggle("on", i === current));
     document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.view === page));
     const url = `${d.slug}/${page}.html`;
     if (!view.src.endsWith(url)) view.src = url;

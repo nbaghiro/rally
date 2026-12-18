@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plink: live mental maths duels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..800&family=Doto:wght,ROND@400..900,0..100&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+
+  .nav { position: sticky; top: 14px; z-index: 40; margin-top: 14px; }
+  .nav .bar { max-width: 1160px; margin: 0 auto; height: 64px; display: flex; align-items: center; gap: 36px; padding: 0 12px 0 22px; border-radius: 99px; background: rgba(255,255,255,.82); backdrop-filter: blur(16px) saturate(160%); box-shadow: 0 0 0 1px rgba(42,33,64,.06), 0 14px 30px -20px rgba(42,33,64,.35); }
+  .nav .links { display: flex; gap: 26px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+  .nav .links a:hover { color: var(--coral-d); }
+  .nav .right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14.5px; font-weight: 500; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 26px; border-radius: 99px; font-weight: 600; font-size: 16px; transition: transform .3s var(--spring); }
+  .pill:hover { transform: translateY(-2px) scale(1.02); }
+  .pill:active { transform: translateY(3px) scale(.98); }
+  .pill.sm { height: 42px; padding: 0 18px; font-size: 14.5px; }
+
+  /* hero */
+  .hero { position: relative; padding: 72px 0 0; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; left: 50%; top: 360px; width: 1100px; height: 1100px; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, #FFFFFF 40%, rgba(255,255,255,0) 70%); }
+  .hero .head { position: relative; text-align: center; max-width: 880px; margin: 0 auto; }
+  .hero h1 { font-weight: 700; font-size: clamp(46px, 6.6vw, 94px); line-height: .98; letter-spacing: -.045em; margin-top: 18px; }
+  .hero h1 .c { color: var(--coral); }
+  .hero h1 .s { color: var(--sky); }
+  .hero .sub { font-size: 19.5px; line-height: 1.55; color: var(--ink-2); max-width: 620px; margin: 24px auto 0; }
+  .hero .ctas { display: flex; justify-content: center; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+  .hero .fine { font-size: 13.5px; color: var(--muted); margin-top: 14px; }
+
+  .stage { position: relative; height: 880px; margin-top: 56px; }
+  .stage .phone { position: absolute; left: 50%; top: 0; translate: -50% 0; z-index: 3; }
+  .fk { position: absolute; z-index: 2; font-size: 44px; width: 104px; height: 104px; border-radius: 32px; animation: bob 5s ease-in-out infinite; cursor: pointer; }
+  .fk:hover { animation: squish .5s var(--spring); }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) * -1)); } }
+  .fk.k1 { left: calc(50% - 470px); top: 60px; --r: -6deg; }
+  .fk.k2 { left: calc(50% - 400px); top: 330px; width: 84px; height: 84px; font-size: 36px; border-radius: 26px; animation-delay: -1.5s; --r: 5deg; }
+  .fk.k3 { left: calc(50% - 500px); top: 560px; width: 120px; height: 120px; font-size: 52px; border-radius: 36px; animation-delay: -3s; --r: -4deg; }
+  .fk.k4 { left: calc(50% + 370px); top: 40px; width: 88px; height: 88px; font-size: 38px; border-radius: 28px; animation-delay: -2.2s; --r: 6deg; }
+  .fk.k5 { left: calc(50% + 400px); top: 300px; width: 118px; height: 118px; font-size: 50px; border-radius: 36px; animation-delay: -.8s; --r: -5deg; }
+  .fk.k6 { left: calc(50% + 330px); top: 590px; animation-delay: -3.6s; --r: 4deg; }
+  .bubble { position: absolute; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px rgba(42,33,64,.06), 0 18px 34px -18px rgba(42,33,64,.4); }
+  .bubble .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; }
+  .bubble small { display: block; font-size: 12px; color: var(--muted); }
+  .bubble b { font-size: 15px; font-weight: 600; }
+  .bubble .sc { font-size: 34px; margin-left: 6px; min-width: 44px; text-align: center; }
+  .bubble.you { right: calc(50% + 232px); top: 150px; }
+  .bubble.you .av { background: var(--coral); }
+  .bubble.opp { left: calc(50% + 232px); top: 470px; }
+  .bubble.opp .av { background: var(--sky); }
+  .bubble .sc.bump { animation: pop .5s var(--spring); }
+  .bubble .sc { color: var(--ink); font-family: var(--dot); font-weight: 900; font-variation-settings: "ROND" 100; }
+
+  /* scroll scoreboard */
+  .score { position: fixed; left: 50%; bottom: 22px; translate: -50% 140%; z-index: 50; display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 10px; border-radius: 99px; background: var(--plum); color: #fff; box-shadow: 0 20px 40px -16px rgba(43,26,63,.6); transition: translate .6s var(--spring); }
+  .score.show { translate: -50% 0; }
+  .score .side { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.7); }
+  .score .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; }
+  .score .n { font-size: 26px; min-width: 32px; text-align: center; }
+  .score .mid { display: flex; flex-direction: column; gap: 4px; width: 180px; }
+  .score .mid .segs i { height: 5px; }
+  .score .lbl { font-size: 11px; color: rgba(255,255,255,.5); text-align: center; }
+
+  /* sections */
+  section.s { padding: 140px 0 0; }
+  .shead { text-align: center; max-width: 760px; margin: 0 auto; }
+  .shead .round { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px var(--line); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .shead .round i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: #fff; background: var(--coral); }
+  h2 { font-weight: 700; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.02; letter-spacing: -.04em; margin-top: 20px; }
+  .lede { font-size: 18.5px; line-height: 1.6; color: var(--ink-2); margin-top: 18px; }
+
+  /* path */
+  .path { position: relative; margin-top: 72px; height: 520px; }
+  .path svg.wave { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .path svg.wave path { stroke-dasharray: 2 14; stroke-linecap: round; animation: march 2s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -32; } }
+  .stop { position: absolute; width: 340px; text-align: center; }
+  .stop .ball { width: 200px; height: 200px; border-radius: 50%; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px rgba(42,33,64,.06), 0 30px 50px -30px rgba(42,33,64,.45); display: grid; place-items: center; position: relative; }
+  .stop .t { display: inline-block; margin-top: 22px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: #fff; border-radius: 99px; padding: 4px 10px; box-shadow: 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; }
+  .stop h3 { font-weight: 650; font-size: 23px; letter-spacing: -.03em; margin-top: 12px; }
+  .stop p { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+  .stop.a { left: 0; top: 20px; } .stop.b { left: 50%; translate: -50% 0; top: 150px; } .stop.c { right: 0; top: 0; }
+  .orbit { position: absolute; inset: 22px; border-radius: 50%; border: 2px dashed var(--line-2); animation: spin 18s linear infinite; }
+  .orbit i { position: absolute; width: 22px; height: 22px; border-radius: 50%; top: -11px; left: 50%; translate: -50% 0; background: var(--sky); box-shadow: 0 0 0 4px #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .meav { width: 64px; height: 64px; border-radius: 50%; background: var(--coral); color: #fff; font-weight: 700; font-size: 20px; display: grid; place-items: center; box-shadow: 0 0 0 8px var(--coral-t); }
+  .race { display: flex; flex-direction: column; gap: 10px; width: 130px; }
+  .race span { height: 14px; border-radius: 99px; background: var(--base); position: relative; overflow: hidden; }
+  .race span i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; animation: fill 3.4s var(--spring) infinite; }
+  .race span:first-child i { background: var(--coral); --w: 65%; }
+  .race span:last-child i { background: var(--sky); --w: 55%; animation-delay: .3s; }
+  @keyframes fill { 0% { width: 8%; } 60%, 100% { width: var(--w); } }
+  .gain { font-size: 58px; color: var(--mint); text-shadow: none; }
+
+  /* modes */
+  .tabs { display: flex; justify-content: center; margin-top: 44px; }
+  .tabs .seg { display: inline-flex; gap: 4px; padding: 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 12px 24px -18px rgba(42,33,64,.4); }
+  .tabs button { border: 0; background: none; height: 46px; padding: 0 24px; border-radius: 99px; font-weight: 600; font-size: 15.5px; color: var(--ink-2); cursor: pointer; transition: background .3s, color .3s; }
+  .tabs button.on { background: var(--ink); color: #fff; }
+  .modecard { margin-top: 28px; background: #fff; border-radius: 44px; padding: 20px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; box-shadow: 0 0 0 1px rgba(42,33,64,.05), 0 40px 70px -50px rgba(42,33,64,.5); }
+  .modecard .screen-d { height: 400px; border-radius: 32px; display: grid; place-items: center; }
+  .mpanel { display: none; }
+  .mpanel.on { display: block; animation: rise .5s var(--spring); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .mviz { display: none; place-items: center; text-align: center; }
+  .mviz.on { display: grid; animation: rise .5s var(--spring); }
+  .mtext { padding: 20px 28px 20px 0; }
+  .mtext h3 { font-weight: 700; font-size: 44px; letter-spacing: -.045em; }
+  .mtext p { font-size: 17px; line-height: 1.6; color: var(--ink-2); margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .chip { height: 38px; padding: 0 16px; border-radius: 99px; background: var(--base); display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .chip b { font-weight: 650; }
+  .sp-q { font-size: 92px; }
+  .sp-a { font-size: 44px; margin-top: 18px; }
+  .mtiles { display: flex; gap: 10px; margin-top: 26px; justify-content: center; }
+  .mtiles .key { width: 60px; height: 60px; border-radius: 20px; font-size: 21px; }
+  .flash { position: relative; width: 200px; height: 120px; }
+  .flash span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 104px; opacity: 0; animation: fl 4.8s infinite; }
+  .flash span:nth-child(2) { animation-delay: 1.2s; } .flash span:nth-child(3) { animation-delay: 2.4s; } .flash span:nth-child(4) { animation-delay: 3.6s; }
+  @keyframes fl { 0% { opacity: 0; transform: scale(.6); } 6%, 18% { opacity: 1; transform: scale(1); } 25%, 100% { opacity: 0; transform: scale(1.1); } }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .wide { background: #fff; border-radius: 99px; padding: 18px 18px 18px 36px; display: flex; align-items: center; gap: 20px; box-shadow: 0 0 0 1px rgba(42,33,64,.05); }
+  .wide h3 { font-weight: 650; font-size: 19px; letter-spacing: -.025em; }
+  .wide p { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; margin-top: 3px; }
+  .wide .end { margin-left: auto; flex: none; }
+  .gs { display: grid; grid-template-columns: repeat(5, 14px); gap: 4px; padding: 14px; border-radius: 26px; background: var(--plum); }
+  .gs i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.12); }
+  .gs i.c { background: var(--coral); } .gs i.s { background: var(--sky); } .gs i.b { background: var(--butter); }
+  .code { display: flex; gap: 5px; }
+  .code .key { width: 38px; height: 46px; border-radius: 14px; font-size: 17px; font-weight: 700; }
+
+  /* climb */
+  .climb { margin-top: 64px; background: #fff; border-radius: 44px; padding: 44px 44px 36px; box-shadow: 0 0 0 1px rgba(42,33,64,.05), 0 40px 70px -50px rgba(42,33,64,.5); }
+  .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: end; height: 300px; }
+  .stp { border-radius: 26px 26px 14px 14px; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+  .stp b { font-weight: 650; font-size: 16px; }
+  .stp small { font-size: 12.5px; opacity: .75; margin-top: 2px; }
+  .stp .tok { position: absolute; left: 50%; top: -76px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 6px; animation: hop 2.6s var(--spring) infinite; }
+  .stp .tok span { width: 46px; height: 46px; border-radius: 50%; background: var(--coral); color: #fff; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 5px #fff, 0 10px 18px -6px rgba(229,83,62,.6); }
+  .stp .tok em { font-style: normal; font-size: 12px; font-weight: 600; background: var(--ink); color: #fff; padding: 2px 8px; border-radius: 99px; }
+  @keyframes hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-12px); } }
+  .sum { display: flex; align-items: center; gap: 14px; justify-content: center; margin-top: 44px; flex-wrap: wrap; }
+  .sum .key { height: 76px; padding: 0 22px; border-radius: 24px; font-size: 32px; font-weight: 650; }
+  .sum .op { font-size: 30px; color: var(--muted); }
+  .sumcap { display: flex; justify-content: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .lgrid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 16px; margin-top: 16px; }
+  .lcard { background: #fff; border-radius: 36px; padding: 32px; box-shadow: 0 0 0 1px rgba(42,33,64,.05); }
+  .lcard.big { display: flex; flex-direction: column; justify-content: space-between; background: var(--butter-t); }
+  .lcard.big .lbig { color: #C48A12; }
+  .lcard h3 { font-weight: 700; font-size: 28px; letter-spacing: -.035em; line-height: 1.1; }
+  .lcard p { font-size: 16px; line-height: 1.6; color: var(--ink-2); margin-top: 12px; }
+  .lbig { font-size: 130px; color: var(--ink); text-shadow: none; margin-bottom: 20px; }
+  .lrows { display: flex; flex-direction: column; gap: 6px; }
+  .lr { display: grid; grid-template-columns: 28px 34px 1fr auto; gap: 12px; align-items: center; height: 46px; padding: 0 14px; border-radius: 99px; font-size: 15px; }
+  .lr:nth-child(odd) { background: var(--base); }
+  .lr .p { font-weight: 600; color: var(--muted); font-size: 13px; }
+  .lr .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #fff; }
+  .lr b { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .lr.me { background: var(--coral-t) !important; box-shadow: inset 0 0 0 2px var(--coral); }
+  .promo { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; color: var(--mint); padding: 4px 14px; }
+  .promo::after { content: ""; flex: 1; height: 0; border-top: 2.5px dotted var(--mint); }
+
+  /* fair */
+  .fair { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px; }
+  .fc { background: #fff; border-radius: 36px; padding: 30px 26px; box-shadow: 0 0 0 1px rgba(42,33,64,.05); transition: transform .4s var(--spring); }
+  .fc:hover { transform: translateY(-6px) rotate(-1deg); }
+  .fc .ic { width: 60px; height: 60px; border-radius: 22px; display: grid; place-items: center; }
+  .fc h3 { font-weight: 650; font-size: 19px; letter-spacing: -.025em; margin-top: 22px; }
+  .fc p { font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 8px; }
+
+  /* pricing */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
+  .plan { background: #fff; border-radius: 44px; padding: 40px; display: flex; flex-direction: column; box-shadow: 0 0 0 1px rgba(42,33,64,.05); }
+  .plan.pro { background: linear-gradient(160deg, #FF8470 0%, var(--coral) 45%, #F45A7A 100%); color: #fff; box-shadow: 0 40px 70px -40px rgba(229,83,62,.7); }
+  .plan .top { display: flex; justify-content: space-between; align-items: center; }
+  .plan .top b { font-weight: 700; font-size: 26px; letter-spacing: -.035em; }
+  .plan .pr { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; }
+  .plan .pr .a { font-weight: 700; font-size: 72px; letter-spacing: -.05em; line-height: 1; }
+  .plan .pr span { font-size: 15px; opacity: .7; }
+  .plan .d { font-size: 15.5px; line-height: 1.55; margin-top: 10px; color: var(--ink-2); min-height: 48px; }
+  .plan.pro .d { color: rgba(255,255,255,.88); }
+  .plan ul { list-style: none; margin-top: 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .plan li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 15.5px; line-height: 1.45; }
+  .plan li::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--base) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='m6 10.3 2.6 2.5L14 7.4' stroke='%23FF6F59' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .plan.pro li::before { background: rgba(255,255,255,.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='m6 10.3 2.6 2.5L14 7.4' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .plan .pill { margin-top: 30px; }
+  .bill { display: inline-flex; padding: 4px; border-radius: 99px; background: rgba(255,255,255,.2); font-size: 13.5px; }
+  .bill button { border: 0; background: none; height: 32px; padding: 0 14px; border-radius: 99px; color: rgba(255,255,255,.85); cursor: pointer; font-weight: 500; }
+  .bill button.on { background: #fff; color: var(--coral-d); }
+  .pnote { text-align: center; font-size: 14.5px; color: var(--muted); margin-top: 22px; }
+
+  /* download */
+  .dl { margin-top: 140px; }
+  .dl .box { position: relative; border-radius: 56px; background: radial-gradient(120% 140% at 80% 0%, var(--plum-2), var(--plum) 60%); color: #fff; padding: 84px 72px; overflow: hidden; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+  .dl h2 { margin-top: 0; }
+  .dl p { font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.75); margin-top: 18px; max-width: 500px; }
+  .badges { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 10px; height: 58px; padding: 0 24px 0 20px; border-radius: 99px; background: #fff; color: var(--ink); }
+  .badge small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.1; }
+  .badge b { display: block; font-size: 18px; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; }
+  .pad3 { display: grid; grid-template-columns: repeat(3, 96px); gap: 14px; justify-content: center; }
+  .pad3 .key { height: 96px; border-radius: 30px; font-size: 38px; animation: bob 4.5s ease-in-out infinite; }
+  .pad3 .key:nth-child(2) { animation-delay: -1s; } .pad3 .key:nth-child(3) { animation-delay: -2s; } .pad3 .key:nth-child(4) { animation-delay: -3s; } .pad3 .key:nth-child(5) { animation-delay: -.5s; } .pad3 .key:nth-child(6) { animation-delay: -2.5s; }
+  .pad3 .go { grid-column: span 3; height: 84px; border-radius: 99px; font-size: 20px; font-weight: 650; display: flex; gap: 12px; animation: none !important; }
+
+  footer { padding: 72px 0 110px; }
+  footer .top { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 32px; }
+  footer h5 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+  footer ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--ink-2); }
+  footer .about { font-size: 15px; color: var(--ink-2); line-height: 1.6; margin-top: 14px; max-width: 300px; }
+  footer .bot { display: flex; justify-content: space-between; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(24px) scale(.98); transition: opacity .7s ease, transform .8s var(--spring); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1120px) {
+    .fk.k1, .fk.k3, .fk.k4, .fk.k6 { display: none; }
+    .fk.k2 { left: calc(50% - 330px); } .fk.k5 { left: calc(50% + 230px); }
+    .bubble.you { right: auto; left: 20px; top: 90px; } .bubble.opp { left: auto; right: 20px; top: 560px; }
+    .path { height: auto; display: flex; flex-direction: column; gap: 48px; align-items: center; }
+    .path svg.wave { display: none; }
+    .stop { position: static; translate: none !important; }
+    .modecard, .lgrid, .two, .plans, .dl .box { grid-template-columns: 1fr; }
+    .mtext { padding: 4px 16px 16px; }
+    .fair { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .nav { top: 10px; margin: 10px 12px 0; }
+    .nav .bar { padding: 0 8px 0 18px; height: 58px; }
+    .nav .links, .nav .right .si { display: none; }
+    .hero { padding-top: 48px; }
+    .hero .sub { font-size: 17px; }
+    .hero .ctas .pill { width: 100%; }
+    .stage { height: 720px; margin-top: 40px; }
+    .stage .phone { zoom: .82; }
+    .fk.k2, .fk.k5 { display: none; }
+    .bubble { display: none; }
+    .bubble .av { width: 30px; height: 30px; font-size: 11px; }
+    .bubble .sc { font-size: 24px; min-width: 30px; }
+    .bubble small { display: none; }
+    .bubble.you { left: 4px; top: 40px; } .bubble.opp { right: 4px; top: 470px; }
+    section.s { padding-top: 96px; }
+    .tabs button { padding: 0 16px; font-size: 14.5px; }
+    .modecard { border-radius: 32px; padding: 12px; gap: 16px; }
+    .modecard .screen-d { height: 300px; border-radius: 24px; }
+    .sp-q { font-size: 68px; }
+    .mtext h3 { font-size: 34px; }
+    .wide { border-radius: 30px; flex-direction: column; align-items: flex-start; padding: 24px; }
+    .wide .end { margin-left: 0; }
+    .climb { padding: 28px 16px 24px; border-radius: 32px; }
+    .steps { height: 230px; gap: 5px; margin-top: 60px; }
+    .stp { padding: 8px 4px; border-radius: 16px 16px 10px 10px; align-items: center; }
+    .stp b { font-size: 10.5px; } .stp small { display: none; }
+    .stp .tok { top: -64px; } .stp .tok span { width: 36px; height: 36px; font-size: 12px; box-shadow: 0 0 0 3px #fff; }
+    .hero h1 { font-size: 42px; }
+    .sum .key { height: 58px; padding: 0 14px; font-size: 24px; border-radius: 18px; }
+    .sum { gap: 8px; }
+    .lbig { font-size: 96px; }
+    .lcard { padding: 24px 18px; border-radius: 30px; }
+    .fair { grid-template-columns: 1fr; }
+    .plan { padding: 28px 22px; border-radius: 32px; }
+    .dl .box { padding: 48px 24px; border-radius: 36px; }
+    .pad3 { grid-template-columns: repeat(3, 76px); }
+    .pad3 .key { height: 76px; font-size: 30px; border-radius: 24px; }
+    .score .mid { width: 110px; }
+    .score .side .nm { display: none; }
+    footer .top { grid-template-columns: 1fr 1fr; }
+    footer .top > div:first-child { grid-column: 1 / -1; }
+    footer .bot { flex-direction: column; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="review-bar"><a href="../index.html">← All directions</a><span class="sep"></span><span>Direction D · Plink</span><div class="seg"><a class="on" href="index.html">Site</a><a href="app.html">App screens</a></div></div>
+
+<header class="nav">
+  <div class="bar">
+    <a class="logo" href="#"><span class="mk"></span>plink</a>
+    <nav class="links"><a href="#how">How it works</a><a href="#modes">Modes</a><a href="#ratings">Ratings</a><a href="#fair">Fair play</a><a href="#pricing">Pricing</a></nav>
+    <div class="right"><a class="si" href="#">Sign in</a><a class="key c pill sm" href="#download">Get the app</a></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Live 1v1 mental maths</span>
+      <h1>Quick maths duels, <span class="c">you</span> against <span class="s">someone real</span></h1>
+      <p class="sub">You and another player answer the same arithmetic questions at the same time. The first to 20 correct answers wins. Each duel takes about 90 seconds and moves your rating.</p>
+      <div class="ctas">
+        <a class="key c pill" href="#download">Play a duel in your browser</a>
+        <a class="key pill" href="#download">Get the app</a>
+      </div>
+      <p class="fine">Your first duel needs no account.</p>
+    </div>
+  </div>
+  <div class="stage">
+    <span class="key fk k1">7</span>
+    <span class="key b fk k2">×</span>
+    <span class="key s fk k3">4</span>
+    <span class="key p fk k4">+</span>
+    <span class="key fk k5">9</span>
+    <span class="key c fk k6">=</span>
+
+    <div class="bubble you"><span class="av">AO</span><div><b>You</b><small>1412</small></div><span class="sc" id="bYou">12</span></div>
+    <div class="bubble opp"><span class="av">MK</span><div><b>maya_k</b><small>1418</small></div><span class="sc" id="bOpp">10</span></div>
+
+    <div class="phone"><div class="screen pl-app">
+      <div class="island"></div><div class="sb"></div>
+      <div class="duel">
+        <div class="d-top"><span>Sprint · rated</span><span class="tm"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 5v2.6l1.6 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span id="hTimer">0:52</span></span><span>Resign</span></div>
+        <div class="screen-d d-disp">
+          <div class="d-score">
+            <div class="who you"><span class="av">AO</span><span class="dt co n" id="hYou">12</span></div>
+            <div class="mid">to 20</div>
+            <div class="who opp"><span class="dt sk n" id="hOpp">10</span><span class="av">MK</span></div>
+          </div>
+          <div class="lanes"><div class="segs you" id="hSegYou"></div><div class="segs opp" id="hSegOpp"></div></div>
+          <div class="d-q">
+            <div class="dt d-expr" id="hExpr">47×6</div>
+            <div class="dt d-ans"><span id="hAns"></span><i class="caret"></i></div>
+            <div class="d-hint">Submits when correct</div>
+          </div>
+        </div>
+        <div class="d-feed"><span class="d-combo" id="hCombo"><span class="bub" id="hBub">3</span><span id="hComboT">3 in a row</span></span><span class="d-last" id="hLast">36+58=94 · 1.1s</span></div>
+        <div class="d-pad" id="hPad">
+          <button class="key">1</button><button class="key">2</button><button class="key">3</button><button class="key">4</button><button class="key">5</button><button class="key">6</button><button class="key">7</button><button class="key">8</button><button class="key">9</button>
+          <button class="key fn">−</button><button class="key">0</button><button class="key p fn" style="color:#fff"><svg width="22" height="16" viewBox="0 0 22 16"><path d="M7 1.5h12a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H7L1.5 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m10 5.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <div class="home"></div>
+    </div></div>
+  </div>
+</section>
+
+<div class="score" id="score" aria-hidden="true">
+  <div class="side"><span class="av" style="background:var(--coral)">AO</span><span class="nm">You</span><span class="dt co n" id="sYou">0</span></div>
+  <div class="mid"><div class="segs you" id="sSegYou"></div><div class="segs opp" id="sSegOpp"></div><span class="lbl">Scroll to play</span></div>
+  <div class="side"><span class="dt sk n" id="sOpp">0</span><span class="nm">maya_k</span><span class="av" style="background:var(--sky)">MK</span></div>
+</div>
+
+<section class="s" id="how">
+  <div class="wrap">
+    <div class="shead"><span class="round"><i>1</i>How it works</span><h2>A duel from start to finish</h2><p class="lede">Every duel follows the same three steps. Typical timings for a Sprint duel near 1400 are shown under each one.</p></div>
+    <div class="path">
+      <svg class="wave" viewBox="0 0 1160 520" preserveAspectRatio="none"><path d="M170 120 C 360 120, 400 260, 580 250 S 820 100, 990 100" fill="none" stroke="#D9D6E4" stroke-width="4"/></svg>
+      <div class="stop a reveal">
+        <div class="ball"><div class="orbit"><i></i></div><span class="meav">AO</span></div>
+        <span class="t">0:00</span>
+        <h3>Matched near your rating</h3>
+        <p>Plink looks for someone close to your rating and widens the range every few seconds. After 8 seconds you can play a ghost, a labelled recording of a real player's run.</p>
+      </div>
+      <div class="stop b reveal">
+        <div class="ball"><div class="race"><span><i></i></span><span><i></i></span></div></div>
+        <span class="t">0:04</span>
+        <h3>The same questions, live</h3>
+        <p>The keypad submits as soon as your answer is right. A wrong answer locks it for one second. You see their progress and they see yours.</p>
+      </div>
+      <div class="stop c reveal">
+        <div class="ball"><span class="dt gain">+15</span></div>
+        <span class="t">1:34</span>
+        <h3>See where the time went</h3>
+        <p>Your rating change with the maths behind it, time per question for both of you, and the question type that slowed you down.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="modes">
+  <div class="wrap">
+    <div class="shead"><span class="round"><i style="background:var(--sky)">2</i>Modes</span><h2>Three duel modes, each with its own rating</h2><p class="lede">Being quick at Sprint doesn't make you strong at Reach, so every mode keeps a separate rating and division.</p></div>
+    <div class="tabs"><div class="seg" id="mtabs"><button class="on" data-m="0">Sprint</button><button data-m="1">Reach</button><button data-m="2">Recall</button></div></div>
+    <div class="modecard reveal">
+      <div class="screen-d">
+        <div class="mviz on"><div><div class="dt sp-q">47×6</div><div class="dt co sp-a">= 28_</div></div></div>
+        <div class="mviz"><div><div class="dt bu" style="font-size:104px">467</div><div class="mtiles"><span class="key c">75</span><span class="key c">6</span><span class="key">25</span><span class="key">8</span><span class="key">3</span></div></div></div>
+        <div class="mviz"><div class="flash"><span class="dt sk">17</span><span class="dt sk">8</span><span class="dt sk">34</span><span class="dt sk">9</span></div></div>
+      </div>
+      <div class="mtext">
+        <div class="mpanel on"><h3>Sprint</h3><p>Addition, subtraction, multiplication and division, scaled to both players' ratings. The first to 20 correct answers wins, or the higher count after 90 seconds.</p><div class="chips"><span class="chip"><b>90</b> seconds</span><span class="chip">First to <b>20</b></span><span class="chip"><b>1 s</b> lock on a wrong answer</span></div></div>
+        <div class="mpanel"><h3>Reach</h3><p>Five numbers and a target. Combine them with + − × ÷ to hit the target exactly, using each number once. The first valid answer takes the round.</p><div class="chips"><span class="chip">Best of <b>5</b> rounds</span><span class="chip"><b>40 s</b> per round</span><span class="chip">Closest wins if nobody hits it</span></div></div>
+        <div class="mpanel"><h3>Recall</h3><p>Numbers flash one at a time and you type their sum. Each round adds a number and speeds up, until one player misses.</p><div class="chips"><span class="chip">Sudden death</span><span class="chip">17 + 8 + 34 + 9 = <b>68</b></span></div></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="wide reveal"><div><h3>The daily puzzle</h3><p>One Reach puzzle a day, the same for everyone, plus five Sprint questions. Share your path as a grid without giving the answer away.</p></div><div class="end gs"><i class="c"></i><i class="c"></i><i class="b"></i><i></i><i></i><i class="c"></i><i class="s"></i><i class="c"></i><i class="b"></i><i></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="b"></i><i class="b"></i></div></div>
+      <div class="wide reveal"><div><h3>Friend rooms</h3><p>Share a six-letter code. The host picks the mode, length and whether it's rated.</p></div><div class="end code"><span class="key">K</span><span class="key">Q</span><span class="key">7</span><span class="key">M</span><span class="key">2</span><span class="key c">P</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="ratings">
+  <div class="wrap">
+    <div class="shead"><span class="round"><i style="background:var(--butter);color:#5C3D00">3</i>Ratings and leagues</span><h2>Climb at your own pace, and see the maths</h2><p class="lede">Each mode uses Glicko-2, starting at 1200. Your first ten duels move it quickly and it shows a ? until then. Ghost duels count for half.</p></div>
+    <div class="climb reveal">
+      <div class="steps">
+        <div class="stp" style="height:28%;background:#F6E1D6;color:#7A3A1C"><b>Copper</b><small>Under 1000</small></div>
+        <div class="stp" style="height:40%;background:#F2DCC6;color:#6E4520"><b>Bronze</b><small>1000+</small></div>
+        <div class="stp" style="height:52%;background:#ECEBF1;color:#4E4766"><b>Silver</b><small>1200+</small></div>
+        <div class="stp" style="height:64%;background:var(--butter);color:#5C3D00"><div class="tok"><em>1427</em><span>AO</span></div><b>Gold</b><small>1400+</small></div>
+        <div class="stp" style="height:78%;background:#DDE6F3;color:#2E4A70"><b>Platinum</b><small>1600+</small></div>
+        <div class="stp" style="height:92%;background:var(--sky-t);color:#1F5E9E"><b>Diamond</b><small>1800+</small></div>
+      </div>
+      <div class="sum"><span class="key">1412</span><span class="op">+</span><span class="key c">15</span><span class="op">=</span><span class="key b">1427</span></div>
+      <div class="sumcap"><span class="chip">Opponent <b>1418</b></span><span class="chip">Expected score <b>0.46</b></span><span class="chip">Result <b>win, 20–16</b></span><span class="chip">Deviation <b>58 → 55</b></span></div>
+    </div>
+    <div class="lgrid">
+      <div class="lcard big reveal"><div class="dt lbig">30</div><div><h3>A weekly league of 30 players near your level</h3><p>Duels and the daily earn league points. On Sunday night the top seven move up a division and the bottom five move down.</p></div></div>
+      <div class="lcard reveal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="font-size:22px">Gold league, week 51</h3><span class="chip">Ends Sunday 21:00</span></div>
+        <div class="lrows">
+          <div class="lr"><span class="p">1</span><span class="av" style="background:#8B6CF0">HT</span><span>haruto</span><b>612</b></div>
+          <div class="lr"><span class="p">2</span><span class="av" style="background:#22B39A">PV</span><span>priya.v</span><b>580</b></div>
+          <div class="lr"><span class="p">3</span><span class="av" style="background:#F0884A">TR</span><span>tomasz.r</span><b>551</b></div>
+          <div class="lr"><span class="p">4</span><span class="av" style="background:#4FA3F7">LM</span><span>lena.m</span><b>530</b></div>
+          <div class="lr me"><span class="p" style="color:var(--coral-d)">5</span><span class="av" style="background:var(--coral)">AO</span><span>amara_o, you</span><b>514</b></div>
+          <div class="lr"><span class="p">6</span><span class="av" style="background:#E5628A">SO</span><span>sam_okafor</span><b>498</b></div>
+          <div class="lr"><span class="p">7</span><span class="av" style="background:#A77BE0">NR</span><span>noor.r</span><b>471</b></div>
+          <div class="promo">Promotion to Platinum</div>
+          <div class="lr"><span class="p">8</span><span class="av" style="background:#3CB57A">DO</span><span>devon_ok</span><b>466</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="fair">
+  <div class="wrap">
+    <div class="shead"><span class="round"><i style="background:var(--mint)">4</i>Fair play</span><h2>The same rules for everyone</h2></div>
+    <div class="fair">
+      <div class="fc reveal"><span class="ic" style="background:var(--coral-t)"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#FF6F59" stroke="#FF6F59" stroke-width="2" stroke-linejoin="round"/></svg></span><h3>Play before you sign up</h3><p>Your first duel runs without an account or payment. Create an account afterwards if you want to keep the rating.</p></div>
+      <div class="fc reveal"><span class="ic" style="background:var(--sky-t)"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#2F86DE" stroke-width="2.2" stroke-linejoin="round"><path d="M5 22V12a8 8 0 0 1 16 0v10l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2z"/><circle cx="10" cy="12" r="1" fill="#2F86DE"/><circle cx="16" cy="12" r="1" fill="#2F86DE"/></svg></span><h3>Ghosts are labelled</h3><p>When the queue is quiet you may play a recording of a real player's run. It says so on screen and counts for half the rating change.</p></div>
+      <div class="fc reveal"><span class="ic" style="background:var(--butter-t)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C48A12" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m6 18 12-12"/></svg></span><h3>Nothing rated is for sale</h3><p>No paid streak freezes, boosts or skips. Freezes are earned by playing, and Pro never changes a rating.</p></div>
+      <div class="fc reveal"><span class="ic" style="background:#DFF6EC"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F9E6E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 5 6v5.5c0 4.5 3 8 7 9.5 4-1.5 7-5 7-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><h3>Checks run on the server</h3><p>Game state lives on our servers and solve times are checked for plausibility. A person reviews reports before any ban.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="pricing">
+  <div class="wrap">
+    <div class="shead"><span class="round"><i style="background:var(--ink)">5</i>Pricing</span><h2>Free to play, with Pro for practice</h2><p class="lede">Every duel mode, the daily and leagues are free with no daily limit. Pro adds history, analysis and practice plans.</p></div>
+    <div class="plans">
+      <div class="plan reveal">
+        <div class="top"><b>Free</b></div>
+        <div class="pr"><span class="a">$0</span><span>always</span></div>
+        <p class="d">Everything you need to play and climb.</p>
+        <ul><li>Sprint, Reach and Recall, rated and unrated, with no limit</li><li>The daily puzzle and the weekly league</li><li>Friends, and rooms for up to 4 players</li><li>Result screen with time per question and the rating maths</li><li>Streak freezes, earned by playing</li></ul>
+        <a class="key pill" href="#download">Play now</a>
+      </div>
+      <div class="plan pro reveal">
+        <div class="top"><b>Pro</b><div class="bill" id="bill"><button class="on" data-p="m">Monthly</button><button data-p="y">Yearly</button></div></div>
+        <div class="pr"><span class="a" id="amt">$5.99</span><span id="per">per month</span></div>
+        <p class="d">7-day free trial, started from inside the app when you choose. Cancel in your store settings.</p>
+        <ul><li>Full duel history with trends per question type</li><li>Practice plans built from your slowest question types</li><li>The archive of every past daily</li><li>Rooms for up to 8 players with custom settings</li><li>Profile themes</li></ul>
+        <a class="key pill" href="#download" style="color:var(--coral-d)">Start in the app</a>
+      </div>
+    </div>
+    <p class="pnote">No ads on either plan. Nothing that affects a rating is for sale.</p>
+  </div>
+</section>
+
+<section class="dl" id="download">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <h2>Play your first duel</h2>
+        <p>Plink is on iPhone and Android. Your first duel also runs in the browser, and you only need an account to keep the rating.</p>
+        <div class="badges">
+          <a class="badge" href="#"><svg width="24" height="24" viewBox="0 0 24 24" fill="#2A2140"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+          <a class="badge" href="#"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M1.2.6 12.4 12 1.2 23.4c-.4-.2-.7-.7-.7-1.3V1.9c0-.6.3-1.1.7-1.3z" fill="#2FBEFF"/><path d="M16 8.3 12.4 12 1.2.6c.2-.1.6-.1.9.1z" fill="#3DDC84"/><path d="M16 15.7 2.1 23.3c-.3.2-.7.2-.9.1L12.4 12z" fill="#FF3D57"/><path d="m16 8.3 4.2 2.4c1 .6 1 2 0 2.6L16 15.7 12.4 12z" fill="#FFC928"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
+        </div>
+      </div>
+      <div class="pad3">
+        <span class="key">4</span><span class="key b">6</span><span class="key">7</span>
+        <a class="key c go" href="#">Play in your browser <svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3.5v11L14.5 9z" fill="currentColor"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><a class="logo" href="#"><span class="mk"></span>plink</a><p class="about">Live mental-maths duels with a rating for each mode, a daily puzzle and weekly leagues.</p></div>
+      <div><h5>Product</h5><ul><li>Modes</li><li>Daily puzzle</li><li>Leagues</li><li>Pricing</li></ul></div>
+      <div><h5>Company</h5><ul><li>About</li><li>Fair play policy</li><li>Contact</li></ul></div>
+      <div><h5>Legal</h5><ul><li>Terms</li><li>Privacy</li><li>Community rules</li></ul></div>
+    </div>
+    <div class="bot"><span>© 2026 Plink</span><span>Players and results on this page are examples.</span></div>
+  </div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  // modes tabs
+  const tabs = [...document.querySelectorAll("#mtabs button")];
+  const show = i => {
+    tabs.forEach((b, j) => b.classList.toggle("on", j === i));
+    document.querySelectorAll(".mviz").forEach((el, j) => el.classList.toggle("on", j === i));
+    document.querySelectorAll(".mpanel").forEach((el, j) => el.classList.toggle("on", j === i));
+  };
+  tabs.forEach((b, i) => b.onclick = () => show(i));
+
+  document.querySelectorAll("#bill button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#bill button").forEach(x => x.classList.toggle("on", x === b));
+    const y = b.dataset.p === "y";
+    $("amt").textContent = y ? "$39.99" : "$5.99";
+    $("per").textContent = y ? "per year, about $3.33 a month" : "per month";
+  });
+
+  // hero duel, mirrored into the floating bubbles
+  let lastY = 12, lastO = 10;
+  PL.runDuel({
+    expr: "hExpr", ans: "hAns", you: "hYou", opp: "hOpp", segYou: "hSegYou", segOpp: "hSegOpp",
+    timer: "hTimer", combo: "hComboT", comboEl: "hCombo", last: "hLast", pad: "hPad",
+    onDraw: ({ you, opp, combo }) => {
+      $("hBub").textContent = combo;
+      const bump = (el, v, prev) => { el.textContent = v; if (v > prev) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } };
+      bump($("bYou"), you, lastY); bump($("bOpp"), opp, lastO); lastY = you; lastO = opp;
+    }
+  });
+
+  // scoreboard that plays as you scroll
+  const score = $("score");
+  let sy = -1;
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, (scrollY - 700) / (max - 900)));
+    score.classList.toggle("show", scrollY > 900);
+    const you = Math.round(p * 20), opp = Math.min(19, Math.round(p * 17));
+    if (you !== sy) {
+      sy = you;
+      $("sYou").textContent = you; $("sOpp").textContent = opp;
+      PL.segs("sSegYou", you); PL.segs("sSegOpp", opp);
+      score.querySelector(".lbl").textContent = you >= 20 ? "You won 20–17" : "Scroll to play";
+    }
+  };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
