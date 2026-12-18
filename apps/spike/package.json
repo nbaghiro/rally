@@ -1,0 +1,23 @@
+{
+    "name": "spike",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "node scripts/dev.ts",
+        "typecheck": "tsc && tsc -p tsconfig.node.json",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@neon/auth": "0.8.2",
+        "@rally/db": "workspace:*",
+        "jose": "^6.3.1"
+    },
+    "devDependencies": {
+        "@cloudflare/workers-types": "^5.20261217.1",
+        "@types/node": "^26.0.0",
+        "typescript": "catalog:",
+        "vitest": "catalog:",
+        "wrangler": "^4.176.0"
+    }
+}

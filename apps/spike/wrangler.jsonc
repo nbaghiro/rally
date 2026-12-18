@@ -1,0 +1,48 @@
+// A throwaway Worker for the spikes in .docs/decisions.md, kept apart from the real Worker so none
+// of it reaches the deployed bundle. Locally it runs on 9512 with the inspector on 9513. On staging
+// it is deployed once by hand (see the waiting checks in decisions.md) and deleted afterwards.
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "rally-spike",
+    "main": "src/index.ts",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": ["nodejs_compat"],
+    "send_metrics": false,
+    "dev": {
+        "ip": "127.0.0.1",
+        "port": 9512,
+        "inspector_port": 9513,
+        "local_protocol": "http",
+    },
+    "vars": { "SPIKE_ENV": "local" },
+    "durable_objects": {
+        "bindings": [
+            { "name": "PLAIN_DUEL", "class_name": "PlainDuel" },
+            { "name": "ALARM_DUEL", "class_name": "AlarmDuel" },
+            { "name": "PROBE", "class_name": "Probe" },
+        ],
+    },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PlainDuel", "AlarmDuel", "Probe"] }],
+    "hyperdrive": [
+        {
+            "binding": "HYPERDRIVE",
+            "id": "00000000000000000000000000000000",
+            "localConnectionString": "postgres://rally:rally@localhost:9502/rally",
+        },
+    ],
+    "env": {
+        "staging": {
+            "name": "rally-spike-staging",
+            "vars": { "SPIKE_ENV": "staging" },
+            "durable_objects": {
+                "bindings": [
+                    { "name": "PLAIN_DUEL", "class_name": "PlainDuel" },
+                    { "name": "ALARM_DUEL", "class_name": "AlarmDuel" },
+                    { "name": "PROBE", "class_name": "Probe" },
+                ],
+            },
+            // Set to the dev branch's Hyperdrive config id before the one deploy.
+            "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+        },
+    },
+}

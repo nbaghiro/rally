@@ -1,3 +1,5 @@
+import { driverName, type DriverName } from "@rally/db/driver";
+
 /** The Worker's plain-text settings, from wrangler.jsonc's vars and from .dev.vars locally. */
 export type ConfigVars = {
     RALLY_ENV?: string;
@@ -6,6 +8,9 @@ export type ConfigVars = {
     SITE_URL?: string;
     FAKES_URL?: string;
     MAILPIT_URL?: string;
+    APPLE_SIGN_IN?: string;
+    DATABASE_DRIVER?: string;
+    NEON_HTTP_URL?: string;
 };
 
 export type Config = {
@@ -13,6 +18,14 @@ export type Config = {
     /** Stand-in auth, fakes and Mailpit in place of Neon Auth, Resend, RevenueCat and Expo. */
     standIns: boolean;
     siteUrl: string;
+    /**
+     * How Apple sign-in runs. `redirect` (the default) is Neon's documented web flow with the
+     * handoff, as for Google. `native` sends the iOS idToken to Neon's sign-in/social, which Neon
+     * doesn't document; it is turned on only once neon-smoke passes against the branch.
+     */
+    appleSignIn: "redirect" | "native";
+    /** `pg` through Hyperdrive, or Neon's serverless driver over HTTP with NEON_HTTP_URL. */
+    databaseDriver: DriverName;
 };
 
 const ENVIRONMENTS = ["development", "test", "staging", "production"] as const;
@@ -32,6 +45,16 @@ export function readConfig(vars: ConfigVars): Config {
     if (deployed && standIns) {
         throw new Error(`RALLY_STAND_INS must be off in ${environment}.`);
     }
+    const appleSignIn = vars.APPLE_SIGN_IN?.trim() || "redirect";
+    if (appleSignIn !== "redirect" && appleSignIn !== "native") {
+        throw new Error("APPLE_SIGN_IN must be redirect or native.");
+    }
+    const databaseDriver = driverName(vars.DATABASE_DRIVER);
+    if (databaseDriver === "http" && !vars.NEON_HTTP_URL?.startsWith("postgres")) {
+        throw new Error(
+            "DATABASE_DRIVER http needs NEON_HTTP_URL, Neon's pooled connection string.",
+        );
+    }
     if (deployed) {
         for (const [name, value] of [
             ["NEON_AUTH_BASE_URL", vars.NEON_AUTH_BASE_URL],
@@ -42,5 +65,5 @@ export function readConfig(vars: ConfigVars): Config {
             }
         }
     }
-    return { environment, standIns, siteUrl };
+    return { environment, standIns, siteUrl, appleSignIn, databaseDriver };
 }

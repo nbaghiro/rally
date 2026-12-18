@@ -7,7 +7,14 @@ import { join } from "node:path";
 
 export const ROOT = join(import.meta.dirname, "..");
 
-export const EXAMPLES = [".env.example", "apps/app/.env.example", "apps/worker/.dev.vars.example"];
+export const EXAMPLES = [
+    ".env.example",
+    "apps/app/.env.example",
+    "apps/worker/.dev.vars.example",
+    "apps/spike/.dev.vars.example",
+];
+
+export const WRANGLERS = ["apps/worker/wrangler.jsonc", "apps/spike/wrangler.jsonc"];
 
 /** Set by the system, a CI runner or EAS rather than by us. */
 export const SYSTEM = new Set([
@@ -85,7 +92,7 @@ export function problems(): string[] {
         }
     }
     const bindings = new Set(
-        bindingsIn(readFileSync(join(ROOT, "apps/worker/wrangler.jsonc"), "utf8")),
+        WRANGLERS.flatMap((file) => bindingsIn(readFileSync(join(ROOT, file), "utf8"))),
     );
     const setup = join(ROOT, ".docs/setup.md");
     const documented = existsSync(setup) ? readFileSync(setup, "utf8") : null;

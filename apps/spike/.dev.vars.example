@@ -1,0 +1,3 @@
+# The spike Worker needs no secrets locally. On staging, NEON_HTTP_URL is set with
+# `wrangler secret put NEON_HTTP_URL --env staging` to the dev branch's pooled connection string.
+NEON_HTTP_URL=

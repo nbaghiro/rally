@@ -8,7 +8,22 @@ describe("readConfig", () => {
             environment: "development",
             standIns: true,
             siteUrl: "https://rally.app",
+            appleSignIn: "redirect",
+            databaseDriver: "pg",
         });
+    });
+
+    it("keeps native Apple sign-in and the HTTP driver behind settings", () => {
+        const config = readConfig({
+            APPLE_SIGN_IN: "native",
+            DATABASE_DRIVER: "http",
+            NEON_HTTP_URL: "postgres://user@ep-example-pooler.neon.tech/neondb",
+        });
+        expect(config.appleSignIn).toBe("native");
+        expect(config.databaseDriver).toBe("http");
+        expect(() => readConfig({ APPLE_SIGN_IN: "popup" })).toThrow(/APPLE_SIGN_IN/);
+        expect(() => readConfig({ DATABASE_DRIVER: "http" })).toThrow(/NEON_HTTP_URL/);
+        expect(() => readConfig({ DATABASE_DRIVER: "tcp" })).toThrow(/DATABASE_DRIVER/);
     });
 
     it("refuses the stand-ins in production and staging", () => {

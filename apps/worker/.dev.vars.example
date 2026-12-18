@@ -21,3 +21,13 @@ FAKES_URL=http://localhost:9509
 
 # Mailpit's web and HTTP send API, which catches the sign-in emails.
 MAILPIT_URL=http://localhost:9506
+
+# Apple sign-in: redirect (Neon's web flow with the handoff, the default) or native (the iOS
+# idToken sent to Neon, turned on only once `pnpm spike:neon` passes against the branch).
+APPLE_SIGN_IN=redirect
+
+# pg (through Hyperdrive, the default) or http (Neon's serverless driver over HTTP, the fallback).
+DATABASE_DRIVER=pg
+
+# Neon's pooled connection string, needed only when DATABASE_DRIVER is http. A secret when set.
+NEON_HTTP_URL=

@@ -6,7 +6,9 @@
     "exports": {
         "./connection": "./src/connection.ts",
         "./columns": "./src/columns.ts",
-        "./migrate": "./src/migrate.ts"
+        "./migrate": "./src/migrate.ts",
+        "./driver": "./src/driver.ts",
+        "./neon-http-stand-in": "./src/neon-http-stand-in.ts"
     },
     "scripts": {
         "generate": "drizzle-kit generate",
@@ -17,6 +19,7 @@
         "test:db": "vitest run --config vitest.db.config.ts"
     },
     "dependencies": {
+        "@neondatabase/serverless": "1.2.2",
         "@rally/contract": "workspace:*",
         "drizzle-orm": "^0.45.4",
         "pg": "^8.23.1"

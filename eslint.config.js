@@ -3,7 +3,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-const APPS = ["app", "worker", "site", "admin", "fakes"];
+const APPS = ["app", "worker", "site", "admin", "fakes", "spike"];
 
 /** Forbids importing the other apps, by package name or by relative path. */
 function otherApps(self) {

@@ -10,6 +10,7 @@
     },
     "dependencies": {
         "@rally/contract": "workspace:*",
+        "@rally/db": "workspace:*",
         "@rally/rules": "workspace:*",
         "hono": "^4.13.27"
     },

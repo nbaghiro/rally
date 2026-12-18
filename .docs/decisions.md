@@ -78,3 +78,127 @@ These are choices made while setting up the repo. They don't change the plan.
 - **The site's dev script passes `--ignore-lock`.** Astro 7 moves `astro dev` into the background
   when it detects an agent, which would make `pnpm dev` think the site had stopped. With the flag
   it stays in the foreground; `strictPort` still refuses a second server on 9500.
+
+## 18 December 2026: spikes answered on this machine
+
+These answer `plan.md`'s spike questions as far as a laptop can. Every number below comes from
+one MacBook with an Apple M4 Pro on macOS 26.3.1, running workerd through `wrangler dev` 4.176.0,
+Docker Postgres 18 and the bots on the same machine while other builds were running. They show
+behaviour, not production latency or cost. The checks that need Cloudflare, Neon or Apple are
+scripted and listed at the end with the command that runs each.
+
+The spike code lives in `apps/spike`, a throwaway Worker (`rally-spike`, port 9512, inspector
+9513) kept apart from the real Worker so none of it reaches the deployed bundle. `pnpm spike`
+starts it; each script's `--dry-run` starts it if nothing answers on 9512 and stops only what it
+started.
+
+**Does a pending end alarm keep a duel object from hibernating? Locally, no.** `PlainDuel` and
+`AlarmDuel` differ only in the alarm the second one sets 90 seconds ahead when a duel starts.
+Each counts its constructions in storage, so a count above one means workerd evicted the object
+and rebuilt it while both hibernatable sockets stayed open.
+`pnpm spike:hibernation --dry-run --duels 1000 --parallel 50 --gaps 8000,9000,10000,11000,12000,30000 --per-gap 6`:
+
+- 1,000 short duels per class (20 answers each, about 3.6 s per duel) all finished, and no object
+  was evicted during play. Answer round trips through the object were p50 16 ms and p95 402 ms
+  for `PlainDuel`, p50 10 ms and p95 356 ms for `AlarmDuel`, with 50 duels (100 sockets) at a
+  time on one laptop. An earlier run of 100 duels per class, 25 at a time, gave p50 2 to 2.5 ms
+  and p95 5 to 8 ms, so the tail comes from this machine's load rather than the object.
+- With both bots silent after the third answer, 6 duels per class per gap: no evictions at 8 s or
+  9 s of idle, and every object evicted at 10, 11, 12 and 30 s, in both classes. Local workerd
+  evicts an idle object with hibernatable sockets after about 10 seconds whether or not an alarm
+  is pending. In 4 more `AlarmDuel`s with a 15-second limit and a 25-second silence, every object
+  was evicted and its alarm then fired on the rebuilt object and ended the duel.
+- After an eviction, the first answer took p50 2 to 83 ms depending on the gap (up to 12 samples
+  each), against 1 to 11 ms for ordinary answers in the same runs.
+
+This is Miniflare's behaviour, labelled as local. Cloudflare's billing rule ("alarms ... prevent
+hibernation") may differ in production, and only billed GB-seconds settle the cost question.
+Since a live duel exchanges messages every second or two, it rarely idles for 10 seconds anyway;
+the difference matters for the minute after the last message. The real `Duel` will set its end
+alarm as planned, delete its storage at the end, and close the sockets as soon as a result is
+written, which keeps the alarm's window short either way. The script's stand-in analytics
+(`GB-s` from local wall clocks) only prove the query and parsing; they aren't a cost estimate.
+
+**Hyperdrive from inside a Durable Object: works locally.** `Probe` runs the match-write shape
+from an object, one transaction that creates a temporary table and sends the same
+`insert ... on conflict do nothing` twice, so the second must write nothing. It did, in every run.
+Through the local Hyperdrive binding with `pg` (a fresh connection per transaction, since local
+Hyperdrive doesn't pool), three runs of 200 transactions gave p50 15 to 18 ms, p95 41 to 56 ms
+and a worst case of 101 ms. Neon through a real Hyperdrive config is still to measure.
+
+**The database seam takes both drivers.** `packages/db/src/driver.ts` gives the Worker one
+`Driver` with `query` and `transaction(statements)`: `pgDriver` (Hyperdrive with `pg`, the
+default) and `httpDriver` (`@neondatabase/serverless` 1.2.2 over HTTP, the fallback plan.md
+names). Because the HTTP driver can't hold a transaction open across round trips, writes are
+shaped as a batch of statements run as one transaction, never as an interactive transaction;
+the match write already fits that. `DATABASE_DRIVER` (`pg` or `http`) and `NEON_HTTP_URL` choose
+it in the Worker's config, which refuses `http` without the pooled string.
+`neon-http-stand-in.ts` speaks the HTTP driver's request and reply shapes over local Postgres, so
+the HTTP path runs in tests and in the spike without Neon. `driver.db.test.ts` runs the same
+conflict and rollback tests through both. From the object, the HTTP path over that stand-in took
+p50 9 to 13 ms; that measures the shim, not Neon.
+
+**`@neon/auth/server` under `nodejs_compat`: it imports and runs in workerd, but the proxy uses
+fetch.** Version 0.8.2, as in Cellwise and Tondo, loaded in the spike Worker, signed in by email
+code against the stand-in, set its session cookie and read the session. Its server API returns
+only the response body and the cookies it parses, never the response headers, so the
+`set-auth-jwt` header that `plan.md` relies on can't reach the caller through it (read in
+`dist/server.js` and confirmed by the spike's `/auth/sdk`). So the Worker's auth proxy calls Neon
+Auth's HTTP endpoints with `fetch` (`/email-otp/send-verification-otp`, `/sign-in/email-otp`,
+`/sign-in/social`, `/get-session`, `/sign-out`, `/delete-user`, `/.well-known/jwks.json`), which
+is plan.md's fallback and is also what the SDK does underneath. The SDK isn't a Worker dependency.
+
+**jose verifies EdDSA tokens through a key rotation, in workerd and on Node.**
+`apps/spike/src/rotation.ts` (tested in `rotation.test.ts`) signs Ed25519 tokens and verifies them
+with `createRemoteJWKSet` over an in-memory JWKS. The first token fetched the set once; later
+tokens used the cache; a wrong issuer and an expired token were refused without a fetch; a token
+from a newly published key triggered one refetch and verified; the old key kept verifying while
+cached; a token from an unpublished key was refused after one refetch, and the old key was refused
+once that refetch had dropped it. Verification took 0.09 ms per token on Node (200 rounds). The
+spike sets `cooldownDuration` to 0 to see each refetch; the Worker keeps jose's 30-second default,
+which bounds how often tokens with unknown `kid`s can make it fetch the set.
+
+**Apple sign-in: web redirect with the handoff by default, native behind a setting.** Native
+`signIn.social` with an `idToken` can't be settled without Neon and a real Apple token, so
+build default 10 resolves to the fallback for now. The Worker's `APPLE_SIGN_IN` setting is
+`redirect` unless set to `native`, which is turned on only after `pnpm spike:neon` passes the
+Apple check against the `dev` branch. Both paths keep Apple's refresh token for revocation.
+
+**Session length, OTP sign-up and the JWT's lifetime** are answered only by the stand-in so far
+(7 days, a code creates the user, 15 minutes), which copies what `plan.md` expects. The real values
+come from the Neon run below, and the copy in `product.md` 1.4 follows them.
+
+**India latency.** `scripts/spike-latency.ts` runs bot duels against the spike Worker and
+records answer round trips through the object, edge pings the object never sees, the colo each
+request entered at and the colo each object ran in (asked from the object only on staging). Its
+dry run (10 duels, 360 answers) gave p50 2 ms locally, which says only that the script works.
+
+### Checks still waiting on a vendor
+
+None of these have run. Each needs Naib's go-ahead because it deploys or signs in to a real
+service, and none use another project's keys.
+
+1. **Deploy the spike Worker to staging once** (needs a Cloudflare account, the Neon `dev` branch
+   and a Hyperdrive config pointing at its direct connection string). From `apps/spike`:
+   `pnpm exec wrangler hyperdrive create rally-spike-dev --connection-string="<dev direct string>"`,
+   put the id in `env.staging.hyperdrive` in `wrangler.jsonc`, then
+   `pnpm exec wrangler secret put NEON_HTTP_URL --env staging` (the pooled string) and
+   `pnpm exec wrangler deploy --env staging`. Delete it afterwards with
+   `pnpm exec wrangler delete --env staging`.
+2. **Billed GB-seconds with and without the alarm:**
+   `CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… pnpm spike:hibernation --url "$SPIKE_URL"`
+   (1,000 duels per class, then the idle-gap sweep, then Cloudflare's analytics after five
+   minutes; the token needs Account Analytics read).
+3. **Neon Auth and Neon from an object:**
+   `NEON_AUTH_BASE_URL=… NEON_SMOKE_EMAIL=… NEON_SMOKE_ORIGIN=… SPIKE_URL=… pnpm spike:neon`
+   (asks for the emailed code unless `NEON_SMOKE_OTP` is set). It reports whether a code creates
+   the user, `set-auth-jwt` on `get-session` by bearer or cookie, JWKS verification, the session
+   length and the JWT's lifetime, the Hyperdrive and HTTP transactions from an object, and
+   whether `delete-user` works.
+4. **Native Apple sign-in:** the same command with `APPLE_ID_TOKEN` and `APPLE_ID_NONCE` taken from
+   Sign in with Apple in a development build on "Shared iPhone 17 Pro". It needs the Apple
+   Developer team, the bundle id and the native sign-in button, so it runs when the sign-in
+   screens are built.
+5. **Latency from India:** on a machine in India,
+   `pnpm spike:latency --url "$SPIKE_URL" --duels 50`. It writes the round trips and colos to
+   `.tmp/spike/` for this file.

@@ -21,6 +21,8 @@ built.
 - `packages/contract`: `health.ts` (the protocol name and the health reply).
 - `packages/db`: the connection string rule, the `citext` column type, the migrator and the first
   migration, which adds the `citext` extension. No tables yet.
+  The database seam (`driver.ts`: Hyperdrive with `pg`, or Neon's serverless driver over HTTP)
+  and a local stand-in for Neon's HTTP endpoint (`neon-http-stand-in.ts`).
 - `packages/brand`: the colour and type tokens, the mark, the product identity (name, scheme,
   bundle id, site address and the settings that override them), the fonts and the renderer.
 - `apps/worker`: Hono with `/v1/health`, the four Durable Object classes and their migration, the
@@ -35,6 +37,11 @@ built.
 - `apps/admin`: Vite and React on 9505 with the API status.
 - `scripts/`: `ports.ts`, `env-check.ts`, `dev.ts`, `bots.ts` (the control server's health and
   list routes) and `assemble.ts`.
+- `apps/spike`: a throwaway Worker for the spikes recorded in `decisions.md` (bot duels with and
+  without an end alarm, the match write from an object over both drivers, the Neon Auth SDK under
+  workerd, jose key rotation, a Neon Auth stand-in), and `scripts/spike-hibernation.ts`,
+  `spike-latency.ts`, `neon-smoke.ts`, `spike-bots.ts` and `cloudflare-analytics.ts`, each with a
+  `--dry-run` against the stand-ins.
 
 Nothing is deployed, and no vendor is called. Everything else in `plan.md` is still to come.
 
@@ -49,6 +56,7 @@ Nothing is deployed, and no vendor is called. Everything else in `plan.md` is st
 | `apps/worker`          | The Cloudflare Worker: `src/index.ts` (routes), `config.ts`, `env.ts`, `jobs.ts`, and `player.ts`, `queue.ts`, `duel.ts`, `room.ts`.          |
 | `apps/worker/public`   | The assembled static builds (`pnpm build:assets`). Ignored by git.                                                                            |
 | `apps/fakes`           | Local stand-ins on 9509. Never runs in production.                                                                                           |
+| `apps/spike`           | The throwaway spike Worker on 9512. Never part of the real Worker; deployed to staging once only for the vendor checks in `decisions.md`.    |
 | `apps/site`            | The Astro site, static. Pages in `src/pages`, the layout and styles beside them.                                                              |
 | `apps/admin`           | The Vite and React console, served on the admin host behind Cloudflare Access.                                                                |
 | `packages/rules`       | Pure TypeScript with no imports outside itself: generators, checker, solver, ratings, matchmaking, scoring and progress rules.               |
@@ -56,7 +64,7 @@ Nothing is deployed, and no vendor is called. Everything else in `plan.md` is st
 | `packages/db`          | Drizzle schema, migrations, queries and views. Imports only `contract` from the repo. Runs on Node and on Workers.                            |
 | `packages/brand`       | Tokens, the mark, product identity, fonts (`fonts/`), the rendered SVGs (`svg/`), `render.ts` and `instance-fonts.py`.                        |
 | `e2e/`                 | Playwright, one project per suite: `site`, `web`, `admin`, `store`, `api`. Tests are `*.e2e.ts`.                                              |
-| `scripts/`             | Repo tools: ports, env check, dev runner, bots control, assets assembly. Later `load.ts`, `rebuild-ratings.ts` and `neon-smoke.ts`.           |
+| `scripts/`             | Repo tools: ports, env check, dev runner, bots control, assets assembly. The spike scripts and `neon-smoke.ts`. Later `load.ts` and `rebuild-ratings.ts`.|
 | `docker/`              | The Postgres init script that creates `rally_test`.                                                                                           |
 | `.docs/`               | Product, plan, decisions, this map, and later the test plan, surface coverage, setup and deployment.                                          |
 | `.scratchpad/rally/`   | The approved design: `index.html`, `app.html`, `surfaces.html`, `plan.html`, `shared.css`, `shared.js`.                                       |
@@ -107,6 +115,8 @@ Workspace packages are imported by subpath, one per file (`@rally/brand/tokens`,
 | `pnpm app`           | Metro on 9503 for the iOS and Android development builds                                       |
 | `pnpm web`           | The web player in Expo's dev server on 9504                                                    |
 | `pnpm bots`          | The bots control server on 9511                                                                |
+| `pnpm spike`         | The spike Worker on 9512 (inspector 9513)                                                      |
+| `pnpm spike:hibernation`, `spike:latency`, `spike:neon` | The spike scripts; `--dry-run` runs each locally against the stand-ins |
 | `pnpm brand`         | Renders the icons, splash, favicons and social image, and copies the fonts                    |
 | `pnpm e2e:site` and the other `e2e:*` scripts | Playwright projects (`site`, `web`, `admin`, `store`, `api`) and Maestro (`ios`, `android`); `e2e:all` runs every suite |
 
@@ -137,7 +147,8 @@ iPhone, Android API 29 minimum.
 | 9509          | Fakes: Apple and Google sign-in pages, RevenueCat sender, Expo push sink     |                         |
 | 9510          | Wrangler inspector                                                           |                         |
 | 9511          | Bots control                                                                 |                         |
-| 9512 to 9519  | Spare                                                                        |                         |
+| 9512 / 9513   | Spike Worker / its inspector                                                 |                         |
+| 9514 to 9519  | Spare                                                                        |                         |
 | 19500 to 19519 | Test stacks for the e2e suites                                              |                         |
 
 Nothing outside these blocks; `pnpm check:ports` fails on any address or port setting outside
