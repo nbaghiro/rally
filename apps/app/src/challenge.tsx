@@ -9,6 +9,7 @@ import type { Mode, PlayerCard } from "@rally/contract/primitives";
 import type { Matched } from "@rally/contract/queue";
 import { isMode, MODES } from "@rally/rules/modes";
 
+import { track } from "./analytics.ts";
 import { api } from "./api.ts";
 import { copy } from "./copy.ts";
 import { useNow } from "./duel.tsx";
@@ -99,6 +100,7 @@ export function Challenge() {
     const [matched, setMatched] = useState<Matched | null>(null);
     const [sending, setSending] = useState(false);
     const acting = useRef<string | null>(null);
+    const outgoingProps = useRef<{ mode: Mode; rated: boolean } | null>(null);
     const answered = useRef(false);
     const asked = useRef(false);
     const now = useNow(1000, !matched);
@@ -136,6 +138,7 @@ export function Challenge() {
         if (params.answer !== "accept" || !linked || answered.current || status !== "open") return;
         answered.current = true;
         acting.current = nameOf(linked.from, t.deleted);
+        track("challenge_accepted", { mode: linked.mode, rated: linked.rated, from: "link" });
         live?.send({ type: "answerChallenge", id: linked.id, accept: true });
     }, [params.answer, linked, status, live]);
 
@@ -161,6 +164,8 @@ export function Challenge() {
     const onMessage = useCallback((message: PlayerServerMessage) => {
         switch (message.type) {
             case "challengeSent":
+                if (outgoingProps.current) track("challenge_sent", outgoingProps.current);
+                outgoingProps.current = null;
                 acting.current = null;
                 setSending(false);
                 setProblem(null);
@@ -205,12 +210,21 @@ export function Challenge() {
         setClosed(null);
         setSending(true);
         acting.current = nameOf(target, t.deleted);
+        outgoingProps.current = { mode, rated };
         live.send({ type: "challenge", to: target.id, mode, rated });
     };
 
     const answer = (id: string, accept: boolean, from: PlayerCard) => {
         setProblem(null);
         acting.current = accept ? nameOf(from, t.deleted) : null;
+        const challenge = state.incoming.find((c) => c.id === id);
+        if (accept && challenge) {
+            track("challenge_accepted", {
+                mode: challenge.mode,
+                rated: challenge.rated,
+                from: "screen",
+            });
+        }
         live?.send({ type: "answerChallenge", id, accept });
     };
 

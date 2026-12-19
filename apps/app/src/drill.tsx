@@ -38,6 +38,7 @@ import {
     type Question,
 } from "@rally/rules/sprint";
 
+import { track } from "./analytics.ts";
 import { api, credentials } from "./api.ts";
 import { copy } from "./copy.ts";
 import { PuzzleBoard } from "./daily.tsx";
@@ -863,7 +864,14 @@ export function Drill() {
             setFinished({ ...done, synced: null });
             setPhase("done");
             feedback.found();
-            if (!kind || ms.length === 0) return;
+            if (!kind) return;
+            track("drill_finished", {
+                kind: kind.type,
+                template: kind.type === "template" ? kind.template : null,
+                correct: done.correct,
+                reached: done.reached,
+            });
+            if (ms.length === 0) return;
             queueDrill({
                 mode: modeOf(kind),
                 template: kind.type === "template" ? kind.template : null,
@@ -877,6 +885,13 @@ export function Drill() {
     );
 
     const start = () => {
+        if (kind) {
+            track("drill_started", {
+                kind: kind.type,
+                template: kind.type === "template" ? kind.template : null,
+                untimed: untimedMode,
+            });
+        }
         startedAt.current = new Date().toISOString();
         setSeed(newSeed());
         setRun((r) => r + 1);

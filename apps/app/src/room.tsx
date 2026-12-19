@@ -7,6 +7,7 @@ import type { Mode } from "@rally/contract/primitives";
 import type { RoomRefusal, RoomServerMessage, RoomSettings, RoomState } from "@rally/contract/room";
 import { MODES } from "@rally/rules/modes";
 
+import { track } from "./analytics.ts";
 import { copy } from "./copy.ts";
 import { roomCode, SITE } from "./deep-link.ts";
 import { Motion } from "./motion.tsx";
@@ -80,6 +81,9 @@ function createRoomSession(code: string): RoomSession {
         },
     };
     socket.on((message) => {
+        if (message.type === "room" && session.view.room === null) {
+            track("room_joined", { mode: message.settings.mode, size: message.members.length });
+        }
         if (message.type === "room") session.view = { ...session.view, room: message };
         else if (message.type === "closed")
             session.view = { ...session.view, closed: message.reason };

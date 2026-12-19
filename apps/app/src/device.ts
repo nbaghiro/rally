@@ -24,6 +24,8 @@ export const KEY = {
     pushAsked: "rally.push-asked",
     events: "rally.events",
     firstOpen: "rally.first-open",
+    firstDuel: "rally.first-duel",
+    streakSeen: "rally.streak-seen",
 } as const;
 
 export type StoreKey = (typeof KEY)[keyof typeof KEY];

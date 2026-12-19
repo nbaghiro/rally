@@ -544,6 +544,34 @@ export function outcomeOf(result: Pick<DuelResult, "ending" | "seats">, you: num
     return mine.place === 1 ? "won" : "lost";
 }
 
+/** What a match is worth recording for analytics as it moves on: when it starts and how it ends. */
+export type MatchMoment =
+    | { type: "started"; props: { mode: Mode; kind: MatchKind; rated: boolean } }
+    | {
+          type: "finished";
+          props: { mode: Mode; kind: MatchKind; rated: boolean; result: Outcome; reason: string };
+      };
+
+/** The moments between two views of the same match: the clock being set and the result arriving. */
+export function matchMoments(before: MatchView, after: MatchView): MatchMoment[] {
+    const base = { mode: after.mode, kind: after.kind, rated: after.rated };
+    const moments: MatchMoment[] = [];
+    if (before.startAt === null && after.startAt !== null && after.result === null) {
+        moments.push({ type: "started", props: base });
+    }
+    if (before.result === null && after.result !== null) {
+        moments.push({
+            type: "finished",
+            props: {
+                ...base,
+                result: outcomeOf(after.result, after.you),
+                reason: after.result.ending,
+            },
+        });
+    }
+    return moments;
+}
+
 export type RatingMaths = {
     before: number;
     after: number;

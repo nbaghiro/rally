@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { IsoTime } from "./protocol.ts";
-import { Division, Mode, PlayerCard, PlayerId, RatingView } from "./primitives.ts";
+import { Day, Division, Mode, PlayerCard, PlayerId, RatingView } from "./primitives.ts";
 
 /** Profiles and the numbers the lobby shows. Every value here is computed on read. */
 
@@ -32,6 +32,8 @@ export const StreakView = z.object({
     playedToday: z.boolean(),
     /** The last 30 local dates, oldest first: played, frozen or missed. */
     days: z.array(z.enum(["played", "frozen", "missed"])).max(30),
+    /** The dates among those 30 that used up a freeze (outages and travel cover the rest). */
+    used: z.array(Day).max(30),
 });
 export type StreakView = z.infer<typeof StreakView>;
 

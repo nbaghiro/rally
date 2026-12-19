@@ -13,6 +13,7 @@ import { divisionFor } from "@rally/rules/divisions";
 import { WINDOW_CAP } from "@rally/rules/matchmaking";
 import { isMode } from "@rally/rules/modes";
 
+import { track } from "./analytics.ts";
 import { api } from "./api.ts";
 import { copy } from "./copy.ts";
 import { useNow } from "./duel.tsx";
@@ -79,6 +80,11 @@ export function Matchmaking() {
     const [stats, setStats] = useState<ModeStats | null>(null);
     const sent = useRef(false);
     const accepted = useRef(false);
+    const joined = useRef<{ since: number; provisional: boolean } | null>(null);
+    const statsRef = useRef<ModeStats | null>(null);
+    useEffect(() => {
+        statsRef.current = stats;
+    }, [stats]);
     const [taken, setTaken] = useState(false);
     const now = useNow(250, !matched);
 
@@ -112,21 +118,30 @@ export function Matchmaking() {
     const onMessage = useCallback(
         (message: PlayerServerMessage) => {
             switch (message.type) {
-                case "searching":
-                    setSince(live ? live.toLocal(message.since) : Date.now());
+                case "searching": {
+                    const local = live ? live.toLocal(message.since) : Date.now();
+                    if (!joined.current) {
+                        track("queue_joined", { mode: message.mode, rated: message.rated });
+                    }
+                    joined.current = { since: local, provisional: message.provisional };
+                    setSince(local);
                     setProvisional(message.provisional);
                     setStopped(null);
                     return;
+                }
                 case "ghostOffer":
                     setGhost(message);
+                    track("ghost_offered", { mode: message.mode, auto: takeGhost });
                     if (takeGhost && !accepted.current) {
                         accepted.current = true;
                         setTaken(true);
+                        track("ghost_accepted", { mode: message.mode, auto: true });
                         live?.send({ type: "acceptGhost", offer: message.offer });
                     }
                     return;
                 case "paceOffer":
                     setPace(message.rating);
+                    track("pace_offered", { mode: message.mode });
                     return;
                 case "searchStopped":
                     if (message.reason === "cancelled") return;
@@ -136,10 +151,26 @@ export function Matchmaking() {
                     }
                     setStopped(message);
                     return;
-                case "matched":
+                case "matched": {
                     feedback.found();
                     setMatched(message);
+                    const search = joined.current;
+                    const waited = search ? Math.max(0, Date.now() - search.since) : 0;
+                    const mine = statsRef.current;
+                    const range = searchRange(
+                        mine?.rating ?? 1200,
+                        waited / 1000,
+                        search?.provisional === true || mine?.provisional === true,
+                    );
+                    track("match_found", {
+                        mode: message.mode,
+                        rated: message.rated,
+                        kind: message.kind,
+                        waitMs: Math.round(waited),
+                        range: Math.round(range.window),
+                    });
                     return;
+                }
                 case "error":
                     setProblem(
                         message.code === "account_required"
@@ -165,6 +196,10 @@ export function Matchmaking() {
     }, [matched, live, router]);
 
     const leave = () => {
+        if (!matched && !stopped) {
+            const waited = since === null ? 0 : Math.max(0, Date.now() - since);
+            track("search_cancelled", { mode, waitMs: Math.round(waited) });
+        }
         if (!matched) live?.send({ type: "cancel" });
         if (router.canGoBack()) router.back();
         else router.replace(Platform.OS === "web" ? "/" : "/lobby");
@@ -264,6 +299,7 @@ export function Matchmaking() {
                             onPress={() => {
                                 accepted.current = true;
                                 setTaken(true);
+                                track("ghost_accepted", { mode: ghost.mode, auto: false });
                                 live?.send({ type: "acceptGhost", offer: ghost.offer });
                             }}
                             testID="ghost-offer"

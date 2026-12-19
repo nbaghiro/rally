@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { SPRINT_RULES, SPRINT_VERSION, sprintBand, sprintStream } from "@rally/rules/sprint";
 
+import { track } from "./analytics.ts";
 import { copy } from "./copy.ts";
 import {
     SoloSprint,
@@ -78,6 +79,13 @@ export function Pace() {
     const done = useCallback((result: SprintRun) => {
         setRun(result);
         setPhase("done");
+        track("drill_finished", {
+            kind: "pace",
+            template: null,
+            correct: result.correct,
+            reached: result.ms.length,
+            beat: result.correct >= TARGET,
+        });
         if (result.correct >= TARGET) feedback.win();
         if (result.ms.length > 0) {
             queueDrill({
@@ -94,6 +102,7 @@ export function Pace() {
     }
 
     const race = () => {
+        track("drill_started", { kind: "pace", template: null, rating: Math.round(rating) });
         startedAt.current = new Date().toISOString();
         setSeed(newSeed());
         setRun(null);

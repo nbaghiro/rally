@@ -6,6 +6,7 @@ import {
     boardFromPath,
     clockText,
     emptyMatch,
+    matchMoments,
     outcomeOf,
     ratingMaths,
     reduce,
@@ -227,6 +228,55 @@ describe("reduce", () => {
         expect(view.reach.ends[0]?.target).toBe(467);
         expect(view.phase).toBe("between");
         expect(view.rows[0]?.[0]?.ms).toBe(12_400);
+    });
+});
+
+describe("matchMoments", () => {
+    it("marks the start once and the end with its outcome and reason", () => {
+        const waiting = run([snapshot({ phase: "connecting", startAt: null, endsAt: null })]);
+        const started = run([{ type: "start", at: 4_000, endsAt: 94_000 }], waiting);
+        expect(matchMoments(waiting, started)).toEqual([
+            { type: "started", props: { mode: "sprint", kind: "queue", rated: true } },
+        ]);
+        expect(matchMoments(started, started)).toEqual([]);
+
+        const ended = run(
+            [
+                {
+                    type: "result",
+                    ending: "resign",
+                    seats: [
+                        { seat: 0, result: 0, place: 2, score: 4 },
+                        { seat: 1, result: 1, place: 1, score: 6 },
+                    ].map((s) => ({
+                        ...s,
+                        rating: null,
+                        ratingAfter: null,
+                        deviation: null,
+                        deviationAfter: null,
+                        expected: null,
+                    })) as never,
+                    saving: false,
+                    ghost: false,
+                    rematchRated: true,
+                    rematchUntil: null,
+                },
+            ],
+            started,
+        );
+        expect(matchMoments(started, ended)).toEqual([
+            {
+                type: "finished",
+                props: {
+                    mode: "sprint",
+                    kind: "queue",
+                    rated: true,
+                    result: "lost",
+                    reason: "resign",
+                },
+            },
+        ]);
+        expect(matchMoments(ended, ended)).toEqual([]);
     });
 });
 

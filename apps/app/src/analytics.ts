@@ -1,11 +1,13 @@
 import { AppState } from "react-native";
 
 import type { AppEvent, EventName } from "@rally/contract/events";
+import type { StreakView } from "@rally/contract/profile";
 
 import { api, credentials } from "./api.ts";
 import { KEY, read, write } from "./device.ts";
 import { currentPrefs } from "./prefs.ts";
 import { ageBlocked } from "./session.ts";
+import { streakChange, type StreakSeen } from "./streak-change.ts";
 
 /**
  * First-party analytics (product.md 6.3): the app batches the events the contract names and posts
@@ -95,4 +97,29 @@ export async function analyticsTurnedOff(): Promise<void> {
     if (timer) clearTimeout(timer);
     timer = null;
     await write(KEY.events, null);
+}
+
+/**
+ * The first duel this install starts and then finishes. The device remembers how far it got, so
+ * each is sent once.
+ */
+export async function trackFirstDuel(stage: "started" | "finished", props: Props): Promise<void> {
+    const reached = await read(KEY.firstDuel);
+    if (stage === "started" ? reached !== null : reached !== "started") return;
+    await write(KEY.firstDuel, stage);
+    track(stage === "started" ? "first_duel_started" : "first_duel_finished", props);
+}
+
+/** Compares the streak the server sent with the last one seen here: freezes used, streaks lost. */
+export async function trackStreak(streak: StreakView): Promise<void> {
+    let seen: StreakSeen | null;
+    try {
+        seen = JSON.parse((await read(KEY.streakSeen)) ?? "null") as StreakSeen | null;
+    } catch {
+        seen = null;
+    }
+    const change = streakChange(seen, streak);
+    for (const day of change.used) track("freeze_used", { day, streak: streak.current });
+    if (change.lost !== null) track("streak_lost", { length: change.lost });
+    await write(KEY.streakSeen, JSON.stringify(change.seen));
 }

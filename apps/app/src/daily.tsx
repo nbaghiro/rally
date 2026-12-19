@@ -8,6 +8,7 @@ import type { Daily as DailyData, DailyResult, DailyStep } from "@rally/contract
 import { addDays, localDate } from "@rally/rules/calendar";
 import { REACH_OPS, stepValue, type ReachOp } from "@rally/rules/reach";
 
+import { track } from "./analytics.ts";
 import { ApiError, api, useServerConfig } from "./api.ts";
 import { copy } from "./copy.ts";
 import { boardFromPath, clockText } from "./match.ts";
@@ -125,6 +126,7 @@ export function Daily() {
         if (!day) return;
         api("POST /v1/daily/open", { body: { day } })
             .then((next) => {
+                track("daily_started", { day, archive: next.archive });
                 setStartedAt(Date.now());
                 setDaily(next);
             })
@@ -327,6 +329,14 @@ function Playing({
             .then((result) => {
                 pendingCloses.delete(daily.day);
                 feedback.found();
+                track("daily_finished", {
+                    day: daily.day,
+                    archive: daily.archive,
+                    solved: result.solved,
+                    steps: result.steps,
+                    ms: result.ms,
+                    five: result.five.correct,
+                });
                 onClosed(result);
                 onReload();
             })
@@ -342,7 +352,7 @@ function Playing({
                 setClosing(false);
                 setFailed(copy.daily.closeFailed);
             });
-    }, [daily.day, onClosed, onReload]);
+    }, [daily.day, daily.archive, onClosed, onReload]);
 
     const close = (gaveUp: boolean, steps: DailyStep[]) => {
         const five = fiveFor(daily.day) ?? [null, null, null, null, null];
@@ -637,6 +647,7 @@ function Done({
 
     const share = async () => {
         if (!daily.share) return;
+        track("daily_shared", { day: daily.day, platform: Platform.OS });
         if (Platform.OS === "web") {
             const nav = globalThis.navigator as Navigator | undefined;
             if (nav?.share) {

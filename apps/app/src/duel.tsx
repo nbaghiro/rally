@@ -7,10 +7,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { DuelClientMessage, SeatPlate } from "@rally/contract/duel";
 
+import { track, trackFirstDuel } from "./analytics.ts";
 import { copy } from "./copy.ts";
 import {
     clockText,
     emptyMatch,
+    matchMoments,
     reduce,
     reachBestOf,
     type LocalEvent,
@@ -60,6 +62,25 @@ export type MatchSession = {
 
 let current: MatchSession | null = null;
 
+/** Matches whose end has been recorded, so a reopened socket doesn't send it twice. */
+const finished = new Set<string>();
+
+function record(before: MatchView, after: MatchView): void {
+    for (const moment of matchMoments(before, after)) {
+        if (moment.type === "started") {
+            trackFirstDuel("started", moment.props).catch(() => undefined);
+            continue;
+        }
+        if (finished.has(after.matchId)) continue;
+        finished.add(after.matchId);
+        track("match_finished", moment.props);
+        if (moment.props.reason === "abort") {
+            track("abort", { mode: moment.props.mode, kind: moment.props.kind });
+        }
+        trackFirstDuel("finished", moment.props).catch(() => undefined);
+    }
+}
+
 function createSession(matchId: string): MatchSession {
     const socket = openDuel(matchId);
     const listeners = new Set<() => void>();
@@ -77,10 +98,12 @@ function createSession(matchId: string): MatchSession {
         },
     };
     function apply(event: Parameters<typeof reduce>[1]) {
+        const before = session.view;
         session.view = reduce(session.view, event, {
             now: Date.now(),
             toLocal: (server) => socket.toLocal(server),
         });
+        record(before, session.view);
         for (const listener of listeners) listener();
     }
     socket.on((message) => apply(message));
@@ -239,7 +262,12 @@ export function Duel() {
                     {timer.text}
                 </Num>
                 {view.phase === "countdown" || view.phase === "playing" ? (
-                    <Resign onResign={() => session.send({ type: "resign" })} />
+                    <Resign
+                        onResign={() => {
+                            track("resign", { mode: view.mode, kind: view.kind });
+                            session.send({ type: "resign" });
+                        }}
+                    />
                 ) : (
                     <View style={styles.resignSpace} />
                 )}

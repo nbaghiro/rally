@@ -49,6 +49,7 @@
         "e2e:android": "pnpm --filter app e2e:android",
         "measure:first-question": "node scripts/first-question.ts",
         "e2e:signin": "node --env-file-if-exists=.env scripts/signin-e2e.ts",
+        "e2e:purchase": "node --env-file-if-exists=.env scripts/store-purchase.ts",
         "stack": "node --env-file-if-exists=.env scripts/stack.ts",
         "e2e:all": "pnpm e2e:site && pnpm e2e:web && pnpm e2e:admin && pnpm e2e:store && pnpm e2e:api && pnpm e2e:ios && pnpm e2e:android"
     },

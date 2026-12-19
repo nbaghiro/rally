@@ -121,6 +121,7 @@ export function streakView(
         freezes: result.held,
         playedToday: result.playedToday,
         days: calendar,
+        used: result.frozen.filter((day) => day >= addDays(today, -(STREAK_DAYS - 1))),
     };
 }
 

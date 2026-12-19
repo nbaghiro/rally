@@ -204,6 +204,15 @@ service, and none use another project's keys.
 5. **Latency from India:** on a machine in India,
    `pnpm spike:latency --url "$SPIKE_URL" --duels 50`. It writes the round trips and colos to
    `.tmp/spike/` for this file.
+6. **A sandbox purchase and refund on each store:** with a RevenueCat project whose webhook
+   points at a Worker with stand-ins off, `PURCHASE_WORKER_URL=… PURCHASE_EMAIL=… pnpm
+   e2e:purchase --store app_store` (then `play_store`). It signs in to the account by emailed
+   code, then waits while you buy Pro in a development build with the store's sandbox tester and
+   then refund it, and reads `GET /v1/pro` after each. It needs `EXPO_PUBLIC_REVENUECAT_IOS_KEY`
+   and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` in the build, `REVENUECAT_WEBHOOK_AUTH` on the
+   Worker, and sandbox testers in App Store Connect and Play Console. `pnpm e2e:purchase
+   --dry-run` runs the same steps against the stand-ins on the test stack, through the fakes'
+   RevenueCat, for both stores.
 
 ## 18 December 2026: rating and progress rules
 
@@ -741,3 +750,21 @@ analytics in the Worker. None of them adds a table.
   showed up as "Network connection lost" in the workerd tests. It now answers 503 until ready.
   A rarer flake remains: the local Hyperdrive proxy sometimes drops connections mid-query
   ("Connection terminated unexpectedly"), about 1 run in 8 when the workerd files run in parallel.
+
+## 19 December 2026: analytics from the app
+
+- **Every event in `product.md` 6.3 has a sender.** The app now sends the matchmaking, match,
+  daily, drill, room, challenge and streak events as well as the ones it sent before. Match
+  starts and ends come from the duel's own state, so Sprint, Reach, Recall, ghosts and rooms all
+  report the same way. A test in `apps/app/src/analytics.test.ts` fails if any name in the
+  contract has no sender.
+- **First duel is per install.** The device remembers whether its first duel has started and
+  finished, so each event is sent once per install, guest or account.
+- **Freezes and lost streaks are noticed by the app.** Streaks are computed on read, so nothing
+  happens on the server at the moment a freeze is used. The streak view now lists the dates a
+  freeze covered (`used`, apart from outage and travel days), and the app compares it with what
+  it saw last on that device: a new date sends `freeze_used`, a shorter streak sends
+  `streak_lost`. A player who never opens the app on a device sends neither, and a reinstall
+  reports at most the latest freeze again.
+- **Pace races count as drills.** `drill_started` and `drill_finished` carry `kind: "pace"` for
+  the pace line offered from matchmaking.

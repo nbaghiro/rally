@@ -9,6 +9,7 @@ import type { Lobby as LobbyData, ModeStats } from "@rally/contract/profile";
 import { GROUP_SIZE, TIERS } from "@rally/rules/leagues";
 import { MODES } from "@rally/rules/modes";
 
+import { trackStreak } from "./analytics.ts";
 import { api, useServerConfig } from "./api.ts";
 import { copy } from "./copy.ts";
 import { ProBanner } from "./pro-card.tsx";
@@ -94,6 +95,7 @@ export function Lobby() {
                 setLobby(next);
                 setLoadedAt(at);
                 setFailed(false);
+                trackStreak(next.streak).catch(() => undefined);
             })
             .catch(() => setFailed(true));
     }, []);

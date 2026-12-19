@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import { track } from "./analytics.ts";
 import { copy } from "./copy.ts";
 import { kindOf, seatName, type MatchSession } from "./duel.tsx";
 import type { MatchView } from "./match.ts";
@@ -87,6 +88,7 @@ export function RematchPanel({
                         busy={false}
                         disabled={mine}
                         onPress={() => {
+                            track("rematch_requested", { mode: view.mode, rated: view.rated });
                             session.send({ type: "rematch", want: true });
                             session.dispatch({ type: "local:rematch", want: true });
                         }}

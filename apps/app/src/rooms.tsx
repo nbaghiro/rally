@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { RoomSettings } from "@rally/contract/room";
 
+import { track } from "./analytics.ts";
 import { api, errorCode } from "./api.ts";
 import { copy } from "./copy.ts";
 import { roomCode } from "./deep-link.ts";
@@ -37,7 +38,10 @@ export function Rooms() {
         setProblem(null);
         setMaking(true);
         api("POST /v1/rooms", { body: { settings } })
-            .then(({ code }) => router.push(`/room/${code}`))
+            .then(({ code }) => {
+                track("room_created", { mode: settings.mode, rated: settings.rated });
+                router.push(`/room/${code}`);
+            })
             .catch((error: unknown) =>
                 setProblem(errorCode(error) === "pro_required" ? t.proRequired : t.failed),
             )
