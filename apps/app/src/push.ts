@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Linking, Platform } from "react-native";
 
 import { track } from "./analytics.ts";
+import { pushPath, SITE } from "./deep-link.ts";
 import { installId, KEY, read, write } from "./device.ts";
 import { registerDevice } from "./integrity.ts";
 
@@ -101,11 +102,11 @@ export function openNotificationSettings(): void {
 function open(response: Notifications.NotificationResponse | null) {
     if (!response) return;
     const data = response.notification.request.content.data as Record<string, unknown> | null;
-    const url = data?.url;
     track("notification_opened", {
         category: typeof data?.category === "string" ? data.category : null,
     });
-    if (typeof url === "string" && url.startsWith("/")) router.push(url as Href);
+    const path = pushPath(data, SITE);
+    if (path) router.push(path as Href);
 }
 
 /** Mounted once by the root while a player is in: routes taps and keeps the token current. */

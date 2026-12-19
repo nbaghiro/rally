@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
+import { CLOSE_CODES } from "@rally/contract/errors";
 import { Blocks, Friends } from "@rally/contract/friends";
 import { Profile } from "@rally/contract/profile";
 import { RoomState } from "@rally/contract/room";
@@ -260,7 +261,13 @@ describe("rooms", () => {
         const clients = [];
         for (const p of players.slice(0, 4))
             clients.push(await Client.open(`/v1/rooms/${code}`, p.jwt));
-        expect(await Client.refused(`/v1/rooms/${code}`, (players[4] as TestPlayer).jwt)).toBe(409);
+        expect(await Client.refused(`/v1/rooms/${code}`, (players[4] as TestPlayer).jwt)).toEqual({
+            message: { type: "refused", reason: "full", capacity: 4 },
+            code: CLOSE_CODES.refused,
+        });
+        const again = await Client.open(`/v1/rooms/${code}`, (players[1] as TestPlayer).jwt);
+        expect(await again.next("room")).toMatchObject({ capacity: 4 });
+        again.close();
         for (const c of clients) c.close();
     });
 

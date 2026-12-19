@@ -1,6 +1,7 @@
 import { runDurableObjectAlarm } from "cloudflare:test";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { CLOSE_CODES } from "@rally/contract/errors";
 import { ROOM_ALPHABET } from "@rally/contract/primitives";
 
 import {
@@ -78,6 +79,11 @@ describe("Room", () => {
         const h = await join(code, host);
         h.send({ type: "close" });
         await h.next("closed");
+        const late = await makePlayer();
+        expect(await Client.refused(`/v1/rooms/${code}`, late.jwt)).toEqual({
+            message: { type: "refused", reason: "closed", capacity: 4 },
+            code: CLOSE_CODES.refused,
+        });
         const room = env.ROOM.getByName(code);
         const open = {
             code,

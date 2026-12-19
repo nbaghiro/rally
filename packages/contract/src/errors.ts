@@ -109,4 +109,6 @@ export const CLOSE_CODES = {
     replaced: 4005,
     /** The room was closed or the player was removed from it. */
     room_closed: 4006,
+    /** The room turned this player away; a `refused` message said why just before. */
+    refused: 4007,
 } as const;

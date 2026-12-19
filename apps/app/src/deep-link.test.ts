@@ -1,8 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { needsFor, readLink, rememberNext, roomCode, routeFor, takeNext } from "./deep-link.ts";
+import {
+    needsFor,
+    pushPath,
+    readLink,
+    rememberNext,
+    roomCode,
+    routeFor,
+    takeNext,
+} from "./deep-link.ts";
 
 const SITE = "https://rally.app";
+
+describe("pushPath", () => {
+    it("opens the path in a push's link, as the Worker writes it", () => {
+        expect(pushPath({ category: "challenge", url: "rally:///challenge?id=c1" }, SITE)).toBe(
+            "/challenge?id=c1",
+        );
+        expect(pushPath({ category: "league", url: "rally:///league" }, SITE)).toBe("/league");
+        expect(pushPath({ url: "rally:///r/kq7m2p" }, SITE)).toBe("/r/KQ7M2P");
+    });
+
+    it("ignores pushes without a Rally link", () => {
+        expect(pushPath(null, SITE)).toBeNull();
+        expect(pushPath({ category: "challenge" }, SITE)).toBeNull();
+        expect(pushPath({ url: 42 }, SITE)).toBeNull();
+        expect(pushPath({ url: "https://elsewhere.test/x" }, SITE)).toBeNull();
+    });
+});
 
 describe("readLink", () => {
     it("reads site links and drops the web player's prefix", () => {

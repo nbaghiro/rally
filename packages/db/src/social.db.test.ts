@@ -100,9 +100,21 @@ describe("the daily", () => {
             { a: 5, op: "×", b: 25 },
             { a: 125, op: "+", b: 10 },
         ]);
+        expect(await dailyPercentile(t.db, "2026-12-20", fast)).toBe(100);
+        expect(await dailyPercentile(t.db, "2026-12-20", slow)).toBe(0);
+        await solve("daily_tie", 3, [
+            { a: 5, op: "×", b: 25 },
+            { a: 125, op: "+", b: 10 },
+        ]);
+        const long = await solve("daily_long", 1, [
+            { a: 5, op: "×", b: 25 },
+            { a: 7, op: "+", b: 3 },
+            { a: 125, op: "+", b: 10 },
+        ]);
         const missed = await solve("daily_miss", 2, [{ a: 100, op: "+", b: 25 }]);
         expect(await dailyPercentile(t.db, "2026-12-20", fast)).toBe(100);
         expect(await dailyPercentile(t.db, "2026-12-20", slow)).toBe(50);
+        expect(await dailyPercentile(t.db, "2026-12-20", long)).toBe(25);
         expect(await dailyPercentile(t.db, "2026-12-20", missed)).toBeNull();
         await t.db.query(saveFive(fast, "2026-12-20", [900, null, 1200, 800, 3000]));
         const play = await playFor(t.db, fast, "2026-12-20");

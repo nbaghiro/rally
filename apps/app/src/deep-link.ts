@@ -63,6 +63,12 @@ export function readLink(url: string, site: string): string | null {
     return `${path}${parsed.search}`;
 }
 
+/** The app path a tapped push opens, from its `data.url` (`rally:///challenge?id=…`). */
+export function pushPath(data: unknown, site: string): string | null {
+    if (typeof data !== "object" || data === null || !("url" in data)) return null;
+    return typeof data.url === "string" ? readLink(data.url, site) : null;
+}
+
 /** Where a path goes for the player as they are now. */
 export function routeFor(path: string, who: Who): string {
     const needs = needsFor(path);

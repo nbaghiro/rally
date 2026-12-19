@@ -143,11 +143,13 @@ export class Client {
         return new Client(ws);
     }
 
-    static async refused(path: string, jwt: string): Promise<number> {
-        const response = await SELF.fetch(`${BASE}${path}`, {
-            headers: { upgrade: "websocket", "sec-websocket-protocol": `rally.v1, bearer.${jwt}` },
-        });
-        return response.status;
+    /** Opens a socket the server turns away: the reason it sent and the close code after. */
+    static async refused(path: string, jwt: string): Promise<{ message: Message; code: number }> {
+        const client = await Client.open(path, jwt);
+        const message = await client.next("refused");
+        const until = Date.now() + 2_000;
+        while (!client.closed && Date.now() < until) await wait(20);
+        return { message, code: client.closed?.code ?? 0 };
     }
 
     send(message: Message): void {

@@ -96,12 +96,21 @@ export const RoomState = z.object({
 });
 export type RoomState = z.infer<typeof RoomState>;
 
+export const RoomRefusal = z.object({
+    type: z.literal("refused"),
+    reason: z.enum(["not_found", "closed", "full", "playing"]),
+    capacity: z.union([z.literal(ROOM_SIZE_FREE), z.literal(ROOM_SIZE_PRO)]),
+});
+export type RoomRefusal = z.infer<typeof RoomRefusal>;
+
 export const RoomServerMessage = z.discriminatedUnion("type", [
     Pong,
     RoomState,
     /** Every member opens `/v1/duels/:matchId`; the room socket stays open for Play again. */
     z.object({ type: z.literal("started"), matchId: MatchId }),
     z.object({ type: z.literal("closed"), reason: z.enum(["host", "idle", "removed"]) }),
+    /** Sent instead of the room to a player who can't join; the socket then closes `refused`. */
+    RoomRefusal,
     ErrorMessage,
 ]);
 export type RoomServerMessage = z.infer<typeof RoomServerMessage>;

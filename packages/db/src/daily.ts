@@ -136,11 +136,12 @@ export function solvedSql(path: string, target: string): string {
     end)`;
 }
 
-const SOLVED = `
+const FINISHED = `
     select pl.player_id, jsonb_array_length(pl.path) as steps,
-        extract(epoch from pl.closed_at - pl.opened_at) * 1000 as ms
+        extract(epoch from pl.closed_at - pl.opened_at) * 1000 as ms,
+        coalesce(${solvedSql("pl.path", "z.target")}, false) as solved
     from plays pl join puzzles z on z.day = pl.day
-    where pl.day = $1 and pl.closed_at is not null and ${solvedSql("pl.path", "z.target")}`;
+    where pl.day = $1 and pl.closed_at is not null`;
 
 /** The first scheduled puzzle's date: daily number 1. Null before any puzzle is scheduled. */
 export async function firstDay(db: Driver): Promise<string | null> {
@@ -150,8 +151,10 @@ export async function firstDay(db: Driver): Promise<string | null> {
 }
 
 /**
- * The share of the day's solvers the player did at least as well as, from 0 to 100, ranking
- * fewer steps first and then less time. Null when the player hasn't solved it.
+ * The share of today's other finished players the player did better than, from 0 to 100: a
+ * solver beats everyone who gave up or missed, and other solvers who took more steps, or the same
+ * steps and more time. Ties don't count. Null when the player hasn't solved it or nobody else has
+ * finished yet.
  */
 export async function dailyPercentile(
     db: Driver,
@@ -159,11 +162,13 @@ export async function dailyPercentile(
     playerId: string,
 ): Promise<number | null> {
     const { rows } = await db.query({
-        text: `with solved as (${SOLVED}), me as (select * from solved where player_id = $2)
+        text: `with done as (${FINISHED}),
+                me as (select * from done where player_id = $2 and solved)
             select (100.0 * count(*) filter (
-                    where (s.steps, s.ms) >= (me.steps, me.ms)
+                    where not o.solved or (o.steps, o.ms) > (me.steps, me.ms)
                 ) / nullif(count(*), 0))::float8 as percentile
-            from solved s, me`,
+            from done o, me
+            where o.player_id <> me.player_id`,
         values: [date, playerId],
     });
     const row = rows[0];

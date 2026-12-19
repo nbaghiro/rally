@@ -34,6 +34,7 @@ const FINAL = new Set<number>([
     CLOSE_CODES.ended,
     CLOSE_CODES.replaced,
     CLOSE_CODES.room_closed,
+    CLOSE_CODES.refused,
 ]);
 
 function wsUrl(path: string): string {

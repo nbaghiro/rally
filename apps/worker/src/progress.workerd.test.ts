@@ -121,7 +121,8 @@ describe("the daily", () => {
         expect(result.solved).toBe(true);
         expect(result.steps).toBe(path.length);
         expect(result.five).toEqual({ correct: 4, ms: 4200 });
-        expect(result.percentile).toBe(100);
+        // Nobody else has finished yet, so there's no place to show.
+        expect(result.percentile).toBeNull();
 
         const twice = await post(
             "/v1/daily/close",
@@ -136,6 +137,23 @@ describe("the daily", () => {
             new RegExp(`^Rally Daily ${done.number} · ${puzzle.target} in ${path.length} step`),
         );
         expect(done.share?.split("\n")[2]).toBe("🟩🟩⬜🟩🟩");
+
+        const rival = await makePlayerWith({ timezone: "UTC" });
+        await post("/v1/daily/open", { day }, rival.jwt);
+        const gaveUp = await json(
+            await post(
+                "/v1/daily/close",
+                { day, path: [], gaveUp: true, five: [null, null, null, null, null] },
+                rival.jwt,
+            ),
+            DailyResult,
+        );
+        expect(gaveUp.percentile).toBeNull();
+        const ranked = await json(
+            await call("GET", `/v1/daily?day=${day}`, { jwt: me.jwt }),
+            Daily,
+        );
+        expect(ranked.result?.percentile).toBe(100);
 
         const lobby = await json(await call("GET", "/v1/lobby", { jwt: me.jwt }), Lobby);
         expect(lobby.daily.state).toBe("done");

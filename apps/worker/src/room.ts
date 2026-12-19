@@ -8,10 +8,12 @@ import { CLOSE_CODES, type ErrorCode } from "@rally/contract/errors";
 import { PROTOCOL, parseMessage } from "@rally/contract/protocol";
 import {
     RoomClientMessage,
+    type RoomRefusal,
     type RoomServerMessage,
     type RoomSettings,
     type RoomStanding,
     type RoomState,
+    ROOM_SIZE_FREE,
 } from "@rally/contract/room";
 import { roomBoard } from "@rally/db/matches";
 import { playerById } from "@rally/db/players";
@@ -49,6 +51,24 @@ export type RoomOpen = {
     settings: RoomSettings;
     capacity: 4 | 8;
 };
+
+/**
+ * Turns a player away over the socket rather than with an HTTP status, which a browser or phone
+ * can't read from a failed upgrade: the reason first, then a close the client won't retry.
+ */
+function refuse(reason: RoomRefusal["reason"], capacity: RoomRefusal["capacity"]): Response {
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    server.accept();
+    const refusal: RoomRefusal = { type: "refused", reason, capacity };
+    server.send(JSON.stringify(refusal));
+    server.close(CLOSE_CODES.refused, "Can't join this room.");
+    return new Response(null, {
+        status: 101,
+        webSocket: client,
+        headers: { "sec-websocket-protocol": PROTOCOL },
+    });
+}
 
 export class Room extends DurableObject<Env> {
     private data: Data | null | undefined;
@@ -151,15 +171,18 @@ export class Room extends DurableObject<Env> {
             return errorResponse("bad_request", "Expected a WebSocket upgrade.");
         }
         const data = this.load();
-        if (!data || !data.open) {
-            return errorResponse(data?.closedAt ? "room_closed" : "room_not_found");
-        }
         const playerId = request.headers.get(INTERNAL.player);
         if (!playerId) return errorResponse("unauthorized");
+        if (!data || !data.open) {
+            return refuse(
+                data?.closedAt ? "closed" : "not_found",
+                data?.capacity ?? ROOM_SIZE_FREE,
+            );
+        }
         let member = data.members.find((m) => m.playerId === playerId);
         if (!member) {
-            if (data.state === "playing") return errorResponse("room_playing");
-            if (data.members.length >= data.capacity) return errorResponse("room_full");
+            if (data.state === "playing") return refuse("playing", data.capacity);
+            if (data.members.length >= data.capacity) return refuse("full", data.capacity);
             const player = await playerById(database(this.env), playerId);
             if (!player || player.deletedAt) return errorResponse("unauthorized");
             member = { playerId, username: player.username, ready: false, joinedAt: now() };
