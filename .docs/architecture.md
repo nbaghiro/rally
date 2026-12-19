@@ -34,7 +34,8 @@ built.
   `leaderboard`, `friends`, `reports`, `devices`, `drills`, `events`, `purchases`, `config`,
   `health`), the socket messages for `Player` (`player.ts`), `Queue` (`queue.ts`), `Duel`
   (`duel.ts`) and `Room` (`room.ts`), and `routes.ts`, which lists every `/v1` route with its
-  query, body, reply and who may call it.
+  query, body, reply and who may call it. `scrub.ts` is what a crash report may carry: the Worker,
+  the app and the admin console pass every Sentry event and breadcrumb through it.
 - `packages/db`: the 23 tables in `schema.ts` with their enums, indexes and cascades, the
   migrations (`0001_tables.sql` from Drizzle Kit with `answers` and `events` partitioned by
   month, `0002_views.sql` with the partition functions and the views `scores`, `games`,
@@ -80,7 +81,7 @@ built.
   Authorization header and stored once per event id), `access.ts` (Cloudflare Access tokens and
   the staff row behind them), `admin.ts` (the admin API under `/v1/admin`, every action audited
   with its reason), `inspector.ts` (a match rebuilt from the database and its R2 log) and
-  `sentry.ts` (error reports with personal data scrubbed, off locally).
+  `sentry.ts` (error reports scrubbed through `@rally/contract/scrub`, off locally).
   `matches.ts` starts a match from the queue, a challenge, a ghost or a room. `dev.ts` holds the
   routes refused unless stand-ins are on: test players with a token, the dev clock
   (`clock.ts`) and a trigger for each cron job in `jobs.ts`. The object tests
@@ -112,6 +113,8 @@ built.
     (partysocket with the subprotocols, backoff, pings for the clock offset, close codes, the
     latest message of each type; `connectLive` for `/v1/live`, `openDuel`, `openRoom`),
     `analytics.ts` (batched first-party events, off with the privacy switch or the age block),
+    `crash.ts` (`@sentry/react-native` with no user, device name, screenshots or console
+    breadcrumbs, every event scrubbed; off without `EXPO_PUBLIC_SENTRY_DSN` or with the fakes),
     `push.ts` (asks only at the moments in product.md 4.2), `integrity.ts` (App Attest, Play
     Integrity and `PUT /v1/devices/:id`), `purchase.ts` (RevenueCat, the dev stub through the
     fakes, or unavailable; `usePro` reads `GET /v1/pro`).
@@ -136,7 +139,8 @@ built.
   the Worker on 19501. `scripts/signin-e2e.ts` (`pnpm e2e:signin`) runs the sign-in suites on
   iOS, Android and the web, with `--dry-run` against the stand-ins or, without it, against Neon.
 - `apps/site`: Astro on 9500 with the hero and the 404 page.
-- `apps/admin`: Vite and React on 9505 with the API status.
+- `apps/admin`: Vite and React on 9505 with the API status. `crash.ts` reports errors through
+  `@sentry/browser`, scrubbed the same way, when the build has `VITE_SENTRY_DSN`.
 - `scripts/`: `ports.ts`, `env-check.ts`, `schema-check.ts`, `dev.ts`, `bot.ts` (one scripted
   player over the real sockets: rating, speed, accuracy, and the cheater, disconnector and
   resigner behaviours), `bots.ts` (the control server on 9511, and `pnpm bots duel` for a quick

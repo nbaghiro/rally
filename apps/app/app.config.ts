@@ -118,8 +118,23 @@ const config: ExpoConfig = {
                 recordAudioAndroid: false,
             },
         ],
+        // Uploads source maps and debug symbols to Sentry from EAS builds, which have
+        // SENTRY_AUTH_TOKEN as a secret. Local builds don't set SENTRY_ORG and upload nothing.
+        ...(process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
+            ? [
+                  [
+                      "@sentry/react-native/expo",
+                      {
+                          organization: process.env.SENTRY_ORG,
+                          project: process.env.SENTRY_PROJECT,
+                      },
+                  ] as [string, Record<string, string>],
+              ]
+            : []),
     ],
     experiments: { typedRoutes: true, baseUrl: "/play" },
+    // Crash reports are tagged with the build they came from.
+    extra: { environment: profile ?? "development" },
 };
 
 export default config;

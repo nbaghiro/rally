@@ -112,6 +112,25 @@ describe("Queue", () => {
         live.close();
     });
 
+    it("drops a search when the player's only socket closes", async () => {
+        const player = await makePlayer({ reach: 2700 });
+        const live = await Client.open("/v1/live", player.jwt);
+        await live.next("hello");
+        live.send({ type: "search", mode: "reach", rated: true });
+        await live.next("searching");
+        const queue = env.QUEUE.getByName("reach:rated");
+        expect((await queue.tickets()).map((t) => t.playerId)).toContain(player.playerId);
+        live.close();
+        const until = Date.now() + 2_000;
+        let searching = true;
+        while (searching && Date.now() < until) {
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            searching = (await env.PLAYER.getByName(player.playerId).inspect())?.searching != null;
+        }
+        expect(searching).toBe(false);
+        expect((await queue.tickets()).map((t) => t.playerId)).not.toContain(player.playerId);
+    });
+
     it("offers a guest a ghost on the first tick and never pairs a guest with a live player", async () => {
         const guest = (await (
             await SELF.fetch("http://localhost:9501/v1/auth/guest", {

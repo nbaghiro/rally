@@ -103,8 +103,11 @@ export class Player extends DurableObject<Env> {
         this.send({ type: "error", code, ...(message ? { message } : {}) });
     }
 
-    private online(): boolean {
-        return this.ctx.getWebSockets().length > 0;
+    /** Whether a socket other than `closing` is still open. A closing socket is still listed. */
+    private online(closing?: WebSocket): boolean {
+        return this.ctx
+            .getWebSockets()
+            .some((ws) => ws !== closing && ws.readyState === WebSocket.OPEN);
     }
 
     // The socket
@@ -206,17 +209,17 @@ export class Player extends DurableObject<Env> {
         this.save();
     }
 
-    override async webSocketClose(): Promise<void> {
-        await this.gone();
+    override async webSocketClose(ws: WebSocket): Promise<void> {
+        await this.gone(ws);
     }
 
-    override async webSocketError(): Promise<void> {
-        await this.gone();
+    override async webSocketError(ws: WebSocket): Promise<void> {
+        await this.gone(ws);
     }
 
-    private async gone(): Promise<void> {
+    private async gone(ws: WebSocket): Promise<void> {
         const state = this.load();
-        if (!state || this.online()) return;
+        if (!state || this.online(ws)) return;
         if (state.searching) await this.stopSearch(state, "disconnected");
         await Promise.allSettled(
             state.friends.map((id) =>

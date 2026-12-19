@@ -28,6 +28,7 @@
         "./queue": "./src/queue.ts",
         "./reports": "./src/reports.ts",
         "./room": "./src/room.ts",
+        "./scrub": "./src/scrub.ts",
         "./routes": "./src/routes.ts"
     },
     "scripts": {

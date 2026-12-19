@@ -10,13 +10,14 @@ export const ROOT = join(import.meta.dirname, "..");
 export const EXAMPLES = [
     ".env.example",
     "apps/app/.env.example",
+    "apps/admin/.env.example",
     "apps/worker/.dev.vars.example",
     "apps/spike/.dev.vars.example",
 ];
 
 export const WRANGLERS = ["apps/worker/wrangler.jsonc", "apps/spike/wrangler.jsonc"];
 
-/** Set by the system, a CI runner or EAS rather than by us. */
+/** Set by the system, a CI runner, EAS or Vite rather than by us. */
 export const SYSTEM = new Set([
     "NODE_ENV",
     "CI",
@@ -24,6 +25,7 @@ export const SYSTEM = new Set([
     "PATH",
     "EAS_BUILD_PROFILE",
     "ANDROID_HOME",
+    "DEV",
 ]);
 
 const SOURCE = /\.(ts|tsx|mts|js|mjs|cjs|astro)$/;

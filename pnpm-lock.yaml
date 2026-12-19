@@ -134,6 +134,9 @@ importers:
       '@rally/rules':
         specifier: workspace:*
         version: link:../../packages/rules
+      '@sentry/browser':
+        specifier: 10.75.2
+        version: 10.75.2
       react:
         specifier: 'catalog:'
         version: 19.3.0

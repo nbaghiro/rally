@@ -90,11 +90,14 @@ export class Room extends DurableObject<Env> {
         if (at !== null) this.ctx.storage.setAlarm(realTime(at)).catch(() => undefined);
     }
 
-    private connected(playerId: string): boolean {
-        return this.ctx.getWebSockets(playerId).length > 0;
+    /** Whether the player has an open socket other than `closing`, which is still listed. */
+    private connected(playerId: string, closing?: WebSocket): boolean {
+        return this.ctx
+            .getWebSockets(playerId)
+            .some((ws) => ws !== closing && ws.readyState === WebSocket.OPEN);
     }
 
-    private view(data: Data): RoomState {
+    private view(data: Data, closing?: WebSocket): RoomState {
         return {
             type: "room",
             code: data.code,
@@ -102,7 +105,7 @@ export class Room extends DurableObject<Env> {
             members: data.members.map((m) => ({
                 player: { id: m.playerId, username: m.username },
                 ready: m.ready,
-                connected: this.connected(m.playerId),
+                connected: this.connected(m.playerId, closing),
                 joinedAt: m.joinedAt,
             })),
             capacity: data.capacity,
@@ -125,9 +128,9 @@ export class Room extends DurableObject<Env> {
         }
     }
 
-    private broadcast(): void {
+    private broadcast(closing?: WebSocket): void {
         const data = this.load();
-        if (data?.open) this.send(this.view(data));
+        if (data?.open) this.send(this.view(data, closing));
     }
 
     private error(to: string, code: ErrorCode, message?: string): void {
@@ -250,12 +253,12 @@ export class Room extends DurableObject<Env> {
         this.broadcast();
     }
 
-    override async webSocketClose(): Promise<void> {
-        this.broadcast();
+    override async webSocketClose(ws: WebSocket): Promise<void> {
+        this.broadcast(ws);
     }
 
-    override async webSocketError(): Promise<void> {
-        this.broadcast();
+    override async webSocketError(ws: WebSocket): Promise<void> {
+        this.broadcast(ws);
     }
 
     private async start(data: Data, by: string): Promise<void> {

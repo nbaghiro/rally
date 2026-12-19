@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react-native";
 import { useFonts } from "expo-font";
 import { Stack, usePathname, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -12,6 +13,7 @@ import { COLOR, FONT } from "@rally/brand/tokens";
 import { startAnalytics, track } from "./analytics.ts";
 import { loadConfig, useServerConfig } from "./api.ts";
 import { AppOnly } from "./app-only.tsx";
+import { startCrashReports } from "./crash.ts";
 import { firstOpenedAt } from "./device.ts";
 import { registerDevice } from "./integrity.ts";
 import { loadPrefs } from "./prefs.ts";
@@ -21,6 +23,7 @@ import { connectLive, disconnectLive } from "./socket.ts";
 import { UpdateRequired } from "./update-required.tsx";
 import { webAllows } from "./web-player.ts";
 
+const reporting = startCrashReports();
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 // iOS and Android embed the fonts at build time (app.config.ts); the web player loads them here.
@@ -133,7 +136,7 @@ function Shell() {
     );
 }
 
-export function Root() {
+function App() {
     const [loaded, failed] = useFonts(WEB_FONTS);
     const ready = loaded || failed !== null;
 
@@ -158,3 +161,5 @@ export function Root() {
         </GestureHandlerRootView>
     );
 }
+
+export const Root = reporting ? Sentry.wrap(App) : App;

@@ -14,17 +14,18 @@
         "@rally/brand": "workspace:*",
         "@rally/contract": "workspace:*",
         "@rally/rules": "workspace:*",
+        "@sentry/browser": "~10.75.2",
         "react": "catalog:",
         "react-dom": "catalog:",
         "zod": "catalog:"
     },
     "devDependencies": {
+        "@types/node": "^26.0.0",
         "@types/react": "catalog:",
         "@types/react-dom": "~19.3.0",
         "@vitejs/plugin-react": "^6.3.1",
         "typescript": "catalog:",
         "vite": "^8.4.4",
-        "vitest": "catalog:",
-        "@types/node": "^26.0.0"
+        "vitest": "catalog:"
     }
 }

@@ -1,36 +1,9 @@
 // Crash and error reports to Sentry through its envelope endpoint, with personal data scrubbed
 // before anything leaves the Worker: no addresses, tokens, ids, query strings, IPs or request
 // headers. Without SENTRY_DSN, or with the stand-ins on, reporting does nothing.
+import { scrub, scrubPath } from "@rally/contract/scrub";
+
 import { readConfig, type ConfigVars } from "./config.ts";
-
-const EMAIL = /[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}/gi;
-const JWT = /\beyJ[\w-]+\.[\w-]+\.[\w-]*/g;
-const BEARER = /\b(bearer|basic)\s+[\w.~+/=-]+/gi;
-const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
-const PUSH_TOKEN = /ExponentPushToken\[[^\]]*\]/g;
-const IP = /\b\d{1,3}(?:\.\d{1,3}){3}\b/g;
-const SECRETISH = /\b(?:re|sk|pk|rk)_[A-Za-z0-9]{8,}\b/g;
-
-/** Removes anything that could identify a player or unlock an account from a piece of text. */
-export function scrub(text: string): string {
-    return text
-        .replace(JWT, "[token]")
-        .replace(BEARER, "$1 [token]")
-        .replace(PUSH_TOKEN, "[push token]")
-        .replace(EMAIL, "[email]")
-        .replace(UUID, "[id]")
-        .replace(SECRETISH, "[secret]")
-        .replace(IP, "[ip]");
-}
-
-/** A route's path with ids replaced, and never its query string. */
-export function scrubPath(url: string): string {
-    try {
-        return scrub(new URL(url).pathname).replace(/\/[A-Z2-9]{6}(?=\/|$)/g, "/[code]");
-    } catch {
-        return "[url]";
-    }
-}
 
 type Dsn = { endpoint: string; key: string; dsn: string };
 

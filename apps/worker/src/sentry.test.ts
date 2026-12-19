@@ -1,33 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ConfigVars } from "./config.ts";
-import { parseDsn, reportError, scrub, scrubPath, sentryEvent } from "./sentry.ts";
+import { parseDsn, reportError, sentryEvent } from "./sentry.ts";
 
 afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-describe("scrubbing", () => {
-    it("removes addresses, tokens, ids, push tokens and IPs", () => {
-        const text =
-            "amara@example.com sent Bearer abc.def eyJhbGciOi.eyJzdWIi.sig for " +
-            "0193e1a0-0000-7000-8000-000000000002 from 203.0.113.9 " +
-            "ExponentPushToken[xyz] with re_1234567890ab";
-        const clean = scrub(text);
-        for (const leak of ["amara", "abc.def", "eyJ", "0193e1a0", "203.0.113.9", "xyz", "re_1"]) {
-            expect(clean).not.toContain(leak);
-        }
-    });
-
-    it("keeps a path without its query or room code", () => {
-        expect(scrubPath("https://rally.app/v1/rooms/K7M2QX?jwt=secret&email=a@b.co")).toBe(
-            "/v1/rooms/[code]",
-        );
-        expect(scrubPath("https://rally.app/v1/matches/0193e1a0-0000-7000-8000-000000000002")).toBe(
-            "/v1/matches/[id]",
-        );
-    });
-
+describe("events", () => {
     it("builds an event with no user data", () => {
         const event = sentryEvent(
             {

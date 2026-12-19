@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { COLOR, HATCH, PALETTES } from "@rally/brand/tokens";
 
 import { Console } from "./console.tsx";
+import { startCrashReports } from "./crash.ts";
 import "./console.css";
 
 /** The brand tokens as the custom properties console.css reads, so the palette has one source. */
@@ -24,6 +25,8 @@ export function brandVariables(): Record<string, string> {
         "--hatch": `repeating-linear-gradient(${HATCH.angle}deg, ${COLOR.hatchA} 0 ${HATCH.stripe}px, ${COLOR.hatchB} ${HATCH.stripe}px ${end}px)`,
     };
 }
+
+startCrashReports();
 
 for (const [name, value] of Object.entries(brandVariables())) {
     document.documentElement.style.setProperty(name, value);
