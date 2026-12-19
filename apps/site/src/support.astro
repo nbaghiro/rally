@@ -1,0 +1,64 @@
+---
+import Doc from "./doc.astro";
+import { FAIR_PLAY_EMAIL, mailto, PRIVACY_EMAIL, PUBLISHER, SUPPORT_EMAIL } from "./links.ts";
+---
+
+<Doc
+    title="Support"
+    kicker="Help"
+    description="How to get help with Rally: sign-in, purchases, fair play, your data and how to reach us."
+>
+    <p class="lede-doc">
+        Email <a href={mailto()}>{SUPPORT_EMAIL}</a> and a person on our team will reply. Sending it
+        from your account's email address, with your username, helps us find your account quickly.
+    </p>
+
+    <h2>Common questions</h2>
+    <h3>I can't sign in</h3>
+    <p>
+        Use the same method you signed up with: Apple, Google or your email address. Email codes
+        expire after a few minutes, so ask for a new one if yours has stopped working, and check
+        your spam folder. If you signed in with Apple and chose to hide your email, your account is
+        under the private address Apple made for you.
+    </p>
+    <h3>My Pro subscription isn't showing</h3>
+    <p>
+        Make sure you're signed in to the account you bought Pro on, then open You, then Settings,
+        then Subscription, and tap Restore purchases. Subscriptions are billed by Apple or Google,
+        so cancelling, changing plan and refunds happen in your App Store or Google Play settings.
+    </p>
+    <h3>A duel didn't count, or my rating changed</h3>
+    <p>
+        A duel stops counting if both players lose their connection, and abandoning duels often
+        counts as losses. Ratings can also change after a fair-play decision returns points that a
+        cheater took. The result screen and your history show every change.
+    </p>
+    <h3>I think an opponent cheated</h3>
+    <p>
+        Report them from the result screen. Questions about a fair-play decision on your own account
+        go to <a href={mailto(FAIR_PLAY_EMAIL)}>{FAIR_PLAY_EMAIL}</a>. See the{" "}
+        <a href="/fair-play/">fair play policy</a>.
+    </p>
+    <h3>I want a copy of my data, or to delete my account</h3>
+    <p>
+        Both are in the app, under You, then Settings, then Account. See{" "}
+        <a href="/delete-account/">deleting your account</a> and the{" "}
+        <a href="/privacy/">privacy policy</a>, or email{" "}
+        <a href={mailto(PRIVACY_EMAIL)}>{PRIVACY_EMAIL}</a>.
+    </p>
+    <p>
+        More answers are in the <a href="/#faq">questions on the home page</a>.
+    </p>
+
+    <h2 id="about">About Rally</h2>
+    <p>
+        Rally is a live mental-maths duel game. Two players race through the same questions at the
+        same time, in three modes that each keep their own rating, with a daily puzzle, weekly
+        leagues, friends and rooms. It's made by {PUBLISHER}, which builds and runs a small group of
+        software products.
+    </p>
+    <p>
+        The game is free to play with no ads, and Rally Pro is an optional subscription. Rally sends
+        no data to advertising or attribution services.
+    </p>
+</Doc>

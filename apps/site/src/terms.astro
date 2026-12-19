@@ -1,0 +1,141 @@
+---
+import { ROOM_SIZE_FREE } from "@rally/contract/room";
+import { LIST_PRICE_CENTS, TRIAL_DAYS, usd } from "@rally/rules/plans";
+
+import Doc from "./doc.astro";
+import { mailto, PUBLISHER, SUPPORT_EMAIL } from "./links.ts";
+import { POLICY_DATE } from "./policy.ts";
+---
+
+<Doc
+    title="Terms of use"
+    kicker="Legal"
+    date={POLICY_DATE}
+    description="The agreement between you and the maker of Rally: age, accounts, fair play, Rally Pro, the free trial, cancelling and deletion."
+>
+    <p class="lede-doc">
+        These terms are the agreement between you and {PUBLISHER} ("we") for using Rally's apps, web
+        player and website. By playing, you agree to them. If you don't agree, please don't use
+        Rally.
+    </p>
+
+    <h2>Who can use Rally</h2>
+    <p>
+        You need to be 13 or older to make an account. This is the same rule as in our{" "}
+        <a href="/privacy/#age">privacy policy</a>. Younger players can practise and play unrated
+        ghost duels as a guest without an account. If you're under the age of majority where you
+        live, a parent or guardian should read these terms with you.
+    </p>
+
+    <h2>Your account</h2>
+    <ul>
+        <li>One account per person. Don't share it, sell it or play on someone else's.</li>
+        <li>
+            Keep your sign-in methods secure. You're responsible for what happens on your account
+            until you tell us it was used without your permission.
+        </li>
+        <li>
+            Usernames must follow the <a href="/community/">community rules</a>. We may replace a
+            username that breaks them with a generated one.
+        </li>
+    </ul>
+
+    <h2>Fair play</h2>
+    <p>
+        Duels are mental arithmetic. Calculators, solvers, bots, scripts, modified apps, losing on
+        purpose, trading wins and playing on more than one account are not allowed. The{" "}
+        <a href="/fair-play/">fair play policy</a> explains how we check, how reviews work and how
+        to appeal. We may void matches, reset a rating, restrict features or suspend or close an
+        account that breaks these rules.
+    </p>
+
+    <h2>Rally Free and Rally Pro</h2>
+    <p>
+        All three modes, rated and unrated, the daily puzzle, weekly leagues, friends and rooms for
+        up to {ROOM_SIZE_FREE} players are free, with no daily limit. Rally Pro is an optional
+        subscription that adds features for history, the daily archive and bigger rooms. Nothing in
+        Pro changes a rating, matchmaking, XP or streaks, and nothing that affects a rating is for
+        sale.
+    </p>
+    <h3 id="trial">Prices and the free trial</h3>
+    <ul>
+        <li>
+            Pro is sold through the App Store and Google Play. In the US the list prices are{" "}
+            {usd(LIST_PRICE_CENTS.yearly)} a year and {usd(LIST_PRICE_CENTS.monthly)} a month. The
+            store shows the price for your country, with any tax, before you confirm.
+        </li>
+        <li>
+            Each account can start one {TRIAL_DAYS}-day free trial, from inside the app. The app
+            shows the date of the first charge before you confirm. Unless you cancel before the
+            trial ends, the store charges the plan you chose on that date and renews it each month
+            or year.
+        </li>
+        <li>
+            Cancel in your App Store or Google Play subscription settings. Pro then stays on until
+            the end of the period you've paid for. Deleting your account or the app doesn't cancel a
+            subscription.
+        </li>
+        <li>
+            Refunds are handled by Apple or Google under their rules. A refund ends Pro straight
+            away.
+        </li>
+        <li>
+            Pro belongs to your Rally account, so a subscription bought on one platform works when
+            you sign in on the other.
+        </li>
+        <li>
+            If a renewal payment fails, Pro stays on during the store's grace period. If it ends,
+            your history and settings are kept for when you return.
+        </li>
+    </ul>
+
+    <h2>Ratings, leagues and rewards</h2>
+    <p>
+        Ratings, divisions, XP, levels, streaks and league places measure play in Rally. They have
+        no cash value and can't be sold or transferred. We may correct them after a fair-play
+        decision, a technical fault or a change to how they're calculated, and we'll explain
+        significant changes in the app.
+    </p>
+
+    <h2>The service</h2>
+    <p>
+        We work to keep Rally running and fair, but we can't promise it will always be available or
+        free of errors. If a duel stops because both players lose their connection, it's voided and
+        doesn't count for either rating. We may change or remove features. If we stop offering Rally
+        Pro, we'll tell subscribers in advance and stop renewals.
+    </p>
+
+    <h2>Ending your use</h2>
+    <p>
+        You can stop at any time and delete your account in the app, as{" "}
+        <a href="/delete-account/">deleting your account</a> explains. We may suspend or close
+        accounts that break these terms, after a person on our team has reviewed the case.
+    </p>
+
+    <h2>Our content</h2>
+    <p>
+        {PUBLISHER} owns Rally's apps, questions, puzzles, design and name. You may share your
+        results, share cards and daily grids. The fonts and other third-party material Rally uses
+        are listed on <a href="/credits/">credits</a>.
+    </p>
+
+    <h2>Liability</h2>
+    <p>
+        Rally is provided as it is. To the extent the law allows, we aren't liable for indirect or
+        consequential losses, and our total liability to you is limited to what you paid for Rally
+        Pro in the 12 months before the claim. Nothing in these terms limits rights you have under
+        consumer law where you live.
+    </p>
+
+    <h2>Changes to these terms</h2>
+    <p>
+        If we change these terms, we'll update the date at the top. When a change matters to how you
+        use Rally, we'll tell you in the app or by email before it takes effect.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+        Questions about these terms go to{" "}
+        <a href={mailto(SUPPORT_EMAIL, "Terms")}>{SUPPORT_EMAIL}</a>.
+    </p>
+</Doc>

@@ -1,0 +1,102 @@
+---
+import { FAQ } from "./faq.ts";
+---
+
+<section class="s" id="faq">
+    <div class="wrap">
+        <div class="shead">
+            <div>
+                <div class="kick">Questions</div>
+                <h2>Before your first duel</h2>
+            </div>
+            <p class="lede">
+                Short answers about accounts, ghosts, ratings, Pro and age rules. The{" "}
+                <a href="/support/">support page</a> covers the rest.
+            </p>
+        </div>
+        <div class="list">
+            {FAQ.map((item) => (
+                <details class="reveal">
+                    <summary>
+                        <h3>{item.question}</h3>
+                    </summary>
+                    {item.answer.map((line) => (
+                        <p>{line}</p>
+                    ))}
+                    {item.link && (
+                        <p>
+                            <a href={item.link.href}>{item.link.label}</a>
+                        </p>
+                    )}
+                </details>
+            ))}
+        </div>
+    </div>
+</section>
+
+<style>
+    .lede a,
+    details a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .list {
+        margin-top: 56px;
+        border-top: 2px solid var(--ink);
+    }
+    details {
+        border-bottom: 1px solid var(--line);
+    }
+    summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 24px 0;
+    }
+    summary::-webkit-details-marker {
+        display: none;
+    }
+    summary::after {
+        content: "";
+        flex: none;
+        width: 18px;
+        height: 18px;
+        background:
+            linear-gradient(var(--sig), var(--sig)) center / 18px 4px no-repeat,
+            linear-gradient(var(--sig), var(--sig)) center / 4px 18px no-repeat;
+        transform: skewX(-14deg);
+        transition: transform 0.2s;
+    }
+    details[open] summary::after {
+        transform: skewX(-14deg) rotate(45deg);
+    }
+    summary:hover h3 {
+        color: var(--sig-d);
+    }
+    h3 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 24px;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+    }
+    details p {
+        font-size: 16px;
+        line-height: 1.65;
+        color: var(--ink-2);
+        max-width: 760px;
+        padding-bottom: 14px;
+    }
+    details p:last-child {
+        padding-bottom: 26px;
+    }
+    @media (max-width: 760px) {
+        h3 {
+            font-size: 20px;
+        }
+    }
+</style>

@@ -1,0 +1,393 @@
+---
+import { DIVISION_FLOORS, DIVISIONS, divisionFor } from "@rally/rules/divisions";
+import { START } from "@rally/rules/glicko";
+import { GROUP_SIZE, PROMOTED, RELEGATED, TIER_NAMES } from "@rally/rules/leagues";
+import { PLACEMENT_GAMES } from "@rally/rules/ratings";
+
+const NUMBERS = [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+];
+const spell = (n: number) => NUMBERS[n] ?? String(n);
+const lede =
+    `Each mode uses Glicko-2 from ${START.rating}, and your first ${spell(PLACEMENT_GAMES)} duels ` +
+    `move it quickly. Every week you're placed in a league of ${GROUP_SIZE} players near your ` +
+    `level: the top ${spell(PROMOTED)} move up a league on Sunday night and the bottom ` +
+    `${spell(RELEGATED)} move down.`;
+const rating = 1427;
+const current = divisionFor(rating);
+const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+const divisions = DIVISIONS.map((division) => ({
+    division,
+    label:
+        division === current ? `${title(division)} ${DIVISION_FLOORS[division]}+` : title(division),
+}));
+const rows: [string, number, boolean?][] = [
+    ["haruto", 612],
+    ["priya.v", 580],
+    ["tomasz.r", 551],
+    ["lena.m", 530],
+    ["amara_o (you)", 514, true],
+    ["sam_okafor", 498],
+    ["noor.r", 471],
+    ["devon_ok", 466],
+    ["ines.c", 452],
+];
+const top = rows[0]?.[1] ?? 1;
+const line =
+    "M0 140 L40 132 L80 118 L120 124 L160 104 L200 108 L240 84 L280 92 L320 74 L360 80 L400 58 L440 64 L480 46 L520 50 L560 30";
+---
+
+<section class="ratings" id="ratings">
+    <div class="wrap">
+        <div class="shead">
+            <div>
+                <div class="kick">Ratings and leagues</div>
+                <h2>A rating you can follow, a league you can climb</h2>
+            </div>
+            <p class="lede">{lede}</p>
+        </div>
+        <div class="rgrid">
+            <div class="rcard reveal">
+                <div class="l">
+                    <span>Sprint rating</span>
+                    <span>Last 60 duels</span>
+                </div>
+                <div class="rnum">
+                    <b>{rating}</b>
+                    <span>+15</span>
+                </div>
+                <svg
+                    class="chart"
+                    viewBox="0 0 560 160"
+                    width="100%"
+                    height="160"
+                    preserveAspectRatio="none"
+                    role="img"
+                    aria-label="A Sprint rating rising over the last 60 duels to 1427"
+                >
+                    <path d={`${line} L560 160 L0 160Z`} fill="rgba(255,255,255,.08)"></path>
+                    <path
+                        class="line"
+                        d={line}
+                        fill="none"
+                        stroke="var(--sig)"
+                        stroke-width="3.5"
+                        stroke-linejoin="round"
+                    ></path>
+                    <circle
+                        cx="556"
+                        cy="31"
+                        r="6"
+                        fill="var(--sig)"
+                        stroke="var(--ink)"
+                        stroke-width="3"
+                    ></circle>
+                </svg>
+                <div class="math">
+                    <div>
+                        Opponent<b>1418</b>
+                    </div>
+                    <div>
+                        Expected<b>0.46</b>
+                    </div>
+                    <div>
+                        Result<b>Win 20–16</b>
+                    </div>
+                    <div>
+                        Change<b class="up">+15</b>
+                    </div>
+                </div>
+                <div class="divs">
+                    {divisions.map(({ division, label }) => (
+                        <span class={division === current ? "on" : undefined}>{label}</span>
+                    ))}
+                </div>
+            </div>
+            <div class="rcard reveal">
+                <div class="l">
+                    <span>{TIER_NAMES.regional} league · week 51</span>
+                    <span>Ends Sunday 21:00</span>
+                </div>
+                <ol class="board">
+                    {rows.map(([name, xp, me], i) => (
+                        <>
+                            {i === PROMOTED && (
+                                <li class="cut" aria-hidden="true">
+                                    Promotion to {TIER_NAMES.national}
+                                </li>
+                            )}
+                            <li
+                                class:list={["brow", { me }]}
+                                style={`--i: ${i}; --w: ${(xp / top) * 100}%`}
+                            >
+                                <span class="p">{i + 1}</span>
+                                <span class="bar">
+                                    <i />
+                                    <span>{name}</span>
+                                </span>
+                                <b>{xp}</b>
+                            </li>
+                        </>
+                    ))}
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .ratings {
+        margin-top: 140px;
+        background: var(--ink);
+        color: #fff;
+        clip-path: polygon(0 70px, 100% 0, 100% calc(100% - 70px), 0 100%);
+        padding: 170px 0 180px;
+        position: relative;
+        overflow: hidden;
+    }
+    .ratings::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+            -62deg,
+            transparent 0 80px,
+            rgba(255, 255, 255, 0.05) 80px 86px
+        );
+    }
+    .wrap {
+        position: relative;
+    }
+    .ratings :global(.kick) {
+        color: var(--sig);
+    }
+    .lede {
+        color: rgba(255, 255, 255, 0.8);
+    }
+    .rgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 64px;
+    }
+    .rcard {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        padding: 30px;
+    }
+    .l {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.65);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+    }
+    .rnum {
+        display: flex;
+        align-items: flex-end;
+        gap: 16px;
+        margin-top: 10px;
+    }
+    .rnum b {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 110px;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+    }
+    .rnum span {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 32px;
+        color: var(--sig);
+        margin-bottom: 10px;
+    }
+    .chart {
+        display: block;
+        margin-top: 14px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .chart .line {
+                stroke-dasharray: 1200;
+                animation: draw linear both;
+                animation-timeline: view();
+                animation-range: entry 20% cover 55%;
+            }
+            .brow .bar i {
+                animation: grow linear both;
+                animation-timeline: view();
+                animation-range: entry calc(30% + var(--i) * 4%) cover calc(45% + var(--i) * 3%);
+            }
+        }
+    }
+    @keyframes draw {
+        from {
+            stroke-dashoffset: 1200;
+        }
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+    @keyframes grow {
+        from {
+            width: 0;
+        }
+    }
+    .math {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        padding-top: 16px;
+        margin-top: 10px;
+    }
+    .math div {
+        font-size: 12.5px;
+        color: rgba(255, 255, 255, 0.65);
+    }
+    .math b {
+        display: block;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 22px;
+        color: #fff;
+        margin-top: 2px;
+    }
+    .math b.up {
+        color: var(--sig);
+    }
+    .divs {
+        display: flex;
+        gap: 6px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+    .divs span {
+        height: 30px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 12.5px;
+        font-weight: 600;
+        transform: skewX(-12deg);
+    }
+    .divs span.on {
+        background: var(--sig);
+        color: #fff;
+    }
+    .board {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 16px;
+    }
+    .brow {
+        display: grid;
+        grid-template-columns: 28px 1fr 46px;
+        gap: 12px;
+        align-items: center;
+        font-size: 14px;
+    }
+    .brow .p {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.6);
+    }
+    .brow .bar {
+        height: 32px;
+        position: relative;
+    }
+    .brow .bar i {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: var(--w);
+        background: rgba(255, 255, 255, 0.16);
+        transform: skewX(-14deg);
+        border-radius: 4px;
+    }
+    .brow .bar span {
+        position: relative;
+        padding-left: 14px;
+        line-height: 32px;
+        font-weight: 600;
+    }
+    .brow b {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 18px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+    .brow.me .bar i {
+        background: var(--sig);
+    }
+    .brow.me .p {
+        color: #fff;
+    }
+    .cut {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--sig);
+        margin: 4px 0;
+    }
+    .cut::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background: repeating-linear-gradient(90deg, var(--sig) 0 8px, transparent 8px 14px);
+    }
+
+    @media (max-width: 1100px) {
+        .rgrid {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 760px) {
+        .ratings {
+            clip-path: polygon(0 40px, 100% 0, 100% calc(100% - 40px), 0 100%);
+            padding: 110px 0 120px;
+            margin-top: 96px;
+        }
+        .rcard {
+            padding: 22px;
+        }
+        .rnum b {
+            font-size: 80px;
+        }
+        .math {
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+    }
+</style>

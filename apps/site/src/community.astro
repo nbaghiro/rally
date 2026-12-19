@@ -1,0 +1,71 @@
+---
+import { MAX_REPORTS_PER_DAY } from "@rally/contract/reports";
+
+import Doc from "./doc.astro";
+import { mailto, SUPPORT_EMAIL } from "./links.ts";
+import { POLICY_DATE } from "./policy.ts";
+---
+
+<Doc
+    title="Community rules"
+    kicker="Legal"
+    date={POLICY_DATE}
+    description="How to behave on Rally: usernames, challenges, reports and what happens when a rule is broken."
+>
+    <p class="lede-doc">
+        Rally has no chat and no photo uploads, so most of what other players see of you is your
+        username and how you play. These rules cover both.
+    </p>
+
+    <h2>Usernames</h2>
+    <ul>
+        <li>No slurs, sexual words, insults, threats or references to violence or drugs.</li>
+        <li>Don't pretend to be another player, a well-known person, Rally or our team.</li>
+        <li>No email addresses, phone numbers, links or other contact details.</li>
+    </ul>
+    <p>
+        Usernames are checked when you choose them. If another player reports yours and a person on
+        our team agrees it breaks these rules, it's replaced with a generated name, and you can pick
+        a new one in Settings, under Account.
+    </p>
+
+    <h2>Behaviour</h2>
+    <ul>
+        <li>
+            Don't harass other players with repeated challenges or friend requests after they've
+            said no.
+        </li>
+        <li>Play every duel to win. Losing on purpose or arranging results breaks fair play.</li>
+        <li>
+            Don't use a calculator, a solver, a bot or a modified app. The{" "}
+            <a href="/fair-play/">fair play policy</a> has the details.
+        </li>
+    </ul>
+
+    <h2>Blocking and reporting</h2>
+    <p>
+        You can block a player from their profile or a result screen. A blocked player can't
+        challenge you or send you a friend request, and Rally won't match the two of you.
+    </p>
+    <p>
+        You can report a player from their profile or a result screen for cheating, an offensive
+        username, harassment or something else, with an optional note. You can send up to{" "}
+        {MAX_REPORTS_PER_DAY} reports a day. A person on our team reviews each one. We tell you when
+        your report is closed, but not what action was taken, to protect the other player's privacy.
+    </p>
+
+    <h2>What happens when a rule is broken</h2>
+    <p>
+        Depending on what happened and whether it has happened before: no action, a warning, a
+        replaced username, a restriction on challenges, friend requests and rooms, a temporary ban
+        or a permanent ban. Every action records who took it and why. You can appeal a decision
+        within 30 days from the fair play screen in the app or by replying to the email we send, and
+        a different person reviews it.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+        If something on Rally worries you, email{" "}
+        <a href={mailto(SUPPORT_EMAIL, "Community")}>{SUPPORT_EMAIL}</a>.
+    </p>
+</Doc>

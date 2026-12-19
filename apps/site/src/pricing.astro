@@ -1,0 +1,241 @@
+---
+import { PLAY_PATH } from "./links.ts";
+import { FREE, PRICE_NOTE, PRO, planViews, TRIAL } from "./pricing.ts";
+
+const plans = planViews();
+---
+
+<section class="s" id="pricing">
+    <div class="wrap">
+        <div class="shead">
+            <div>
+                <div class="kick">Pricing</div>
+                <h2>Free to play, Pro for deeper practice</h2>
+            </div>
+            <p class="lede">
+                All three modes, the daily and leagues are free with no daily limit. Pro adds your
+                full history and trends, the daily archive and bigger rooms.
+            </p>
+        </div>
+        <div class="plans">
+            <div class="plan free reveal">
+                <div class="nm">
+                    <h3>Free</h3>
+                </div>
+                <div class="price">
+                    <span class="a">$0</span>
+                    <span>always</span>
+                </div>
+                <p class="d">Everything you need to play and climb.</p>
+                <ul>
+                    {FREE.map((item) => (
+                        <li>{item}</li>
+                    ))}
+                </ul>
+                <a class="btn line" href={PLAY_PATH}>
+                    <span>Play now</span>
+                </a>
+            </div>
+            <div class="plan pro reveal">
+                <div class="nm">
+                    <h3>Pro</h3>
+                    <fieldset class="bill">
+                        <legend class="sr">Billing period</legend>
+                        {plans.map((view, i) => (
+                            <>
+                                <input
+                                    class="sr"
+                                    type="radio"
+                                    name="bill"
+                                    id={`bill-${view.plan}`}
+                                    value={view.plan}
+                                    checked={i === 0}
+                                />
+                                <label for={`bill-${view.plan}`}>{view.label}</label>
+                            </>
+                        ))}
+                    </fieldset>
+                </div>
+                {plans.map((view) => (
+                    <div class="price" data-plan={view.plan}>
+                        <span class="a">{view.price}</span>
+                        <span>{view.per}</span>
+                    </div>
+                ))}
+                <p class="d">{TRIAL}</p>
+                <ul>
+                    {PRO.map((item) => (
+                        <li>{item}</li>
+                    ))}
+                </ul>
+                <a class="btn ink" href="#download">
+                    <span>Start in the app</span>
+                </a>
+            </div>
+        </div>
+        <p class="pnote">No ads on either plan. Nothing that affects a rating is for sale.</p>
+        <p class="pnote small">{PRICE_NOTE}</p>
+    </div>
+</section>
+
+<style>
+    .plans {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 64px;
+    }
+    .plan {
+        border-radius: 8px;
+        padding: 38px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+    .plan.free {
+        box-shadow: inset 0 0 0 2px var(--ink);
+    }
+    .plan.pro {
+        background: var(--sig);
+        color: #fff;
+    }
+    .plan.pro::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+            -62deg,
+            transparent 0 70px,
+            rgba(255, 255, 255, 0.07) 70px 76px
+        );
+    }
+    .plan > * {
+        position: relative;
+    }
+    .nm {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .nm h3 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 34px;
+        letter-spacing: -0.04em;
+    }
+    .price {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 18px;
+    }
+    .price .a {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 84px;
+        letter-spacing: -0.05em;
+        line-height: 1;
+    }
+    .price span {
+        font-size: 15px;
+        opacity: 0.75;
+    }
+    .price .a {
+        opacity: 1;
+    }
+    .pro:has(#bill-yearly:checked) .price[data-plan="monthly"],
+    .pro:has(#bill-monthly:checked) .price[data-plan="yearly"] {
+        display: none;
+    }
+    .d {
+        font-size: 15px;
+        line-height: 1.55;
+        margin-top: 10px;
+        opacity: 0.85;
+        min-height: 48px;
+    }
+    ul {
+        list-style: none;
+        margin-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+    }
+    li {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 12px;
+        font-size: 15px;
+        line-height: 1.45;
+    }
+    li::before {
+        content: "";
+        width: 14px;
+        height: 8px;
+        margin-top: 6px;
+        background: var(--sig);
+        transform: skewX(-24deg);
+        border-radius: 1px;
+    }
+    .pro li::before {
+        background: #fff;
+    }
+    .plan .btn {
+        margin-top: 30px;
+        align-self: flex-start;
+    }
+    .pro .btn.ink {
+        background: #fff;
+        color: var(--ink);
+    }
+    .bill {
+        display: inline-flex;
+        padding: 3px;
+        border: 0;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.18);
+        font-size: 13px;
+    }
+    .bill label {
+        padding: 6px 12px;
+        border-radius: 4px;
+        color: rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .bill input:checked + label {
+        background: #fff;
+        color: var(--sig-d);
+    }
+    .bill input:focus-visible + label {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+    }
+    .pnote {
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 22px;
+    }
+    .pnote.small {
+        font-size: 13px;
+        margin-top: 6px;
+    }
+    @media (max-width: 1100px) {
+        .plans {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 760px) {
+        .plan {
+            padding: 26px 22px;
+        }
+        .price .a {
+            font-size: 68px;
+        }
+    }
+</style>

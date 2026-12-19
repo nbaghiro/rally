@@ -1,0 +1,186 @@
+---
+import { PLAY_PATH, SITE_URL, STORES } from "./links.ts";
+import { qr } from "./qr.ts";
+
+const code = qr(new URL("/#download", SITE_URL).toString());
+---
+
+<section class="dl" id="download">
+    <div class="wrap">
+        <h2>Play your first duel</h2>
+        <p>
+            Rally is on iPhone and Android. Your first duel also runs in the browser, and you only
+            need an account if you want to keep the rating.
+        </p>
+        <div class="row">
+            {STORES.appStore && (
+                <a class="badge" href={STORES.appStore}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+                    </svg>
+                    <span>
+                        <small>Download on the</small>
+                        <b>App Store</b>
+                    </span>
+                </a>
+            )}
+            {STORES.play && (
+                <a class="badge" href={STORES.play}>
+                    <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
+                        <path
+                            d="M1.2.6 12.4 12 1.2 23.4c-.4-.2-.7-.7-.7-1.3V1.9c0-.6.3-1.1.7-1.3z"
+                            fill="#2FBEFF"
+                        />
+                        <path d="M16 8.3 12.4 12 1.2.6c.2-.1.6-.1.9.1z" fill="#3DDC84" />
+                        <path d="M16 15.7 2.1 23.3c-.3.2-.7.2-.9.1L12.4 12z" fill="#FF3D57" />
+                        <path d="m16 8.3 4.2 2.4c1 .6 1 2 0 2.6L16 15.7 12.4 12z" fill="#FFC928" />
+                    </svg>
+                    <span>
+                        <small>Get it on</small>
+                        <b>Google Play</b>
+                    </span>
+                </a>
+            )}
+            <a class="btn sig" href={PLAY_PATH}>
+                <span>Play in your browser</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                        d="M3 8h10M9 4l4 4-4 4"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        fill="none"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    ></path>
+                </svg>
+            </a>
+            <div class="qr">
+                <svg
+                    viewBox={`-2 -2 ${code.size + 4} ${code.size + 4}`}
+                    width="88"
+                    height="88"
+                    role="img"
+                    aria-label="QR code that opens this page on your phone"
+                    shape-rendering="crispEdges"
+                >
+                    <rect
+                        x="-2"
+                        y="-2"
+                        width={code.size + 4}
+                        height={code.size + 4}
+                        fill="#fff"
+                    ></rect>
+                    <path d={code.path} fill="#111"></path>
+                </svg>
+                <span>Scan to open Rally on your phone</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .dl {
+        margin-top: 140px;
+        background: var(--sig);
+        clip-path: polygon(0 0, 100% 60px, 100% 100%, 0 100%);
+        padding: 160px 0 120px;
+        position: relative;
+        overflow: hidden;
+    }
+    .dl::after {
+        content: "GO";
+        position: absolute;
+        right: -30px;
+        bottom: -110px;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 480px;
+        letter-spacing: -0.06em;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 3px rgba(255, 255, 255, 0.3);
+    }
+    .wrap {
+        position: relative;
+        z-index: 1;
+    }
+    h2 {
+        font-size: clamp(48px, 7vw, 104px);
+    }
+    .dl p {
+        font-size: 19px;
+        line-height: 1.55;
+        color: rgba(17, 17, 17, 0.82);
+        margin-top: 22px;
+        max-width: 560px;
+    }
+    .row {
+        display: flex;
+        gap: 12px;
+        margin-top: 36px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 56px;
+        padding: 0 22px 0 18px;
+        border-radius: 6px;
+        background: var(--ink);
+        color: #fff;
+    }
+    .badge small {
+        display: block;
+        font-size: 10.5px;
+        opacity: 0.7;
+        line-height: 1.1;
+    }
+    .badge b {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.15;
+    }
+    .btn.sig {
+        margin-left: 8px;
+        background: #fff;
+        color: var(--ink);
+        box-shadow: none;
+    }
+    .btn.sig:hover {
+        background: var(--ink);
+        color: #fff;
+    }
+    .qr {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-left: 24px;
+        font-size: 13.5px;
+        font-weight: 600;
+        max-width: 190px;
+        line-height: 1.4;
+    }
+    .qr svg {
+        flex: none;
+        border-radius: 4px;
+    }
+    @media (max-width: 1100px) {
+        .qr {
+            display: none;
+        }
+    }
+    @media (max-width: 760px) {
+        .dl {
+            padding: 110px 0 90px;
+            margin-top: 96px;
+        }
+        .dl::after {
+            font-size: 260px;
+            bottom: -50px;
+        }
+    }
+</style>

@@ -8,16 +8,22 @@
         "build": "astro build",
         "preview": "astro preview",
         "typecheck": "astro check --minimumSeverity warning",
-        "test": "vitest run"
+        "test": "vitest run",
+        "fonts": "node fonts.ts"
     },
     "dependencies": {
         "@rally/brand": "workspace:*",
-        "astro": "^7.5.2"
+        "@rally/contract": "workspace:*",
+        "@rally/rules": "workspace:*",
+        "astro": "^7.5.2",
+        "qrcode": "^1.5.4"
     },
     "devDependencies": {
         "@astrojs/check": "^0.9.12",
+        "@types/node": "^26.0.0",
+        "@types/qrcode": "^1.5.6",
+        "subset-font": "^2.10.0",
         "typescript": "catalog:",
-        "vitest": "catalog:",
-        "@types/node": "^26.0.0"
+        "vitest": "catalog:"
     }
 }

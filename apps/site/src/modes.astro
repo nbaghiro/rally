@@ -1,0 +1,430 @@
+---
+import { REACH_BEST_OF, REACH_ROUND_MS } from "@rally/rules/reach";
+import { SPRINT_RULES } from "@rally/rules/sprint";
+
+// Rated Sprint always has a target; only timed rooms leave it out.
+const target = SPRINT_RULES.target ?? 20;
+const seconds = SPRINT_RULES.durationMs / 1000;
+const stream = ["47 × 6", "63 + 29", "144 ÷ 12", "85 − 38", "17 × 4"];
+const grid = ["p", "p", "y", "", "", "p", "b", "p", "y", "", "p", "p", "p", "y", "y"];
+const code = "KQ7M2P".split("");
+---
+
+<section class="s" id="modes">
+    <div class="wrap">
+        <div class="shead">
+            <div>
+                <div class="kick">Modes</div>
+                <h2>Three duel modes, three separate ratings</h2>
+            </div>
+            <p class="lede">
+                Speed, planning and memory are different skills, so Sprint, Reach and Recall each
+                keep their own rating and division.
+            </p>
+        </div>
+        <div class="modes">
+            <article class="mode p reveal">
+                <div class="tag">
+                    <span>01 · Speed</span>
+                    <span>Sprint</span>
+                </div>
+                <h3>Sprint</h3>
+                <p>
+                    Addition, subtraction, multiplication and division, scaled to both players'
+                    ratings. First to {target} correct answers wins.
+                </p>
+                <div class="art2" aria-hidden="true">
+                    <div class="qstream">
+                        <div class="row">
+                            {[...stream, ...stream].map((q) => (
+                                <span>{q}</span>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+                <div class="facts">
+                    <span>{seconds} seconds</span>
+                    <span>First to {target}</span>
+                    <span>1s lock on a miss</span>
+                </div>
+            </article>
+            <article class="mode b reveal">
+                <div class="tag">
+                    <span>02 · Planning</span>
+                    <span>Reach</span>
+                </div>
+                <h3>Reach</h3>
+                <p>
+                    Combine five numbers with + − × ÷ to hit the target exactly, using each once.
+                    The first valid answer takes the round.
+                </p>
+                <div class="art2" aria-hidden="true">
+                    <div class="reach">
+                        <div class="t">467</div>
+                        <div class="tiles">
+                            <span class="on">75</span>
+                            <span class="on">6</span>
+                            <span>25</span>
+                            <span>8</span>
+                            <span>3</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="facts">
+                    <span>Best of {REACH_BEST_OF}</span>
+                    <span>{REACH_ROUND_MS / 1000}s rounds</span>
+                </div>
+            </article>
+            <article class="mode y reveal">
+                <div class="tag">
+                    <span>03 · Memory</span>
+                    <span>Recall</span>
+                </div>
+                <h3>Recall</h3>
+                <p>
+                    Numbers flash one at a time and you type their sum. Each round adds a number and
+                    speeds up until one player misses.
+                </p>
+                <div class="art2" aria-hidden="true">
+                    <div class="flash">
+                        <span>17</span>
+                        <span>8</span>
+                        <span>34</span>
+                        <span>9</span>
+                    </div>
+                </div>
+                <div class="facts">
+                    <span>Sudden death</span>
+                    <span>17 + 8 + 34 + 9 = 68</span>
+                </div>
+            </article>
+        </div>
+        <div class="extras">
+            <div class="extra reveal">
+                <div>
+                    <h3>The daily puzzle</h3>
+                    <p>
+                        One Reach puzzle a day, the same for everyone, plus five Sprint questions.
+                        Your result shares as a grid that shows your path without the answer.
+                    </p>
+                </div>
+                <div class="sg" aria-hidden="true">
+                    {grid.map((kind) => (
+                        <i class={kind || undefined} />
+                    ))}
+                </div>
+            </div>
+            <div class="extra reveal">
+                <div>
+                    <h3>Friend rooms</h3>
+                    <p>
+                        Share a six-character code. The host picks the mode, length and whether it's
+                        rated.
+                    </p>
+                </div>
+                <div class="code" aria-hidden="true">
+                    {code.map((c) => (
+                        <span>{c}</span>
+                    ))}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .modes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 64px;
+    }
+    .mode {
+        border-radius: 8px;
+        padding: 30px 28px;
+        min-height: 520px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+        color: #fff;
+    }
+    .mode.p {
+        background: var(--sig);
+    }
+    .mode.b {
+        background: var(--ink);
+    }
+    .mode.y {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 2px var(--ink);
+    }
+    .mode::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+            -62deg,
+            transparent 0 60px,
+            rgba(255, 255, 255, 0.07) 60px 64px
+        );
+    }
+    .mode.y::before {
+        background: repeating-linear-gradient(
+            -62deg,
+            transparent 0 60px,
+            rgba(17, 17, 17, 0.05) 60px 64px
+        );
+    }
+    .mode > * {
+        position: relative;
+    }
+    .tag {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        display: flex;
+        justify-content: space-between;
+    }
+    .mode h3 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 58px;
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+        margin-top: 14px;
+    }
+    .mode p {
+        font-size: 15.5px;
+        line-height: 1.6;
+        margin-top: 12px;
+        opacity: 0.92;
+        max-width: 330px;
+    }
+    .art2 {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        margin: 18px 0;
+        min-height: 170px;
+    }
+    .facts {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .facts span {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.2);
+        display: inline-flex;
+        align-items: center;
+        font-weight: 600;
+        font-size: 13px;
+    }
+    .mode.y .facts span {
+        background: rgba(17, 17, 17, 0.08);
+    }
+    .qstream {
+        position: relative;
+        width: 100%;
+        height: 150px;
+        overflow: hidden;
+        -webkit-mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+        mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+    }
+    .row {
+        position: absolute;
+        top: 50%;
+        translate: 0 -50%;
+        display: flex;
+        gap: 44px;
+        white-space: nowrap;
+        animation: qs 9s linear infinite;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 52px;
+        letter-spacing: -0.03em;
+    }
+    .row span:nth-child(odd) {
+        color: rgba(255, 255, 255, 0.55);
+    }
+    @keyframes qs {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+    .reach .t {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 92px;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        text-align: center;
+    }
+    .tiles {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 14px;
+    }
+    .tiles span {
+        width: 48px;
+        height: 48px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.16);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 17px;
+        transform: skewX(-10deg);
+    }
+    .tiles span.on {
+        background: #fff;
+        color: var(--ink);
+    }
+    .flash {
+        position: relative;
+        width: 170px;
+        height: 140px;
+    }
+    .flash span {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 110px;
+        letter-spacing: -0.05em;
+        color: var(--sig);
+        opacity: 0;
+        animation: fl 4.8s infinite;
+    }
+    .flash span:nth-child(2) {
+        animation-delay: 1.2s;
+    }
+    .flash span:nth-child(3) {
+        animation-delay: 2.4s;
+    }
+    .flash span:nth-child(4) {
+        animation-delay: 3.6s;
+    }
+    @keyframes fl {
+        0% {
+            opacity: 0;
+            transform: translateX(40px) skewX(-14deg);
+        }
+        6%,
+        18% {
+            opacity: 1;
+            transform: none;
+        }
+        25%,
+        100% {
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .flash span:first-child {
+            opacity: 1;
+        }
+    }
+    .extras {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 18px;
+    }
+    .extra {
+        border-radius: 8px;
+        background: var(--wash);
+        padding: 28px 30px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 28px;
+        align-items: center;
+    }
+    .extra h3 {
+        line-height: 1.1;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 26px;
+        letter-spacing: -0.03em;
+    }
+    .extra p {
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ink-2);
+        margin-top: 6px;
+    }
+    .sg {
+        display: grid;
+        grid-template-columns: repeat(5, 18px);
+        gap: 4px;
+    }
+    .sg i {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        background: var(--wash-2);
+        transform: skewX(-10deg);
+    }
+    .sg i.p {
+        background: var(--sig);
+    }
+    .sg i.b {
+        background: var(--ink);
+    }
+    .sg i.y {
+        background: repeating-linear-gradient(-62deg, var(--ink) 0 3px, #fff 3px 6px);
+    }
+    .code {
+        display: flex;
+        gap: 5px;
+    }
+    .code span {
+        width: 34px;
+        height: 44px;
+        border-radius: 4px;
+        background: #fff;
+        box-shadow: inset 0 -3px 0 var(--sig);
+        display: grid;
+        place-items: center;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 20px;
+    }
+
+    @media (max-width: 1100px) {
+        .modes,
+        .extras {
+            grid-template-columns: 1fr;
+        }
+        .mode {
+            min-height: 0;
+        }
+    }
+    @media (max-width: 760px) {
+        .mode h3 {
+            font-size: 46px;
+        }
+        .extra {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

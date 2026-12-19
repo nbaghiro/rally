@@ -43,7 +43,7 @@
         "e2e:site": "pnpm --filter e2e site",
         "e2e:web": "pnpm --filter e2e web",
         "e2e:admin": "pnpm --filter e2e admin",
-        "e2e:store": "pnpm --filter e2e store",
+        "e2e:store": "pnpm --filter e2e run store",
         "e2e:api": "pnpm --filter e2e api",
         "e2e:ios": "pnpm --filter app e2e:ios",
         "e2e:android": "pnpm --filter app e2e:android",

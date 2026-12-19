@@ -16,6 +16,7 @@
         "./matchmaking": "./src/matchmaking.ts",
         "./modes": "./src/modes.ts",
         "./outcome": "./src/outcome.ts",
+        "./plans": "./src/plans.ts",
         "./pro": "./src/pro.ts",
         "./random": "./src/random.ts",
         "./ratings": "./src/ratings.ts",

@@ -1,0 +1,64 @@
+---
+import Doc from "./doc.astro";
+import { mailto, SUPPORT_EMAIL } from "./links.ts";
+---
+
+<Doc
+    title="Deleting your account"
+    kicker="Your data"
+    description="How to delete your Rally account in the app or by email, what is deleted, what stays and what happens to a subscription."
+>
+    <p class="lede-doc">
+        You can delete your Rally account at any time, in the app or by email. It's switched off as
+        soon as you confirm and deleted after 30 days. Signing in again before then keeps it.
+    </p>
+
+    <h2>In the app</h2>
+    <ol>
+        <li>Open Rally and sign in.</li>
+        <li>Go to You, then Settings, then Account.</li>
+        <li>Tap Delete account, type your username to confirm, and tap Delete my account.</li>
+    </ol>
+
+    <h2>By email</h2>
+    <p>
+        If you can't open the app, email{" "}
+        <a href={mailto(SUPPORT_EMAIL, "Delete my account")}>{SUPPORT_EMAIL}</a> from your account's
+        email address with your username. We'll confirm the request by email, and the same 30 days
+        apply.
+    </p>
+
+    <h2>What's deleted</h2>
+    <ul>
+        <li>Your account, sign-in methods, username, birth month and settings.</li>
+        <li>Your ratings, history, daily results, streak, XP, league weeks and drills.</li>
+        <li>Your friends, requests, blocks, devices and push tokens.</li>
+        <li>Your ghost runs, which leave the pool so nobody plays against them again.</li>
+        <li>
+            The ids on your product analytics events, so the events no longer point to you. Duel
+            logs are deleted when they reach 12 months.
+        </li>
+    </ul>
+
+    <h2>What stays</h2>
+    <ul>
+        <li>
+            Players you've met keep their own match records, with you shown as "Deleted player".
+        </li>
+        <li>
+            Our team's audit log of actions it took on the account, such as a fair-play decision.
+        </li>
+    </ul>
+
+    <h2>If you have Rally Pro</h2>
+    <p>
+        Deleting your account doesn't cancel a subscription. Cancel it first in your App Store or
+        Google Play subscription settings; the app's delete screen links to them.
+    </p>
+
+    <h2>A copy first</h2>
+    <p>
+        To keep a copy of your data, open You, then Settings, then Account, then Export my data
+        before you delete. We email you a JSON file within 72 hours.
+    </p>
+</Doc>

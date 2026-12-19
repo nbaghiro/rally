@@ -1,0 +1,416 @@
+---
+import { SPRINT_RULES } from "@rally/rules/sprint";
+
+import { PLAY_PATH } from "./links.ts";
+import Phone from "./phone.astro";
+
+// Rated Sprint always has a target; only timed rooms leave it out.
+const target = SPRINT_RULES.target ?? 20;
+const seconds = Math.round(SPRINT_RULES.durationMs / 1000);
+---
+
+<section class="hero" data-hero>
+    <div class="field" aria-hidden="true"></div>
+    <div class="stripes" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+    </div>
+    <div class="wrap grid">
+        <div>
+            <span class="pill">
+                <i></i>LIVE 1V1 MENTAL MATHS
+            </span>
+            <h1>
+                Race a real player through the <span class="mark">same sums</span>
+            </h1>
+            <p class="sub">
+                Rally matches you with someone near your rating. You both get the same questions at
+                the same time, and the first to {target} correct answers wins. A duel takes about{" "}
+                {seconds} seconds.
+            </p>
+            <div class="ctas">
+                <a class="btn sig" href={PLAY_PATH}>
+                    <span>Play a duel in your browser</span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <path
+                            d="M3 8h10M9 4l4 4-4 4"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        ></path>
+                    </svg>
+                </a>
+                <a class="btn line" href="#download">
+                    <span>Get the app</span>
+                </a>
+            </div>
+            <p class="fine">Your first duel needs no account.</p>
+        </div>
+
+        <div class="art">
+            <p class="sr">
+                A phone showing a Sprint duel: you have 12 correct answers and maya_k has 10, with
+                52 seconds left.
+            </p>
+            <Phone />
+            <div class="flt f1" aria-hidden="true">
+                <small>Your score</small>
+                <b data-part="float-you">12</b>
+            </div>
+            <div class="flt f3" aria-hidden="true">
+                <div>
+                    <small>Race to {target}</small>
+                    <div class="bars">
+                        <i data-part="bar-you" style="width: 60%"></i>
+                        <i data-part="bar-opp" style="width: 50%"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="flt f2" aria-hidden="true">
+                <small>A win like this</small>
+                <b>+15</b>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    import { playHeroDuel } from "./hero-duel.ts";
+
+    const hero = document.querySelector<HTMLElement>("[data-hero]");
+    if (hero) playHeroDuel(hero);
+</script>
+
+<style>
+    .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 72px 0 120px;
+    }
+    .field {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: 54%;
+        background: var(--sig);
+        clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+        overflow: hidden;
+    }
+    .field::before {
+        content: "";
+        position: absolute;
+        inset: -50%;
+        background: repeating-linear-gradient(
+            -62deg,
+            transparent 0 40px,
+            rgba(255, 255, 255, 0.16) 40px 43px,
+            transparent 43px 50px,
+            rgba(255, 255, 255, 0.16) 50px 53px,
+            transparent 53px 130px
+        );
+        animation: sweep 6s linear infinite;
+    }
+    @keyframes sweep {
+        to {
+            transform: translateX(240px);
+        }
+    }
+    .field::after {
+        content: "20";
+        position: absolute;
+        right: -40px;
+        bottom: -150px;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 560px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: rgba(255, 255, 255, 0.1);
+    }
+    .stripes {
+        position: absolute;
+        right: 5%;
+        top: 9%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 1;
+        transform: skewX(-24deg);
+    }
+    .stripes i {
+        display: block;
+        height: 10px;
+        border-radius: 2px;
+        animation: dash 2.4s cubic-bezier(0.3, 0.7, 0.2, 1) infinite;
+        transform-origin: 0 50%;
+    }
+    .stripes i:nth-child(1) {
+        width: 140px;
+        background: #fff;
+    }
+    .stripes i:nth-child(2) {
+        width: 90px;
+        background: var(--ink);
+        margin-left: 30px;
+        animation-delay: 0.15s;
+    }
+    .stripes i:nth-child(3) {
+        width: 56px;
+        background: rgba(255, 255, 255, 0.55);
+        margin-left: 60px;
+        animation-delay: 0.3s;
+    }
+    @keyframes dash {
+        0% {
+            transform: scaleX(0);
+            opacity: 0;
+        }
+        30% {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+        70% {
+            transform: scaleX(1) translateX(0);
+            opacity: 1;
+        }
+        100% {
+            transform: scaleX(0.2) translateX(200px);
+            opacity: 0;
+        }
+    }
+    .grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 40px;
+        align-items: center;
+    }
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 99px;
+        background: var(--wash);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: var(--ink-2);
+    }
+    .pill i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--sig);
+        animation: lp 1.4s infinite;
+    }
+    @keyframes lp {
+        0% {
+            box-shadow: 0 0 0 0 rgba(255, 74, 26, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 9px rgba(255, 74, 26, 0);
+        }
+    }
+    h1 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: clamp(46px, 5.6vw, 80px);
+        line-height: 0.96;
+        letter-spacing: -0.03em;
+        margin-top: 24px;
+    }
+    .mark {
+        position: relative;
+        white-space: nowrap;
+        z-index: 0;
+    }
+    .mark::before {
+        content: "";
+        position: absolute;
+        left: -6px;
+        right: -10px;
+        bottom: 0.04em;
+        height: 0.42em;
+        background: var(--sig);
+        transform: skewX(-14deg);
+        z-index: -1;
+        transform-origin: 0 50%;
+        animation: marker 0.9s 0.3s cubic-bezier(0.3, 0.8, 0.2, 1) both;
+    }
+    @keyframes marker {
+        from {
+            transform: skewX(-14deg) scaleX(0);
+        }
+    }
+    .sub {
+        font-size: 19px;
+        line-height: 1.55;
+        color: var(--ink-2);
+        margin-top: 26px;
+        max-width: 520px;
+    }
+    .ctas {
+        display: flex;
+        gap: 14px;
+        margin-top: 36px;
+        flex-wrap: wrap;
+        padding-left: 6px;
+    }
+    .fine {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 16px;
+    }
+
+    .art {
+        position: relative;
+        height: 860px;
+    }
+    .art :global(.phone) {
+        position: absolute;
+        left: 50%;
+        top: 10px;
+        translate: -50% 0;
+        rotate: -3deg;
+        z-index: 2;
+    }
+    .flt {
+        position: absolute;
+        z-index: 3;
+        background: #fff;
+        border-radius: 6px;
+        box-shadow: 0 20px 40px -16px rgba(17, 17, 17, 0.4);
+        padding: 12px 16px;
+        animation: bob 5s ease-in-out infinite;
+    }
+    @keyframes bob {
+        50% {
+            translate: 0 -10px;
+        }
+    }
+    .flt small {
+        display: block;
+        font-size: 11.5px;
+        color: var(--muted);
+        font-weight: 500;
+    }
+    .flt b {
+        display: block;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 30px;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+    }
+    .f1 {
+        left: -30px;
+        top: 210px;
+    }
+    .f1 b {
+        color: var(--sig);
+    }
+    .f2 {
+        right: -10px;
+        top: 520px;
+        background: var(--sig);
+        color: #fff;
+        animation-delay: -2.5s;
+    }
+    .f2 small {
+        color: rgba(255, 255, 255, 0.8);
+    }
+    .f3 {
+        right: -24px;
+        top: 330px;
+        background: var(--ink);
+        color: #fff;
+        animation-delay: -1.2s;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+    .f3 small {
+        color: rgba(255, 255, 255, 0.6);
+    }
+    .bars {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 90px;
+    }
+    .bars i {
+        display: block;
+        height: 6px;
+        border-radius: 3px;
+        transform: skewX(-20deg);
+        transition: width 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    .bars i:first-child {
+        background: var(--sig);
+    }
+    .bars i:last-child {
+        background: #fff;
+    }
+
+    @media (max-width: 1100px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+        .field {
+            width: 100%;
+            top: auto;
+            height: 900px;
+            clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
+        }
+        .stripes {
+            display: none;
+        }
+        .art {
+            width: 560px;
+            margin: 40px auto 0;
+        }
+    }
+    @media (max-width: 760px) {
+        .hero {
+            padding: 44px 0 100px;
+        }
+        .sub {
+            font-size: 17px;
+        }
+        .ctas .btn {
+            width: calc(100% - 8px);
+        }
+        .field {
+            height: 760px;
+        }
+        .art {
+            width: auto;
+            height: 720px;
+            margin: 40px -20px 0;
+        }
+        .art :global(.phone) {
+            zoom: 0.8;
+        }
+        .f1 {
+            left: 6px;
+            top: 300px;
+        }
+        .f2 {
+            right: 8px;
+            top: auto;
+            bottom: 30px;
+        }
+        .f3 {
+            display: none;
+        }
+    }
+</style>

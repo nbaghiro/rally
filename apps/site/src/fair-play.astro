@@ -1,0 +1,106 @@
+---
+import { PAIR_LIMIT } from "@rally/rules/matchmaking";
+
+import Doc from "./doc.astro";
+import { FAIR_PLAY_EMAIL, mailto } from "./links.ts";
+import { POLICY_DATE } from "./policy.ts";
+---
+
+<Doc
+    title="Fair play policy"
+    kicker="Fair play"
+    date={POLICY_DATE}
+    description="What Rally doesn't allow, how answers are checked, how a person reviews each case, and how refunds and appeals work."
+>
+    <p class="lede-doc">
+        A rating only means something if every duel is a person doing mental arithmetic. This policy
+        explains what isn't allowed, how we check, and what happens when we find a problem.
+    </p>
+
+    <h2>What isn't allowed</h2>
+    <ul>
+        <li>Calculators, solvers, or anyone else answering for you.</li>
+        <li>Bots, scripts, automation and modified apps.</li>
+        <li>Losing on purpose to get easier opponents.</li>
+        <li>Trading wins or arranging results with another player.</li>
+        <li>Playing on more than one account, or on someone else's.</li>
+    </ul>
+
+    <h2>How the game is checked</h2>
+    <p>
+        Our servers own each duel. They send the questions, keep the clock, check every answer and
+        work out the result and the rating change. The app checks answers on your phone only to
+        respond instantly; the server's check is the one that counts.
+    </p>
+    <ul>
+        <li>
+            <strong>Timing:</strong> for each kind of question there's a fastest time real players
+            reach. Answers below it are marked. One or two in a duel happen; many, or a pattern
+            across duels, raise a player's score.
+        </li>
+        <li>
+            <strong>Rhythm and consistency:</strong> very even typing, or the same time for easy and
+            hard questions, points to automation. The app's timings must agree with the server's.
+        </li>
+        <li>
+            <strong>Sudden jumps:</strong> play far above a player's history, especially on a new
+            account or device.
+        </li>
+        <li>
+            <strong>Device checks:</strong> Apple's App Attest and Google's Play Integrity tell us
+            whether the app is genuine. Failing them doesn't ban anyone, but it counts.
+        </li>
+        <li>
+            <strong>Pairs:</strong> the same two players can play {PAIR_LIMIT} rated games in 24
+            hours, which makes trading wins slow. Repeated pairs and one-sided results are looked
+            at.
+        </li>
+    </ul>
+    <p>
+        A duel with messages that break the game's protocol, such as an answer sent before its
+        question, is voided straight away.
+    </p>
+
+    <h2>Review by a person</h2>
+    <p>
+        When a player's score passes a threshold, their account is held for review. A person on our
+        team reviews each case, aiming to do so within 72 hours, with the duel logs and answer times
+        in front of them. Nobody is banned automatically.
+    </p>
+    <p>The outcome is one of these:</p>
+    <ul>
+        <li>The case is cleared, and nothing changes.</li>
+        <li>A warning.</li>
+        <li>A rating reset in one mode.</li>
+        <li>A temporary or permanent ban.</li>
+    </ul>
+    <p>
+        Players are told about a decision, by email and on the fair play screen in the app. Rally
+        doesn't show anyone that a review is under way.
+    </p>
+
+    <h2>Refunds to opponents</h2>
+    <p>
+        When cheating is confirmed, opponents get back the rating points they lost to that player,
+        and they see a notice on their fair play screen.
+    </p>
+
+    <h2>Appeals</h2>
+    <p>
+        You can appeal a decision within 30 days, from the fair play screen in the app (You, then
+        Settings, then Fair play and reports) or by replying to the email we sent. A different
+        person from the one who made the decision reviews it.
+    </p>
+
+    <h2>Reporting a player</h2>
+    <p>
+        If you think an opponent cheated, report them from the result screen or their profile.
+        Reports add to the review; they never ban anyone on their own. The{" "}
+        <a href="/community/">community rules</a> explain reports in full.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+        Questions about fair play go to <a href={mailto(FAIR_PLAY_EMAIL)}>{FAIR_PLAY_EMAIL}</a>.
+    </p>
+</Doc>

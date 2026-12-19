@@ -1,34 +1,5 @@
 ---
-import Layout from "../layout.astro";
+import Missing from "../missing.astro";
 ---
 
-<Layout title="Page not found · Rally" description="This page doesn't exist.">
-    <main class="wrap missing">
-        <h1>Page not found</h1>
-        <p>
-            This address doesn't match a page. The <a href="/">home page</a> has everything else.
-        </p>
-    </main>
-</Layout>
-
-<style>
-    .missing {
-        padding-top: 80px;
-        padding-bottom: 120px;
-    }
-    h1 {
-        font-family: var(--disp);
-        font-style: italic;
-        font-weight: 900;
-        font-size: 56px;
-        letter-spacing: -0.04em;
-    }
-    p {
-        margin-top: 16px;
-        font-size: 17px;
-        color: var(--ink-2);
-    }
-    a {
-        text-decoration: underline;
-    }
-</style>
+<Missing />

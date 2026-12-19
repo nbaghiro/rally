@@ -768,3 +768,90 @@ analytics in the Worker. None of them adds a table.
   reports at most the latest freeze again.
 - **Pace races count as drills.** `drill_started` and `drill_finished` carry `kind: "pace"` for
   the pace line offered from matchmaking.
+
+## 19 December 2026: the local load test
+
+`scripts/load.ts` is the load test from `plan.md`'s testing table. It makes bot accounts, ramps
+pairs of Sprint bots into the real queue, plays rated duels through the real `Duel` objects and
+match writes, and searches again after each saved result, so the number of live duels stays near
+the target. Each step ramps, holds, drains and prints one row; the run stops at the first step
+that misses a budget or has an error. Every bot runs in one Node process, so relay time (one
+bot's answer leaving to the other bot receiving its `progress`) is read on one clock. It also
+records answer acknowledgement, the time from `result` to `saved`, the gap between the two
+players receiving `matched`, queue wait, Postgres connections from `pg_stat_activity`, the local
+Worker's CPU from `ps`, and its own CPU and event-loop delay, so a slow client shows up rather
+than reading as a slow server. Results go to `.tmp/load/`.
+
+**Measured on this machine only.** One MacBook with an Apple M4 Pro (14 cores, 24 GB) on macOS
+26.3.1, `wrangler dev` 4.176.0 (one local workerd), Docker Postgres 18.6 on 9502 and the bots on
+the same laptop, with other builds running (load average about 6.8). Local Hyperdrive opens a
+fresh Postgres connection for every query and transaction and doesn't pool. These numbers say
+nothing about Cloudflare's network, real Hyperdrive, Neon or object placement; they show how the
+code behaves under load on one laptop.
+
+`node scripts/load.ts --steps 100,150,200,300,400 --ramp 20 --hold 60`, then
+`--steps 100,125 --keep-going` to check the edge (60 s holds, bots answering every 1.6 s give or
+take 30%, 92% right first time):
+
+| Concurrent duels | Saved | Relay p50 / p95 | Ack p95 | Result to saved p95 | Queue wait p95 | Postgres connections, max | Worker CPU, mean / max of one core |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 100 | 200 of 200 | 0.5 / 9.6 ms | 9.5 ms | 505 ms | 2.0 s | 12 | 3% / 8% |
+| 100 (repeat) | 200 of 200 | 0.5 / 11.5 ms | 11.4 ms | 644 ms | 3.4 s | 19 | 3% / 8% |
+| 125 | 250 of 250 | 0.9 / 58.6 ms | 62.4 ms | 560 ms | 4.6 s | 35 | 3.5% / 8% |
+| 150 | 294 of 294 | 1.1 / 22.3 ms | 22.6 ms | 1,268 ms | 7.3 s | 62 | 4% / 9% |
+
+Earlier steps of 25 and 50 duels gave relay p95 4 to 7 ms and result writes p95 65 to 75 ms.
+Across all of these, match found reached both players within 0.5 ms of each other, no step had
+an error, and the bots used 6 to 8% of a core with event-loop delay p99 about 12 ms.
+
+- **Largest clean step on this laptop: 125 concurrent duels** (250 players). At 150, every
+  duel still finished and saved and the relay stayed far inside its budget, but the time from
+  `result` to `saved` passed the 1-second rating budget at p95.
+- **The limit here is the database path, not the duel objects.** Workerd's CPU stayed under
+  10% of a core and relay and acknowledgement stayed in the tens of milliseconds. What grew was
+  queue wait (each search reads the player, aborts, ratings, blocks, standing and pair history)
+  and result writes, alongside Postgres connections, which fits local Hyperdrive's connection
+  per query. Production Hyperdrive pools, so this ceiling is expected to move; only the staging
+  run can say where.
+- **Queue wait has no realtime budget,** but p95 of 2 to 7 seconds with every bot at the same
+  rating is long. It's worth watching in the staging run, together with the `Queue` object's
+  share of CPU in Cloudflare's analytics (`plan.md`'s hot-queue risk).
+- **Idle players are load too.** The first attempt held 1,600 accounts' live sockets open (and
+  pinging once a second) while only 100 of them played. At 50 duels that run missed every budget
+  (ack p95 1.4 s, writes p95 11 s), against no misses at 100 duels when only the players in the
+  step were connected. The script now connects only each step's players. Before the bots pinged
+  their live socket, the server closed live sockets that had sat idle through an earlier step;
+  the bots now ping once a second, as the app does, and reconnect after a close.
+
+**The 1,000-duel run against staging needs env.** It needs a staging Worker, Neon's direct
+connection string for the connection count, and 2,000 staging accounts with fresh JWTs in a
+file, one JSON object per line with `playerId`, `username` and `jwt`. Staging refuses the
+development route the local run uses to make accounts, so `scripts/load-accounts.ts` makes them
+through the Worker's public sign-in routes instead, in two steps:
+
+- `node scripts/load-accounts.ts make --url "$STAGING_API_URL" --email <inbox> --database-url
+  "$STAGING_DIRECT_URL" --count 2000` signs in `<inbox>` with a `+rally-load-<n>` tag per
+  account, gives each new account a birth month and a `load_<n>` username through
+  `/v1/auth/sign-up`, and saves the sessions to `.tmp/load/sessions.jsonl`. It runs once per
+  staging branch and skips accounts already saved, so it can stop and start again. It reads
+  each code from Neon Auth's `neon_auth.verification` table, where Better Auth keeps a plain
+  code by default; the script stops with a clear message if that branch stores them another
+  way. Each account still sends one email through Resend, so the inbox's domain has to accept
+  2,000 messages and the staging Resend plan has to allow them.
+- `node scripts/load-accounts.ts refresh --url "$STAGING_API_URL"` swaps every saved session for
+  a fresh JWT through `/v1/auth/refresh` and writes `.tmp/load/accounts.jsonl`. Neon Auth's
+  JWTs are expected to last 15 minutes, so it runs just before the load run.
+
+`node scripts/load-accounts.ts --dry-run --count 20` runs both steps against the local Worker
+and its stand-ins (code 000000). On 19 December it made 20 accounts and refreshed them, and
+`node scripts/load.ts --url http://localhost.:9501 --accounts .tmp/load/dry-run-accounts.jsonl
+--steps 10 --hold 20 --no-analytics`, which takes the deployed path, saved 10 of 10 duels
+within every budget. The database code reader hasn't run against Neon yet; the first staging
+`make` is its check. The load run's command is in `scripts/load.ts`'s header:
+`CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… node scripts/load.ts --url "$STAGING_API_URL"
+--accounts .tmp/load/accounts.jsonl --database-url "$STAGING_DIRECT_URL"
+--steps 250,500,1000 --ramp 10 --hold 300 --script rally`. After the run it waits five minutes
+and reads GB-seconds and CPU for the `Duel`, `Queue` and `Player` classes from Cloudflare's
+analytics. Neon's CPU isn't readable over SQL, so it comes from the Neon console for the same
+window. With 2,000 players the bots run in one process; if their event-loop delay or CPU climbs,
+the run should be split across machines before its numbers are trusted.

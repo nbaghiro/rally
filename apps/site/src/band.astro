@@ -1,0 +1,82 @@
+---
+import { GROUP_SIZE } from "@rally/rules/leagues";
+import { SPRINT_RULES } from "@rally/rules/sprint";
+
+const WORDS = [
+    ["Sprint", `first to ${SPRINT_RULES.target ?? 20}`],
+    ["Reach", "hit the target"],
+    ["Recall", "hold the sum"],
+    ["Daily", "one puzzle for everyone"],
+    ["Leagues", `${GROUP_SIZE} players a week`],
+] as const;
+// Three copies, so the track can slide by half its width and loop without a gap.
+const track = [...WORDS, ...WORDS, ...WORDS];
+---
+
+<div class="band" aria-hidden="true">
+    <div class="track">
+        {track.map(([word, line]) => (
+            <span>
+                {word} <em>{line}</em>
+            </span>
+        ))}
+    </div>
+</div>
+
+<style>
+    .band {
+        background: var(--ink);
+        color: #fff;
+        transform: rotate(-2deg);
+        margin: -48px -40px 0;
+        padding: 22px 0;
+        overflow: hidden;
+        position: relative;
+        z-index: 5;
+        box-shadow: 0 20px 40px -24px rgba(17, 17, 17, 0.35);
+    }
+    .track {
+        display: flex;
+        gap: 40px;
+        width: max-content;
+        animation: run 40s linear infinite;
+    }
+    @keyframes run {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+    span {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 34px;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 40px;
+    }
+    em {
+        font-style: italic;
+        font-weight: 500;
+        font-size: 22px;
+        color: rgba(255, 255, 255, 0.55);
+        letter-spacing: 0;
+    }
+    span::after {
+        content: "";
+        width: 16px;
+        height: 16px;
+        background: var(--sig);
+        transform: skewX(-20deg);
+    }
+    @media (max-width: 760px) {
+        span {
+            font-size: 24px;
+        }
+        em {
+            font-size: 16px;
+        }
+    }
+</style>

@@ -1,0 +1,52 @@
+---
+import Doc from "./doc.astro";
+import { PUBLISHER } from "./links.ts";
+---
+
+<Doc
+    title="Credits and licences"
+    kicker="Credits"
+    description="The fonts, icons and software Rally's apps and website use, with their licences."
+>
+    <p class="lede-doc">
+        These are the fonts and other material made by other people that Rally uses, with their
+        licences. {PUBLISHER} made everything else on this site and in the apps.
+    </p>
+
+    <h2>Fonts</h2>
+    <h3>Kanit</h3>
+    <p>
+        The display type and numbers, in its italic weights. Designed by Cadson Demak and released
+        under the{" "}
+        <a href="https://openfontlicense.org/open-font-license-official-text/">
+            SIL Open Font License 1.1
+        </a>
+        . The site serves a copy cut down to Latin characters.
+    </p>
+    <h3>Manrope</h3>
+    <p>
+        The text type. Designed by Mikhail Sharanda and released under the{" "}
+        <a href="https://openfontlicense.org/open-font-license-official-text/">
+            SIL Open Font License 1.1
+        </a>
+        . Rally uses static cuts of its weights from 400 to 800.
+    </p>
+    <p>
+        Both fonts are served from this site and embedded in the apps, so no font service sees your
+        visit.
+    </p>
+
+    <h2>Icons and artwork</h2>
+    <p>{PUBLISHER} drew the Rally mark, the icons and the illustrations of duels.</p>
+    <p>
+        Apple, the Apple logo, iPhone and App Store are trademarks of Apple Inc. Google Play and the
+        Google Play logo are trademarks of Google LLC. Android is a trademark of Google LLC.
+    </p>
+
+    <h2>Software</h2>
+    <p>
+        This website is built with <a href="https://astro.build">Astro</a> (MIT licence), and its QR
+        code is drawn with <a href="https://github.com/soldair/node-qrcode">node-qrcode</a> (MIT
+        licence). Ratings use the Glicko-2 system described by Mark Glickman.
+    </p>
+</Doc>

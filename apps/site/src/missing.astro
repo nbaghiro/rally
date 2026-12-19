@@ -1,0 +1,97 @@
+---
+import Layout from "./layout.astro";
+import { PLAY_PATH } from "./links.ts";
+---
+
+<Layout
+    title="Page not found · Rally"
+    description="This address doesn't match a page on Rally's site."
+    index={false}
+>
+    <section class="missing">
+        <div class="field" aria-hidden="true"></div>
+        <div class="wrap">
+            <div class="kick">404</div>
+            <h1>This page isn't here</h1>
+            <p>
+                The address doesn't match a page on Rally's site. It may have moved, or the link may
+                have a typo.
+            </p>
+            <div class="ctas">
+                <a class="btn sig" href="/">
+                    <span>Go to the home page</span>
+                </a>
+                <a class="btn line" href={PLAY_PATH}>
+                    <span>Play a duel in your browser</span>
+                </a>
+            </div>
+        </div>
+    </section>
+</Layout>
+
+<style>
+    .missing {
+        position: relative;
+        overflow: hidden;
+        padding: 120px 0 180px;
+    }
+    .field {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: 34%;
+        background: var(--sig);
+        clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%);
+    }
+    .field::after {
+        content: "404";
+        position: absolute;
+        right: -30px;
+        bottom: -80px;
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 320px;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        color: rgba(255, 255, 255, 0.14);
+    }
+    .wrap {
+        position: relative;
+    }
+    h1 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: clamp(46px, 6vw, 80px);
+        line-height: 0.96;
+        letter-spacing: -0.03em;
+        max-width: 640px;
+    }
+    p {
+        font-size: 19px;
+        line-height: 1.55;
+        color: var(--ink-2);
+        margin-top: 22px;
+        max-width: 520px;
+    }
+    .ctas {
+        display: flex;
+        gap: 14px;
+        margin-top: 36px;
+        flex-wrap: wrap;
+        padding-left: 6px;
+    }
+    @media (max-width: 760px) {
+        .missing {
+            padding: 64px 0 120px;
+        }
+        .field {
+            display: none;
+        }
+        .ctas .btn {
+            width: calc(100% - 8px);
+        }
+    }
+</style>

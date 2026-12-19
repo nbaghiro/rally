@@ -1,0 +1,214 @@
+---
+import Doc from "./doc.astro";
+import { mailto, PRIVACY_EMAIL, PUBLISHER, SUPPORT_EMAIL } from "./links.ts";
+import { POLICY_DATE } from "./policy.ts";
+---
+
+<Doc
+    title="Privacy policy"
+    kicker="Legal"
+    date={POLICY_DATE}
+    description="What Rally keeps, why, who processes it, how long it's kept and how to delete it."
+>
+    <p class="lede-doc">
+        Rally is a live mental-maths duel game for iPhone, Android and the web. {PUBLISHER} ("we")
+        makes it. This policy explains what we keep to run it, why, who processes it, how long we
+        keep it and how to delete it. It covers the apps, the web player and this website.
+    </p>
+    <div class="note">
+        <p>
+            <strong>In short:</strong> we keep what the game needs to run duels, ratings, leagues
+            and friends. Rally has no ads and no advertising or attribution tools, we don't sell
+            personal information, and we don't track you across other apps or websites.
+        </p>
+    </div>
+
+    <h2>What we keep</h2>
+    <h3>Playing as a guest</h3>
+    <p>
+        Your first duel needs no account. The app or browser gets a random guest id, and we keep
+        your games and ratings under it so you can save them to an account later. A guest has no
+        name, email address or birth date. Guest records stay until they're saved to an account or
+        deleted on request.
+    </p>
+    <h3>Your account</h3>
+    <p>
+        You sign in with Apple, with Google, or with your email address and a code we email to you.
+        Our sign-in provider keeps your email address and the sign-in methods you've linked. When
+        you make an account we ask for your birth month and year, to apply the age rules below, and
+        we keep the first day of that month. We also keep your username, your previous usernames for
+        30 days (so nobody can take one straight after you change it), your time zone and your
+        settings. Your country comes from your store region or the country of your connection, and
+        you can change it in Settings.
+    </p>
+    <h3>Duels and progress</h3>
+    <p>
+        For each duel we keep the mode, your opponent, the questions, each answer with its time, the
+        result and the rating change. We keep your ratings, daily puzzle results, practice drills,
+        streak days, XP and league weeks. A full log of each live duel is kept for fair-play review.
+    </p>
+    <p>
+        Your recorded duels can be offered to other players as ghosts, which are labelled on every
+        screen. A ghost shows your username, rating and answer timing, never anything else about
+        you.
+    </p>
+    <h3>Friends, rooms and reports</h3>
+    <p>
+        We keep your friends, friend requests, challenges, blocks and the rooms you join. If you
+        report a player, we keep the report, its reason and any note you add, and the outcome once a
+        person on our team has reviewed it. Rally has no chat and no photo uploads.
+    </p>
+    <h3>Your devices</h3>
+    <p>
+        For each install we keep a random install id, the platform, the app version, the push token
+        if you allow notifications, and the result of Apple's App Attest or Google's Play Integrity
+        check. The integrity result helps us spot modified apps in rated play.
+    </p>
+    <h3>Subscriptions</h3>
+    <p>
+        Rally Pro is billed by Apple through the App Store or by Google through Google Play.
+        RevenueCat receives the purchase records from the stores so we can confirm your plan. We
+        keep the subscription events (started, renewed, cancelled, expired, refunded) and never see
+        your card details.
+    </p>
+    <h3>Product analytics</h3>
+    <p>
+        The apps send us events such as "duel finished" or "daily shared", so we can see which parts
+        of Rally work and where people get stuck. They go only to our own servers. You can turn them
+        off in Settings, under Privacy, and the game keeps working the same way. Players under 13
+        who play as guests send none.
+    </p>
+    <h3>Errors</h3>
+    <p>
+        When the apps or our servers hit an error, a report goes to Sentry, our error tracking
+        provider. Before it's sent we remove email addresses, usernames, ids, tokens, IP addresses,
+        room codes and the contents of requests.
+    </p>
+
+    <h2>What other players see</h2>
+    <p>
+        Other players see your username, ratings and division, level, streak length, country if
+        you've set one, recent duels and head-to-head record. Leaderboards show your username,
+        rating and country. You can leave public leaderboards, choose who can challenge you and
+        choose whether people can find you by username, all in Settings, under Privacy.
+    </p>
+
+    <h2>How we use it</h2>
+    <p>
+        We use this information only to run Rally: to sign you in, match you with opponents, check
+        answers, work out ratings, leagues and leaderboards, keep play fair, send the notifications
+        and emails you've chosen, apply your plan and answer support requests. We don't sell
+        personal information, we don't share it for advertising, and Rally doesn't contain
+        advertising, attribution or third-party analytics tools.
+    </p>
+
+    <h2>Who processes it</h2>
+    <ul>
+        <li>
+            Cloudflare runs our servers, the live duels and the storage for duel logs. Duels run in
+            Cloudflare's data centres near the players.
+        </li>
+        <li>Neon hosts our database in the United States and runs our sign-in service.</li>
+        <li>
+            Apple and Google handle Sign in with Apple, Sign in with Google, payments, App Attest,
+            Play Integrity and push notifications under their own privacy policies. Expo's push
+            service relays notifications to them.
+        </li>
+        <li>RevenueCat receives the stores' purchase records.</li>
+        <li>Resend sends sign-in codes and account emails.</li>
+        <li>Sentry receives error reports, with personal details removed as described above.</li>
+    </ul>
+
+    <h2>How long we keep it</h2>
+    <ul>
+        <li>Full duel logs: 12 months. Answer times stay with your duel history.</li>
+        <li>Product analytics events: 13 months.</li>
+        <li>Records of sent notifications: 30 days.</li>
+        <li>Previous usernames: 30 days after you change them.</li>
+        <li>
+            Everything else in your account: until you delete it or delete your account. If Pro
+            ends, nothing is deleted because of that.
+        </li>
+        <li>
+            When you delete your account, it's switched off at once and deleted after 30 days,
+            unless you sign in again before then.
+        </li>
+    </ul>
+
+    <h2>Deleting and exporting your data</h2>
+    <ul>
+        <li>
+            Export your data in the app under You, then Settings, then Account, then Export my data.
+            We email you a JSON file within 72 hours.
+        </li>
+        <li>
+            Delete your account in the app under You, then Settings, then Account, then Delete
+            account, or email{" "}
+            <a href={mailto(SUPPORT_EMAIL, "Delete my account")}>{SUPPORT_EMAIL}</a> from your
+            account's email address. The steps are on{" "}
+            <a href="/delete-account/">deleting your account</a>.
+        </li>
+        <li>
+            Deletion removes your account, ratings, history, streak, XP, friends and settings, and
+            takes your ghost runs out of the pool. Players you've met keep their own match records,
+            with you shown as "Deleted player".
+        </li>
+    </ul>
+
+    <h2>Your rights</h2>
+    <p>
+        Wherever you live, you can ask to see, correct, export or delete your information. Email{" "}
+        <a href={mailto(PRIVACY_EMAIL)}>{PRIVACY_EMAIL}</a> and we'll respond within 30 days.
+    </p>
+    <ul>
+        <li>
+            <strong>Canada:</strong> we handle personal information under PIPEDA and British
+            Columbia's Personal Information Protection Act. You can complain to the Office of the
+            Privacy Commissioner of Canada or of British Columbia.
+        </li>
+        <li>
+            <strong>UK and EU:</strong> under the GDPR we process your account and game data to
+            provide the service you asked for, and product analytics and fair-play checks in our
+            legitimate interest in improving Rally and keeping ratings honest. You can object to
+            product analytics by turning them off. You can complain to your local data protection
+            authority.
+        </li>
+        <li>
+            <strong>United States:</strong> we don't sell or share personal information for
+            advertising, as California law defines those terms.
+        </li>
+    </ul>
+
+    <h2 id="age">Age</h2>
+    <p>
+        You need to be 13 or older to make a Rally account. This is the same rule as in our{" "}
+        <a href="/terms/">terms</a>. If you're under 13 when you try, the account isn't made and the
+        sign-in details you used are deleted. You can still practise and play unrated ghost duels as
+        a guest on your device, and nothing you do is sent as analytics. For players aged 13 to 17,
+        challenges come from friends only and username search is off, until they're 16 and choose
+        otherwise. Rally sends no marketing email to anyone under 18.
+    </p>
+    <p>
+        If you think a child under 13 has an account, email{" "}
+        <a href={mailto(PRIVACY_EMAIL)}>{PRIVACY_EMAIL}</a> and we'll delete it.
+    </p>
+
+    <h2>This website</h2>
+    <p>
+        This website doesn't use cookies, analytics or advertising tools. Its fonts and images are
+        served from the site itself, and its only script plays the duel on the home page.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+        If we change this policy, we'll update the date at the top. When a change affects how we use
+        your information, we'll tell you in the app or by email before it takes effect.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+        {PUBLISHER} provides Rally. For privacy requests, email{" "}
+        <a href={mailto(PRIVACY_EMAIL)}>{PRIVACY_EMAIL}</a>. For anything else, email{" "}
+        <a href={mailto()}>{SUPPORT_EMAIL}</a>.
+    </p>
+</Doc>

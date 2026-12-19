@@ -1,24 +1,34 @@
 ---
-import { COLOR } from "@rally/brand/tokens";
+import { MARK } from "@rally/brand/mark";
+import { COLOR, PALETTES } from "@rally/brand/tokens";
+
+import { PLAY_PATH, PUBLISHER, SIGN_IN_PATH, SITE_URL } from "./links.ts";
 
 import "./site.css";
 
-type Props = { title: string; description: string };
+type Props = { title: string; description: string; index?: boolean | undefined };
 
-const { title, description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const og = new URL("/og.png", Astro.site);
+const { title, description, index = true } = Astro.props;
+const path = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = new URL(path, SITE_URL);
+const og = new URL("/og.png", SITE_URL);
+const home = path === "/";
+const at = (id: string) => (home ? `#${id}` : `/#${id}`);
 const tokens = [
     `--white: ${COLOR.white}`,
     `--wash: ${COLOR.wash}`,
+    `--wash-2: ${COLOR.wash2}`,
     `--ink: ${COLOR.ink}`,
     `--ink-2: ${COLOR.ink2}`,
     `--muted: ${COLOR.muted}`,
     `--line: ${COLOR.line}`,
-    `--sig: ${COLOR.signal}`,
-    `--disp: "Kanit", system-ui, sans-serif`,
-    `--sans: "Manrope", system-ui, sans-serif`,
+    `--sig: ${PALETTES.orange.you}`,
+    `--sig-d: ${PALETTES.orange.youDeep}`,
+    `--sig-t: ${PALETTES.orange.youTint}`,
+    `--hatch-a: ${COLOR.hatchA}`,
+    `--hatch-b: ${COLOR.hatchB}`,
 ].join("; ");
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -28,34 +38,161 @@ const tokens = [
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{title}</title>
         <meta name="description" content={description} />
-        <link rel="canonical" href={canonical} />
+        {index ? (
+            <link rel="canonical" href={canonical} />
+        ) : (
+            <meta name="robots" content="noindex" />
+        )}
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link
+            rel="preload"
+            href="/fonts/Kanit-BlackItalic.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/fonts/Manrope-Regular.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <meta name="theme-color" content={COLOR.white} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Rally" />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
         <meta property="og:image" content={og} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <style set:html={`:root { ${tokens} }`}></style>
     </head>
     <body>
+        <a class="skip" href="#main">
+            Skip to content
+        </a>
         <header class="nav">
             <div class="wrap">
-                <a class="logo" href="/">
-                    <svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true">
-                        <path d="M9 0h11L13 24H2z" fill="var(--ink)"></path>
-                        <path d="M22 0h12l-7 24H15z" fill="var(--sig)"></path>
+                <a class="logo" href="/" aria-label="Rally home">
+                    <svg
+                        viewBox={`0 0 ${MARK.width} ${MARK.height}`}
+                        width="34"
+                        height="24"
+                        aria-hidden="true"
+                    >
+                        <path class="them" d={MARK.them}></path>
+                        <path class="you" d={MARK.you}></path>
                     </svg>
                     RALLY
                 </a>
+                <nav class="links" aria-label="Sections">
+                    <a href={at("how")}>How it works</a>
+                    <a href={at("modes")}>Modes</a>
+                    <a href={at("ratings")}>Ratings</a>
+                    <a href={at("fair")}>Fair play</a>
+                    <a href={at("pricing")}>Pricing</a>
+                </nav>
+                <div class="right">
+                    <a class="si" href={SIGN_IN_PATH}>
+                        Sign in
+                    </a>
+                    <a class="btn sig sm" href={at("download")}>
+                        <span>Get the app</span>
+                    </a>
+                </div>
             </div>
         </header>
-        <slot />
+        <main id="main">
+            <slot />
+        </main>
+        <footer>
+            <div class="wrap">
+                <div class="top">
+                    <div>
+                        <a class="logo" href="/" aria-label="Rally home">
+                            <svg
+                                viewBox={`0 0 ${MARK.width} ${MARK.height}`}
+                                width="34"
+                                height="24"
+                                aria-hidden="true"
+                            >
+                                <path class="them" d={MARK.them}></path>
+                                <path class="you" d={MARK.you}></path>
+                            </svg>
+                            RALLY
+                        </a>
+                        <p class="about">
+                            Live mental-maths duels with a rating for each mode, a daily puzzle and
+                            weekly leagues. Made by {PUBLISHER}
+                        </p>
+                    </div>
+                    <div>
+                        <h2>Product</h2>
+                        <ul>
+                            <li>
+                                <a href={at("modes")}>Modes</a>
+                            </li>
+                            <li>
+                                <a href={at("modes")}>Daily puzzle</a>
+                            </li>
+                            <li>
+                                <a href={at("ratings")}>Leagues</a>
+                            </li>
+                            <li>
+                                <a href={at("pricing")}>Pricing</a>
+                            </li>
+                            <li>
+                                <a href={PLAY_PATH}>Play in your browser</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2>Company</h2>
+                        <ul>
+                            <li>
+                                <a href="/support/#about">About</a>
+                            </li>
+                            <li>
+                                <a href="/fair-play/">Fair play policy</a>
+                            </li>
+                            <li>
+                                <a href="/support/">Support and contact</a>
+                            </li>
+                            <li>
+                                <a href="/credits/">Credits</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2>Legal</h2>
+                        <ul>
+                            <li>
+                                <a href="/terms/">Terms</a>
+                            </li>
+                            <li>
+                                <a href="/privacy/">Privacy</a>
+                            </li>
+                            <li>
+                                <a href="/community/">Community rules</a>
+                            </li>
+                            <li>
+                                <a href="/delete-account/">Delete your account</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bot">
+                    <span>
+                        © {year} {PUBLISHER}
+                    </span>
+                    <span>Players and results on this site are examples.</span>
+                </div>
+            </div>
+        </footer>
     </body>
 </html>
-
-<style>
-    .nav {
-        padding: 22px 0;
-    }
-</style>

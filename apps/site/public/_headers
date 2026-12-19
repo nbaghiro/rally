@@ -1,0 +1,3 @@
+# Apple reads the universal link file as JSON, and it has no extension to say so.
+/.well-known/apple-app-site-association
+  Content-Type: application/json

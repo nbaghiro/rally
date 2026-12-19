@@ -1,0 +1,167 @@
+<section class="s" id="fair">
+    <div class="wrap">
+        <div class="shead">
+            <div>
+                <div class="kick">Fair play</div>
+                <h2>The same rules for everyone</h2>
+            </div>
+        </div>
+        <div class="fair">
+            <div class="rule reveal">
+                <span class="ic sig" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" fill="#fff"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h3>Play before you sign up</h3>
+                    <p>
+                        Your first duel runs without an account or payment. You create an account
+                        afterwards if you want to keep the rating.
+                    </p>
+                </div>
+            </div>
+            <div class="rule reveal">
+                <span class="ic ghost" aria-hidden="true">
+                    <svg
+                        width="26"
+                        height="26"
+                        viewBox="0 0 26 26"
+                        fill="none"
+                        stroke="var(--ink)"
+                        stroke-width="2"
+                        stroke-dasharray="3 3"
+                    >
+                        <circle cx="13" cy="10" r="5"></circle>
+                        <path d="M4 23c1.8-4.2 5-6.5 9-6.5s7.2 2.3 9 6.5"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h3>Ghosts are labelled</h3>
+                    <p>
+                        A recorded run is marked as a ghost on every screen and counts for half the
+                        rating change.
+                    </p>
+                </div>
+            </div>
+            <div class="rule reveal">
+                <span class="ic plain" aria-hidden="true">
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="var(--ink)"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                    >
+                        <circle cx="12" cy="12" r="8"></circle>
+                        <path d="m6.5 17.5 11-11"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h3>Nothing rated is for sale</h3>
+                    <p>
+                        No paid streak freezes, boosts or skips. Freezes are earned by playing, and
+                        nothing in Pro changes a rating.
+                    </p>
+                </div>
+            </div>
+            <div class="rule reveal">
+                <span class="ic ink" aria-hidden="true">
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="2.2"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"
+                    >
+                        <path d="M12 3 5 6v5c0 4.6 3 8.2 7 9.6 4-1.4 7-5 7-9.6V6z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h3>Checks run on the server</h3>
+                    <p>
+                        Game state lives on our servers and solve times are checked for
+                        plausibility. A person reviews reports before any ban. The{" "}
+                        <a href="/fair-play/">fair play policy</a> has the details.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .fair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 64px;
+    }
+    .rule {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 20px;
+        padding: 30px;
+        border-radius: 8px;
+        background: var(--wash);
+    }
+    .ic {
+        width: 64px;
+        height: 64px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        transform: skewX(-10deg);
+    }
+    .ic svg {
+        transform: skewX(10deg);
+    }
+    .ic.sig {
+        background: var(--sig);
+    }
+    .ic.ghost {
+        background: #fff;
+        box-shadow: inset 0 0 0 2px var(--ink);
+        border: 3px dashed var(--ink);
+    }
+    .ic.plain {
+        background: #fff;
+    }
+    .ic.ink {
+        background: var(--ink);
+    }
+    .rule h3 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 23px;
+        letter-spacing: -0.025em;
+    }
+    .rule p {
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: var(--ink-2);
+        margin-top: 8px;
+    }
+    .rule p a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    @media (max-width: 1100px) {
+        .fair {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 760px) {
+        .rule {
+            grid-template-columns: 1fr;
+            padding: 24px;
+        }
+    }
+</style>

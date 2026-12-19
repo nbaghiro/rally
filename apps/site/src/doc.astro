@@ -1,0 +1,147 @@
+---
+/** The frame for the policy and help pages: a kicker, the title, an optional date and the text. */
+import Layout from "./layout.astro";
+
+type Props = {
+    title: string;
+    description: string;
+    kicker: string;
+    date?: string;
+    index?: boolean | undefined;
+};
+
+const { title, description, kicker, date, index } = Astro.props;
+---
+
+<Layout title={`${title} · Rally`} description={description} index={index}>
+    <article class="doc wrap">
+        <div class="kick">{kicker}</div>
+        <h1>{title}</h1>
+        {date && <p class="date">Last updated {date}</p>}
+        <slot />
+    </article>
+</Layout>
+
+<style>
+    .doc {
+        max-width: 860px;
+        padding-top: 88px;
+        padding-bottom: 140px;
+    }
+    h1 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: clamp(44px, 6vw, 72px);
+        line-height: 0.96;
+        letter-spacing: -0.03em;
+    }
+    .date {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 18px;
+    }
+    .doc :global(.lede-doc) {
+        font-size: 19px;
+        line-height: 1.6;
+        color: var(--ink-2);
+        margin-top: 28px;
+    }
+    .doc :global(h2) {
+        font-size: clamp(28px, 3.4vw, 38px);
+        line-height: 1.05;
+        margin-top: 64px;
+        margin-bottom: 4px;
+    }
+    .doc :global(h3) {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 800;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+        margin-top: 32px;
+    }
+    .doc :global(p),
+    .doc :global(li) {
+        font-size: 16.5px;
+        line-height: 1.7;
+        color: var(--ink-2);
+    }
+    .doc :global(p) {
+        margin-top: 14px;
+    }
+    .doc :global(ul),
+    .doc :global(ol) {
+        margin-top: 14px;
+        padding-left: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .doc :global(ul > li) {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 8px;
+    }
+    .doc :global(ul > li)::before {
+        content: "";
+        width: 12px;
+        height: 7px;
+        margin-top: 11px;
+        background: var(--sig);
+        transform: skewX(-24deg);
+    }
+    .doc :global(ol) {
+        counter-reset: step;
+    }
+    .doc :global(ol > li) {
+        counter-increment: step;
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 8px;
+    }
+    .doc :global(ol > li)::before {
+        content: counter(step);
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: 22px;
+        line-height: 1.3;
+        color: var(--sig);
+    }
+    .doc :global(strong) {
+        color: var(--ink);
+    }
+    .doc :global(a) {
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-color: var(--sig);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+    .doc :global(a:hover) {
+        color: var(--sig-d);
+    }
+    .doc :global(.note) {
+        margin-top: 28px;
+        padding: 22px 26px;
+        border-radius: 8px;
+        background: var(--wash);
+        border-left: 6px solid var(--sig);
+    }
+    .doc :global(.note p) {
+        margin-top: 0;
+        color: var(--ink);
+    }
+    .doc :global(.note p + p) {
+        margin-top: 10px;
+    }
+    @media (max-width: 760px) {
+        .doc {
+            padding-top: 56px;
+            padding-bottom: 96px;
+        }
+    }
+</style>
