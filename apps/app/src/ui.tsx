@@ -781,7 +781,11 @@ export function Screen({
             {title || header || right ? (
                 <View style={styles.titleRow}>
                     {header ?? (
-                        <Text style={TYPE.title} accessibilityRole="header" numberOfLines={1}>
+                        <Text
+                            style={[TYPE.title, styles.titleText]}
+                            accessibilityRole="header"
+                            numberOfLines={2}
+                        >
                             {title}
                         </Text>
                     )}
@@ -1803,6 +1807,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingTop: 2,
         paddingBottom: SPACE.md,
+    },
+    titleText: {
+        flex: 1,
     },
     titleRight: { fontFamily: FONT.sans600, fontSize: 13, color: COLOR.muted },
     backButton: {

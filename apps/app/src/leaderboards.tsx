@@ -44,11 +44,11 @@ export function Leaderboards() {
     const you = useYou();
     const [mode, setMode] = useState<Mode>(prefs.lastMode);
     const [scope, setScope] = useState<Scope>("global");
-    const key = `${mode}:${scope}`;
     const [boards, setBoards] = useState<ReadonlyMap<string, Leaderboard>>(() => new Map(seen));
     const [failed, setFailed] = useState<string | null>(null);
     const me = session.status === "in" ? session.me : null;
     const myId = me?.id ?? (session.status === "guest" ? session.playerId : null);
+    const key = `${myId ?? ""}:${mode}:${scope}`;
     const country = me?.country ?? null;
     const noCountry = scope === "country" && country === null;
     const board = boards.get(key) ?? null;

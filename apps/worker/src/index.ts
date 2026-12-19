@@ -39,6 +39,7 @@ import { reportError } from "./sentry.ts";
 import type { Env } from "./env.ts";
 import { STAND_IN_PATH, standInNeon } from "./fakes.ts";
 import { jobFor, runJob } from "./jobs.ts";
+import { linkText, type LinkText } from "./links.ts";
 import { signin } from "./signin.ts";
 
 export { Duel } from "./duel.ts";
@@ -224,10 +225,31 @@ app.all("*", async (c) => {
     if (response.status !== 404 || c.req.method !== "GET") return response;
     const app = admin ? "/admin/" : url.pathname.startsWith("/play") ? "/play/" : null;
     if (app) return c.env.ASSETS.fetch(new Request(new URL(app, url), c.req.raw));
+    const link = /^\/([rud])\/([^/]+)\/?$/.exec(url.pathname);
+    const text = link ? linkText(link[1] ?? "", link[2] ?? "") : null;
+    if (text) {
+        const page = await c.env.ASSETS.fetch(new Request(new URL("/link/", url), c.req.raw));
+        if (page.ok) return linkPage(page, text);
+    }
     return c.env.ASSETS.fetch(new Request(new URL("/404.html", url), c.req.raw)).then(
         (page) => new Response(page.body, { status: 404, headers: page.headers }),
     );
 });
+
+/** The site's link page with the text for this link written into its marked elements. */
+function linkPage(page: Response, text: LinkText): Response {
+    const fill = (value: string) => ({
+        element(element: Element) {
+            element.setInnerContent(value);
+        },
+    });
+    return new HTMLRewriter()
+        .on('[data-link="kind"]', fill(text.kind))
+        .on('[data-link="name"]', fill(text.name))
+        .on('[data-link="help"]', fill(text.help))
+        .on("title", fill(`${text.name} · Rally`))
+        .transform(page);
+}
 
 export default {
     fetch: app.fetch,

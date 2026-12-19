@@ -138,7 +138,9 @@ built.
   `scripts/stack.ts` (`pnpm stack`) starts that stack: a fresh database, the fakes on 19509 and
   the Worker on 19501. `scripts/signin-e2e.ts` (`pnpm e2e:signin`) runs the sign-in suites on
   iOS, Android and the web, with `--dry-run` against the stand-ins or, without it, against Neon.
-- `apps/site`: Astro on 9500 with the hero and the 404 page.
+- `apps/site`: Astro on 9500: the home page, the policy and support pages, the 404 and the
+  link page (`link.astro`) that the Worker fills in for `/r/CODE`, `/u/name` and `/d/N` when
+  the app isn't installed (`apps/worker/src/links.ts`).
 - `apps/admin`: Vite and React on 9505 with the API status. `crash.ts` reports errors through
   `@sentry/browser`, scrubbed the same way, when the build has `VITE_SENTRY_DSN`.
 - `scripts/`: `ports.ts`, `env-check.ts`, `schema-check.ts`, `dev.ts`, `bot.ts` (one scripted
@@ -257,6 +259,7 @@ queue with a bot already searching. Unknown keys are listed on the screen. Store
 | `pnpm spike:hibernation`, `spike:latency`, `spike:neon` | The spike scripts; `--dry-run` runs each locally against the stand-ins |
 | `pnpm brand`         | Renders the icons, splash, favicons and social image, and copies the fonts                    |
 | `pnpm e2e:site` and the other `e2e:*` scripts | Playwright projects (`site`, `web`, `admin`, `store`, `api`) and Maestro (`ios`, `android`); `e2e:all` runs every suite |
+| `pnpm check:coverage` | Fails for every v1 surface and required platform with no tagged e2e test, and regenerates `.docs/surface-coverage.md`; `.docs/test-plan.md` lists every test by surface |
 
 To re-cut the fonts: `python3 packages/brand/instance-fonts.py <Manrope[wght].ttf> <folder with
 Kanit-*.ttf>` with fontTools installed, then `pnpm brand`.

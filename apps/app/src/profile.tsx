@@ -17,7 +17,7 @@ import { earnsFreeze, MAX_FREEZES } from "@rally/rules/streaks";
 import { api } from "./api.ts";
 import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
-import { useSession } from "./session.ts";
+import { playerId, useSession } from "./session.ts";
 import {
     Avatar,
     Button,
@@ -48,7 +48,10 @@ import {
  * ghost tags. Settings is at the top.
  */
 
-const memory: { profile: ProfileData | null } = { profile: null };
+const memory: { player: string | null; profile: ProfileData | null } = {
+    player: null,
+    profile: null,
+};
 
 /** Your profile from `GET /v1/players/me`, kept for the app's lifetime and refreshed on focus. */
 export function useMyProfile(): {
@@ -56,11 +59,15 @@ export function useMyProfile(): {
     failed: boolean;
     reload: () => void;
 } {
-    const [profile, setProfile] = useState<ProfileData | null>(memory.profile);
+    const [profile, setProfile] = useState<ProfileData | null>(() =>
+        memory.player === playerId() ? memory.profile : null,
+    );
     const [failed, setFailed] = useState(false);
     const reload = useCallback(() => {
+        const player = playerId();
         api("GET /v1/players/me")
             .then((next) => {
+                memory.player = player;
                 memory.profile = next;
                 setProfile(next);
                 setFailed(false);

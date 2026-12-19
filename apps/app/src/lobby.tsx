@@ -13,7 +13,7 @@ import { trackStreak } from "./analytics.ts";
 import { api, useServerConfig } from "./api.ts";
 import { copy } from "./copy.ts";
 import { ProBanner } from "./pro-card.tsx";
-import { useSession } from "./session.ts";
+import { playerId, useSession } from "./session.ts";
 import {
     Banner,
     Button,
@@ -43,7 +43,7 @@ type Queue = "rated" | "unrated" | "friend";
 
 /** Kept for the app's lifetime, so returning to the lobby draws at once and offline shows the last values. */
 const memory: {
-    cached: { lobby: LobbyData; at: number } | null;
+    cached: { lobby: LobbyData; at: number; player: string | null } | null;
     selected: Mode | null;
     queue: Queue;
 } = { cached: null, selected: null, queue: "rated" };
@@ -77,8 +77,9 @@ export function Lobby() {
     const { config } = useServerConfig();
     const network = useNetworkState();
     const you = useYou();
-    const [lobby, setLobby] = useState<LobbyData | null>(memory.cached?.lobby ?? null);
-    const [loadedAt, setLoadedAt] = useState<number | null>(memory.cached?.at ?? null);
+    const [cached] = useState(() => (memory.cached?.player === playerId() ? memory.cached : null));
+    const [lobby, setLobby] = useState<LobbyData | null>(cached?.lobby ?? null);
+    const [loadedAt, setLoadedAt] = useState<number | null>(cached?.at ?? null);
     const [failed, setFailed] = useState(false);
     const [mode, setMode] = useState<Mode>(memory.selected ?? "sprint");
     const [queue, setQueue] = useState<Queue>(memory.queue);
@@ -91,7 +92,7 @@ export function Lobby() {
         api("GET /v1/lobby")
             .then((next) => {
                 const at = Date.now();
-                remember({ cached: { lobby: next, at } });
+                remember({ cached: { lobby: next, at, player: playerId() } });
                 setLobby(next);
                 setLoadedAt(at);
                 setFailed(false);

@@ -9,6 +9,7 @@ import { copy } from "./copy.ts";
 import { usePendingDrills, useUntimed } from "./drill.tsx";
 import { median, rowsFromRecord, secondsText, type Row as AnswerRow } from "./match.ts";
 import { useMyProfile } from "./profile.tsx";
+import { playerId } from "./session.ts";
 import {
     Banner,
     Button,
@@ -40,7 +41,10 @@ const HIGHEST = 2400;
 
 type Suggestion = { template: number; ms: number; others: number } | null;
 
-const memory: { suggestion: Suggestion | undefined } = { suggestion: undefined };
+const memory: { player: string | null; suggestion: Suggestion | undefined } = {
+    player: null,
+    suggestion: undefined,
+};
 
 /** The slowest question type with at least 15 right answers, against the median of the rest. */
 export function suggestTemplate(rows: readonly AnswerRow[]): Suggestion {
@@ -95,7 +99,9 @@ export function Practice() {
     const { profile } = useMyProfile();
     const pendingCount = usePendingDrills();
     const [untimed, setUntimed] = useUntimed();
-    const [suggestion, setSuggestion] = useState<Suggestion | undefined>(memory.suggestion);
+    const [suggestion, setSuggestion] = useState<Suggestion | undefined>(() =>
+        memory.player === playerId() ? memory.suggestion : undefined,
+    );
     const mine = profile?.modes.find((m) => m.mode === "sprint")?.rating ?? 1200;
     const [rating, setRating] = useState<number | null>(null);
     const paceRating = rating ?? Math.round(mine / STEP) * STEP;
@@ -104,6 +110,7 @@ export function Practice() {
         let live = true;
         loadSuggestion()
             .then((next) => {
+                memory.player = playerId();
                 memory.suggestion = next;
                 if (live) setSuggestion(next);
             })

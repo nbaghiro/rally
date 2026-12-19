@@ -855,3 +855,24 @@ and reads GB-seconds and CPU for the `Duel`, `Queue` and `Player` classes from C
 analytics. Neon's CPU isn't readable over SQL, so it comes from the Neon console for the same
 window. With 2,000 players the bots run in one process; if their event-loop delay or CPU climbs,
 the run should be split across machines before its numbers are trusted.
+
+## 19 December 2026: integration
+
+Link pages without the app (product.md 1.5). `rally.app/r/KQ7M2P`, `/u/amara_o` and `/d/214`
+used to fall through to the 404 page. The site now builds one link page (`apps/site/src/
+link.astro`), and the Worker serves it for those three shapes with the room code, username or
+daily number written in by `HTMLRewriter` (`apps/worker/src/links.ts`). Addresses that aren't a
+valid code, username or daily number still get the 404. The page has no script, in keeping with
+the site, so it doesn't check whether a room has closed; the app says that once it opens the
+link. With the app installed, Universal Links and App Links open the app and the page isn't
+seen.
+
+The app's cached lobby, profile, leaderboards and drill suggestion are now kept per player. Before,
+switching accounts on one device briefly showed the previous player's ratings and lobby until the
+next load finished.
+
+Coverage. `pnpm check:coverage` reads the inventory in product.md, the required platforms for
+each v1 surface and the `@s<id>` tags on Playwright and API tests and the `tags:` on Maestro
+flows, then writes `.docs/surface-coverage.md`. It isn't part of `pnpm check` yet, because most
+cells are waiting on the E2E phase. `.docs/test-plan.md` lists every surface's states with the
+test that covers or will cover each, and the rows that stay manual.

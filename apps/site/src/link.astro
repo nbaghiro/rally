@@ -1,0 +1,74 @@
+---
+import Download from "./download.astro";
+import Layout from "./layout.astro";
+---
+
+<!--
+    The page a room, profile or daily link opens when Rally isn't installed. The Worker serves it
+    for /r/, /u/ and /d/ addresses and fills in the three marked elements; the text here is what
+    the page says when it's opened without a link.
+-->
+<Layout
+    title="Open in Rally"
+    description="This link opens in the Rally app on iPhone and Android."
+    index={false}
+>
+    <section class="link">
+        <div class="wrap">
+            <div class="kick" data-link="kind">
+                Rally link
+            </div>
+            <h1 data-link="name">Open in Rally</h1>
+            <p data-link="help">
+                This link opens in the Rally app on iPhone and Android. If Rally isn't on this
+                device, you can get it below or play your first duel in the browser.
+            </p>
+        </div>
+    </section>
+    <Download />
+</Layout>
+
+<style>
+    .link {
+        padding: 96px 0 72px;
+    }
+    h1 {
+        font-family: var(--disp);
+        font-style: italic;
+        font-weight: 900;
+        font-size: clamp(52px, 11vw, 132px);
+        line-height: 0.95;
+        letter-spacing: 0.02em;
+        overflow-wrap: anywhere;
+        animation: zoomin 0.4s cubic-bezier(0.2, 1, 0.3, 1) both;
+    }
+    @keyframes zoomin {
+        0% {
+            transform: translateX(60px) skewX(-14deg);
+            opacity: 0;
+            filter: blur(4px);
+        }
+        100% {
+            transform: none;
+            opacity: 1;
+            filter: none;
+        }
+    }
+    p {
+        font-size: 19px;
+        line-height: 1.55;
+        color: var(--ink-2);
+        margin-top: 22px;
+        max-width: 560px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        h1 {
+            animation: none;
+        }
+    }
+    @media (max-width: 760px) {
+        .link {
+            padding: 56px 0 40px;
+        }
+    }
+</style>
