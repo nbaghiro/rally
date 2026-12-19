@@ -1,0 +1,13 @@
+# Live rated duels against a bot in Sprint, Reach and Recall, each with a rematch and a trip to
+# the home screen mid-duel. Needs the bots control: `pnpm bots`.
+appId: ${APP_ID}
+name: 06-live-bot
+tags: [s2.2, s2.3, s2.8, s2.9]
+---
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "bots-" + maestro.platform + "-" + Date.now() + "@")}
+- runFlow: shared/open.yaml
+- tapOn: { id: "welcome-sign-in" }
+- runFlow: { file: shared/sign-in-email.yaml, env: { EMAIL: "${output.email}", SHOT: "bots" } }
+- runFlow: { file: shared/bot-duel.yaml, env: { MODE: sprint } }
+- runFlow: { file: shared/bot-duel.yaml, env: { MODE: reach } }
+- runFlow: { file: shared/bot-duel.yaml, env: { MODE: recall } }

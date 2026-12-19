@@ -2,9 +2,12 @@
 appId: ${APP_ID}
 ---
 - extendedWaitUntil: { visible: { id: "sign-up-submit" }, timeout: 30000 }
+# The screen slides in over the code entry; a tap during the slide doesn't focus the year.
+- waitForAnimationToEnd: { timeout: 3000 }
 - tapOn: { id: "sign-up-month-5" }
 - tapOn: { id: "sign-up-year" }
 - inputText: "1996"
+- assertVisible: { id: "sign-up-year", text: "1996" }
 - tapOn: "Set up your account"
 # Another sign-up can take the suggested name first; then the screen offers free ones.
 - extendedWaitUntil: { visible: "That username is (free|taken).*", timeout: 20000 }

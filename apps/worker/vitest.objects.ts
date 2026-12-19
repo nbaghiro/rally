@@ -62,6 +62,13 @@ export default async function setup(project: TestProject) {
         rating: 1400,
         times: [900, 1100, 1000, 1200, 950, 1050, 1000, 980, 1010, 990],
     });
+    // A beginner-band run, for a guest's first ghost duel at the starting rating.
+    const beginner = await addPlayer(database.db, "first_ghost");
+    await addRatedGames(database.db, beginner, {
+        count: 12,
+        rating: 1150,
+        times: [1500, 1700, 1600, 1800, 1650, 1550, 1750, 1600, 1700, 1650],
+    });
     await database.db.query(refreshGhosts);
     project.provide("databaseUrl", database.url);
     project.provide("ghostPlayer", ghost);

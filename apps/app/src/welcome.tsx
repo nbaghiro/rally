@@ -1,63 +1,192 @@
-import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { useNetworkState } from "expo-network";
+import { useRouter, type Href } from "expo-router";
+import { useState } from "react";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import { COLOR, FONT } from "@rally/brand/tokens";
+import Svg, { Polygon } from "react-native-svg";
 
 import { copy } from "./copy.ts";
-import { Button, Mark, SPACE } from "./ui.tsx";
+import { rememberNext } from "./deep-link.ts";
+import { Motion } from "./motion.tsx";
+import { playAsGuest } from "./session.ts";
+import {
+    Button,
+    COLOR,
+    FONT,
+    Icon,
+    LIGHT,
+    Logo,
+    Notice,
+    SPACE,
+    Stripes,
+    TYPE,
+    useYou,
+} from "./ui.tsx";
 
+/** A Sprint ghost duel, unrated, marked as the player's first for the keypad hint. */
+const FIRST_DUEL = "/search?mode=sprint&rated=0&ghost=1&first=1";
+
+/**
+ * The one welcome screen (product.md 1.3): the logo, the line, Play a duel and a quieter "I have
+ * an account". Play a duel makes a guest and goes straight to a Sprint ghost duel, with no
+ * questions, test or paywall first. "Have a room code?" is the way in from an invite link, since
+ * nothing is carried through the install.
+ */
 export function Welcome() {
     const router = useRouter();
+    const you = useYou();
+    const network = useNetworkState();
+    const offline = network.isConnected === false || network.isInternetReachable === false;
+    const [busy, setBusy] = useState(false);
+    const [problem, setProblem] = useState<string | null>(null);
+
+    function play() {
+        setBusy(true);
+        setProblem(null);
+        // The start screen opens the duel once the guest exists, so it never lands on the lobby.
+        if (Platform.OS !== "web") rememberNext(FIRST_DUEL);
+        playAsGuest()
+            .then(() => {
+                setBusy(false);
+                if (Platform.OS === "web") router.push(FIRST_DUEL as Href);
+            })
+            .catch(() => {
+                rememberNext(null);
+                setBusy(false);
+                setProblem(copy.welcome.failed);
+            });
+    }
+
     return (
-        <SafeAreaView style={styles.page} testID="welcome-screen">
-            <View style={styles.middle}>
-                <View style={styles.brand}>
-                    <Mark size={64} label={copy.welcome.markLabel} />
-                    <Text style={styles.title} accessibilityRole="header">
-                        {copy.welcome.title.toUpperCase()}
-                    </Text>
+        <View style={styles.page} testID="welcome-screen">
+            <View style={styles.field} pointerEvents="none">
+                <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <Polygon points="34,0 100,0 100,100 0,100" fill={you.you} />
+                </Svg>
+                <Stripes bands={LIGHT} drift="sw" />
+            </View>
+            <SafeAreaView style={styles.safe}>
+                <View style={styles.top}>
+                    <Logo size={24} />
                 </View>
-                <Text style={styles.line}>{copy.welcome.line}</Text>
-                <Text style={styles.detail}>{copy.welcome.detail}</Text>
-            </View>
-            <View style={styles.actions}>
-                <Button
-                    label={copy.welcome.create}
-                    onPress={() => router.push("/sign-in")}
-                    testID="welcome-create"
-                />
-                <Button
-                    kind="quiet"
-                    label={copy.welcome.signIn}
-                    onPress={() => router.push("/sign-in")}
-                    testID="welcome-sign-in"
-                />
-            </View>
-        </SafeAreaView>
+                <View style={styles.middle}>
+                    <View
+                        style={styles.versus}
+                        accessible
+                        accessibilityLabel={copy.welcome.demoLabel}
+                    >
+                        <Motion name="inl" style={[styles.chip, { backgroundColor: you.you }]}>
+                            <Text style={styles.chipText}>{copy.welcome.you}</Text>
+                        </Motion>
+                        <Motion name="vsin" style={styles.vsWrap}>
+                            <Text style={styles.vs}>{copy.welcome.vs}</Text>
+                        </Motion>
+                        <Motion name="inr" style={[styles.chip, styles.ghost]}>
+                            <Text style={[styles.chipText, { color: COLOR.ink }]}>
+                                {copy.welcome.ghost}
+                            </Text>
+                        </Motion>
+                    </View>
+                    <Text style={styles.title} accessibilityRole="header">
+                        {copy.welcome.line}
+                    </Text>
+                    <Text style={[TYPE.body, styles.detail]}>{copy.welcome.detail}</Text>
+                </View>
+                <View style={styles.actions}>
+                    {offline ? <Notice text={copy.welcome.offline} tone="info" /> : null}
+                    {problem && !offline ? <Notice text={problem} /> : null}
+                    {offline ? (
+                        <Button
+                            label={copy.welcome.practice}
+                            onPress={() => router.push("/practice")}
+                            testID="welcome-practice"
+                        />
+                    ) : (
+                        <Button
+                            label={busy ? copy.welcome.starting : copy.welcome.play}
+                            busy={busy}
+                            onPress={play}
+                            trailing={<Icon name="arrow" size={16} color={COLOR.white} />}
+                            testID="welcome-play"
+                        />
+                    )}
+                    <Button
+                        kind="outline"
+                        label={copy.welcome.signIn}
+                        onPress={() => router.push("/sign-in")}
+                        testID="welcome-sign-in"
+                    />
+                    {Platform.OS === "web" ? null : (
+                        <Button
+                            kind="quiet"
+                            size="sm"
+                            label={copy.welcome.room}
+                            onPress={() => router.push("/join")}
+                            testID="welcome-room"
+                        />
+                    )}
+                    <Text style={styles.fine}>{copy.welcome.fine}</Text>
+                </View>
+            </SafeAreaView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    page: { flex: 1, backgroundColor: COLOR.white, padding: SPACE.xl },
-    middle: { flex: 1, alignItems: "center", justifyContent: "center" },
-    brand: { flexDirection: "row", alignItems: "center", gap: SPACE.md },
-    title: { fontFamily: FONT.display900, fontSize: 44, color: COLOR.ink, letterSpacing: 0.4 },
-    line: {
-        fontFamily: FONT.display800,
-        fontSize: 22,
-        lineHeight: 28,
+    page: { flex: 1, backgroundColor: COLOR.white, overflow: "hidden" },
+    field: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        width: "58%",
+        height: 300,
+        overflow: "hidden",
+    },
+    safe: { flex: 1, paddingHorizontal: SPACE.xl, paddingBottom: SPACE.lg },
+    top: { paddingTop: SPACE.md },
+    middle: {
+        flex: 1,
+        justifyContent: "center",
+        maxWidth: 480,
+        width: "100%",
+        alignSelf: "center",
+    },
+    versus: { flexDirection: "row", alignItems: "center", marginBottom: SPACE.xl },
+    chip: {
+        height: 40,
+        paddingHorizontal: 16,
+        borderRadius: 4,
+        justifyContent: "center",
+        overflow: "hidden",
+        transform: [{ skewX: "-12deg" }],
+    },
+    chipText: {
+        fontFamily: FONT.sans700,
+        fontSize: 13.5,
+        color: COLOR.white,
+        transform: [{ skewX: "12deg" }],
+    },
+    ghost: {
+        backgroundColor: COLOR.white,
+        borderWidth: 2,
+        borderStyle: "dashed",
+        borderColor: COLOR.ink,
+    },
+    vsWrap: { marginHorizontal: 10 },
+    vs: { fontFamily: FONT.display900, fontSize: 18, color: COLOR.ink },
+    title: {
+        fontFamily: FONT.display900,
+        fontSize: 44,
+        lineHeight: 46,
+        letterSpacing: -1.9,
         color: COLOR.ink,
-        marginTop: SPACE.xl,
-        textAlign: "center",
     },
-    detail: {
-        fontFamily: FONT.sans500,
-        fontSize: 16,
-        lineHeight: 24,
-        color: COLOR.ink2,
-        marginTop: SPACE.sm,
-        textAlign: "center",
-    },
+    detail: { color: COLOR.ink2, marginTop: SPACE.md },
     actions: { gap: SPACE.sm, width: "100%", maxWidth: 480, alignSelf: "center" },
+    fine: {
+        fontFamily: FONT.sans500,
+        fontSize: 13,
+        color: COLOR.muted,
+        textAlign: "center",
+    },
 });

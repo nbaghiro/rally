@@ -1,0 +1,15 @@
+# Times a first launch of a release build: launch of a cleared app to Play a duel, and the tap to
+# the first question. Taps don't wait for the screen to settle, so Maestro's own waits stay out of
+# the times. `pnpm measure:first-question` installs the build, runs this and reads the log.
+appId: ${APP_ID}
+name: first-question
+---
+- evalScript: ${output.launched = Date.now()}
+- launchApp: { clearState: true, stopApp: true }
+- extendedWaitUntil: { visible: { id: "welcome-play" }, timeout: 60000 }
+- evalScript: ${output.welcome = Date.now()}
+- tapOn: { id: "welcome-play", waitToSettleTimeoutMs: 1 }
+- evalScript: ${output.tapped = Date.now()}
+- extendedWaitUntil: { visible: { id: "sprint-question" }, timeout: 60000 }
+- evalScript: ${output.question = Date.now()}
+- evalScript: ${console.log("first-question launch=" + (output.welcome - output.launched) + " tap=" + (output.question - output.tapped) + " total=" + (output.question - output.launched))}

@@ -32,6 +32,12 @@ export async function startFakes(options: { port?: number } = {}): Promise<Fakes
         );
         started.once("error", reject);
     });
+    // Node closes an idle connection after 5 seconds; workerd can reuse one at that moment and
+    // fail with "Network connection lost", so hold idle connections longer than clients do.
+    if ("keepAliveTimeout" in server) {
+        server.keepAliveTimeout = 65_000;
+        server.headersTimeout = 66_000;
+    }
     const address = server.address();
     const port = typeof address === "object" && address ? address.port : options.port;
     const url = `http://localhost:${port}`;

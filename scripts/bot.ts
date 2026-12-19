@@ -48,6 +48,17 @@ function socketUrl(api: string, path: string): string {
     return url.toString();
 }
 
+/** Pongs kept for the clock estimate, as in the app's socket. */
+const SYNC_SAMPLES = 7;
+
+function median(values: readonly number[]): number {
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2
+        ? (sorted[mid] as number)
+        : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
+}
+
 function wait(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
 }
@@ -72,6 +83,8 @@ export class Bot {
     /** Server clock minus local clock, from pongs. */
     private offset = 0;
     private rtt = 40;
+    private offsets: number[] = [];
+    private rtts: number[] = [];
 
     constructor(id: string, options: BotOptions) {
         this.id = id;
@@ -239,11 +252,7 @@ export class Bot {
                 const message = JSON.parse(String(event.data)) as Json;
                 if (message.type === "pong") {
                     const at = sent.get(Number(message.id));
-                    if (at !== undefined) {
-                        const now = Date.now();
-                        this.rtt = now - at;
-                        this.offset = Number(message.at) - (at + this.rtt / 2);
-                    }
+                    if (at !== undefined) this.sync(at, Date.now(), Number(message.at));
                     return;
                 }
                 match.on(message).catch((error: unknown) => this.note(`duel: ${String(error)}`));
@@ -268,6 +277,20 @@ export class Bot {
         for (const ws of [this.live, this.room, this.duel]) {
             if (ws && ws.readyState === WebSocket.OPEN) ws.close(1000);
         }
+    }
+
+    /**
+     * One pong into the clock estimate. Like the app, the bot keeps the median of recent samples:
+     * a single slow round trip (the duel loading, a pause in this process) makes a lopsided
+     * sample, and taking it alone would start the bot's answers early and break the server's
+     * elapsed-time check.
+     */
+    private sync(sentAt: number, receivedAt: number, serverAt: number): void {
+        const rtt = Math.max(0, receivedAt - sentAt);
+        this.rtts = [...this.rtts, rtt].slice(-SYNC_SAMPLES);
+        this.offsets = [...this.offsets, serverAt - (sentAt + rtt / 2)].slice(-SYNC_SAMPLES);
+        this.rtt = median(this.rtts);
+        this.offset = median(this.offsets);
     }
 
     // Used by Match
@@ -412,15 +435,17 @@ class Match {
     }
 
     private async onAck(message: Json): Promise<void> {
-        this.busy = false;
         const outcome = String(message.outcome);
         if (outcome === "correct" || outcome === "missed") {
             this.idx = Number(message.idx) + 1;
             if (outcome === "correct" && this.misbehave()) return;
         }
+        // Stay busy through the wrong-answer lock: questions topped up meanwhile must not start
+        // the next answer early, since the server shows the next question only when it ends.
         if (outcome === "wrong" || outcome === "missed") {
             await wait(Number(message.lockedUntil ?? 0) - this.bot.serverNow());
         }
+        this.busy = false;
         await this.sprintNext();
     }
 

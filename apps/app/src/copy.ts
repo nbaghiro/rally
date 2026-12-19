@@ -2,6 +2,13 @@
  * Every string the app shows, a section per screen. Plain, warm and specific, in sentence case,
  * with no em dashes. copy.test.ts checks the rules that can be checked.
  */
+/** 1st, 2nd, 3rd, 4th, 11th, 21st. */
+function ordinal(n: number): string {
+    const tens = n % 100;
+    if (tens >= 11 && tens <= 13) return `${n}th`;
+    return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
 export const copy = {
     app: {
         name: "Rally",
@@ -14,8 +21,14 @@ export const copy = {
         answer: (value: string) => `Your answer, ${value}`,
         answerEmpty: "Your answer, empty",
         opponent: { live: "Live", ghost: "Ghost", pace: "Pace" },
-        scoreboard: (you: string, yours: number, them: string, theirs: number) =>
-            `${you} ${yours}, ${them} ${theirs}`,
+        scoreboard: (
+            you: string,
+            yours: number,
+            them: string,
+            kind: "live" | "ghost" | "pace",
+            theirs: number,
+        ) =>
+            `${you} ${yours}, ${them}${kind === "live" ? "" : kind === "ghost" ? " (ghost)" : " (pace line)"} ${theirs}`,
         lane: (side: "you" | "them", count: number, total: number) =>
             `${side === "you" ? "Your" : "Their"} progress, ${count} of ${total}`,
     },
@@ -41,16 +54,373 @@ export const copy = {
         title: "Rally Pro",
         action: "Try Pro free for 7 days",
     },
-    lobby: { title: "Play" },
     daily: { title: "Daily" },
     league: { title: "League" },
     friends: { title: "Friends" },
     you: { title: "You", settings: "Settings" },
-    saveRating: { title: "Save your rating" },
-    joinRoom: { title: "Join a room" },
-    matchmaking: { title: "Finding a match" },
-    duel: { title: "Duel" },
-    results: { title: "Result" },
+    saveRating: {
+        title: "Save your rating",
+        line: "Make an account and this duel becomes your first rated Sprint game. A ghost duel counts at half weight.",
+        keepTitle: "What you keep",
+        keep: [
+            "Your first Sprint rating",
+            "Your XP and practice stats",
+            "Live opponents, friends, rooms, leagues and streaks",
+        ],
+        device: "Your results stay on this device until you save them.",
+        action: "Save your rating",
+        notNow: "Not now",
+        roomTitle: "Rooms need an account",
+        roomLine: (code: string) =>
+            `Make an account or sign in to join room ${code}. Anything you played as a guest comes with you.`,
+        accountTitle: "This needs an account",
+        accountLine:
+            "Profiles, friends, challenges and rooms are for players with an account. Anything you played as a guest comes with you.",
+        appTitle: "Rally is also in the app",
+        appScan: "Scan with your phone's camera to get Rally for iPhone or Android.",
+        appLink: "Get the app",
+        orWeb: "Or make an account here in the browser.",
+        qrLabel: "QR code for the Rally app page",
+    },
+    joinRoom: {
+        title: "Join a room",
+        line: "Type the six-character code the host shared. Codes use letters and digits, without 0, O, 1, I or L.",
+        label: "Room code",
+        placeholder: "KQ7M2P",
+        invalid: "Room codes are six letters and digits, without 0, O, 1, I or L. Please check it.",
+        join: "Join the room",
+    },
+    lobby: {
+        title: "Play",
+        ratingOf: (mode: string) => `${mode} rating`,
+        week: (week: number, tier: string) => `Week ${week} · ${tier} league`,
+        provisional: (games: number) =>
+            games < 10 ? `${games} of 10 placement games` : "Settling in after a break",
+        lastChange: (change: number) =>
+            `${change > 0 ? "+" : change < 0 ? "−" : ""}${Math.abs(change)} last duel`,
+        place: (place: number, size: number) => `${ordinal(place)} of ${size}`,
+        ordinal: (place: number) => ordinal(place),
+        modeLabel: (mode: string, rating: string) => (rating ? `${mode}, ${rating}` : mode),
+        rated: "Rated",
+        unrated: "Unrated",
+        friend: "Friend",
+        play: (mode: string) => `Play ${mode}`,
+        challengeFriend: "Challenge a friend",
+        guestLine:
+            "As a guest you play unrated ghost duels. Save your rating to play live opponents and keep your results.",
+        offline: "You're offline. Practice works offline.",
+        practice: "Practice",
+        practiceLine: "Drills and pace lines, no rating",
+        dailyTitle: (number: number) => `Daily No. ${number}`,
+        dailyState: {
+            open: "One Reach puzzle and five a day",
+            playing: "You've started today's puzzle",
+            done: "Done for today. See how friends did",
+        },
+        league: (tier: string) => `${tier} league`,
+        leagueLabel: (place: number, tier: string) => `${ordinal(place)} in the ${tier} league`,
+        leagueWeek: "This week's table",
+        streakLabel: (days: number) => `Streak, ${days} ${days === 1 ? "day" : "days"}`,
+        challenges: (count: number) =>
+            count === 1 ? "You have a challenge waiting." : `You have ${count} challenges waiting.`,
+        maintenance: (until: string | null) =>
+            until
+                ? `Rally is down for maintenance until about ${until}. Practice still works.`
+                : "Rally is down for maintenance. Practice still works.",
+        stale: (at: number) => {
+            const minutes = Math.max(1, Math.round((Date.now() - at) / 60_000));
+            return minutes < 60
+                ? `Updated ${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`
+                : `Updated ${Math.round(minutes / 60)} ${Math.round(minutes / 60) === 1 ? "hour" : "hours"} ago`;
+        },
+        loadFailed:
+            "Your ratings couldn't be loaded. Check your connection and come back to this tab.",
+        stopped: {
+            disconnected: "You lost connection, so the search stopped.",
+            background: "The search stopped while Rally was in the background.",
+        },
+    },
+    game: {
+        modes: { sprint: "Sprint", reach: "Reach", recall: "Recall" },
+        divisions: {
+            copper: "Copper",
+            bronze: "Bronze",
+            silver: "Silver",
+            gold: "Gold",
+            platinum: "Platinum",
+            diamond: "Diamond",
+        },
+        tiers: {
+            club: "Club",
+            county: "County",
+            regional: "Regional",
+            national: "National",
+            masters: "Masters",
+            champions: "Champions",
+        },
+    },
+    matchmaking: {
+        title: "Finding a match",
+        found: "Match found",
+        plateYou: (mode: string) => `You · ${mode}`,
+        plateDetail: (rating: number, provisional: boolean, division: string | null) =>
+            `${rating}${provisional ? "?" : ""}${division ? ` · ${division}` : ""}`,
+        guest: "Guest",
+        searchingNear: "Searching near you",
+        unknown: "? ? ?",
+        opponent: "Your opponent",
+        range: (low: number, high: number) => `${low} to ${high}`,
+        rangeLabel: (window: number) =>
+            window >= 350
+                ? `Rating range · ±${window}, widest`
+                : `Rating range · ±${window}, widening`,
+        vs: "VS",
+        starting: (mode: string, rated: boolean) =>
+            `${mode}, ${rated ? "rated" : "unrated"}. Starting in a moment.`,
+        ghostTitle: (name: string) => `Play ${name}'s ghost`,
+        ghostLine: (rating: number, rated: boolean) =>
+            rated
+                ? `A recorded run at ${rating}. Counts for half the rating change.`
+                : `A recorded run at ${rating}. Unrated.`,
+        paceTitle: "Race a pace line",
+        paceLine: (rating: number) =>
+            `Times drawn from players near ${rating}. Unrated, and it earns practice XP.`,
+        play: "Play",
+        cancel: "Cancel search",
+        back: "Back",
+        practise: "Practise instead",
+        limit: "Not many players are searching right now. Try a ghost or practise.",
+        cooldown: (wait: string) =>
+            `Searching is paused after several left matches. You can search again in ${wait}.`,
+        held: "Your account is under a fair-play review, so searching is paused. Ghost duels and practice still work.",
+        offline: "We couldn't reach the game server. Check your connection and try again.",
+        accountRequired: "Live opponents need an account. Save your rating to play them.",
+        inDuel: "You're still in a match. Finish it first.",
+        problem: "The search couldn't start. Please try again.",
+    },
+    duel: {
+        title: "Duel",
+        you: "You",
+        opponent: "Opponent",
+        pace: "Pace line",
+        deleted: "Deleted player",
+        unknown: "? ? ?",
+        plateYou: "You",
+        modeLine: (
+            mode: "sprint" | "reach" | "recall",
+            rated: boolean,
+            kind: "live" | "ghost" | "pace",
+        ) =>
+            `${{ sprint: "Sprint", reach: "Reach", recall: "Recall" }[mode]} · ${
+                kind === "pace"
+                    ? "Practice"
+                    : rated
+                      ? kind === "ghost"
+                          ? "Rated, half"
+                          : "Rated"
+                      : "Unrated"
+            }`,
+        resign: "Resign",
+        resignHint: "Hold for one second to resign. It counts as a loss.",
+        keepHolding: "Keep holding",
+        connecting: "Connecting",
+        reconnecting: "Reconnecting. Your keypad is paused until you're back.",
+        theyReconnect: (name: string) => `${name} is reconnecting`,
+        over: "This match has ended.",
+        roomLine: (players: number) => `${players} players`,
+        bestOf: (rounds: number) => `Best of ${rounds}`,
+        roundOf: (round: number) => `Round ${round}`,
+        cancelled:
+            "This match was cancelled because of a problem on our side. Your rating hasn't changed.",
+        backToLobby: "Back to the lobby",
+    },
+    sprint: {
+        hint: "Submits when correct",
+        firstHint: "Type the answer. It submits when it's right.",
+        locked: "Locked for 1 second",
+        answerWas: (answer: number) => `The answer was ${String(answer).replace("-", "−")}`,
+        combo: (count: number) => `${count} in a row`,
+        comboReset: "Combo reset",
+        comboNone: "No combo yet",
+        last: (question: string, answer: number, time: string) =>
+            `${question} = ${String(answer).replace("-", "−")} · ${time}`,
+        questionLabel: (question: string) => `Question, ${question}`,
+        waiting: "Next question on its way",
+    },
+    reach: {
+        waiting: "The first round starts in a moment",
+        roundLine: (round: number, bestOf: number, replay: boolean) =>
+            `Round ${round} · best of ${bestOf}${replay ? " · replay" : ""}`,
+        reachExactly: "Reach exactly",
+        exact: "Exact",
+        nowAt: (value: number, away: number) => `Now at ${value} · ${away} away`,
+        away: (name: string, away: number) => `${name}: ${away} away`,
+        theyExact: (name: string) => `${name}: exact`,
+        made: "made",
+        tileLabel: (value: number, made: boolean, used: boolean) =>
+            `${made ? "Made tile" : "Tile"} ${value}${used ? ", used" : ""}`,
+        opLabel: { "+": "Plus", "-": "Minus", "×": "Times", "÷": "Divided by" },
+        undo: "Undo",
+        reset: "Reset the round",
+        youTook: (round: number) => `You took round ${round}`,
+        theyTook: (name: string, round: number) => `${name} took round ${round}`,
+        shared: "A shared point",
+        replay: "Level on time and distance. The round is replayed with a new puzzle.",
+        solvedIn: (ms: number) => `Exact in ${(ms / 1000).toFixed(1)}s`,
+        closest: (best: number, away: number) => `Closest ${best}, ${away} away`,
+        noSteps: "No steps",
+        stepLine: (a: number, op: string, b: number, value: number) => `${a} ${op} ${b} = ${value}`,
+    },
+    recall: {
+        waiting: "The first sequence starts in a moment",
+        getReady: "Get ready",
+        roundLine: (round: number, length: number, replay: boolean) =>
+            `Round ${round} · ${length} numbers${replay ? " · replay" : ""}`,
+        watch: (count: number) => `Keep a running total of ${count} numbers`,
+        typeSum: "Type the sum. You have one try.",
+        waitingFor: (name: string) => `Waiting for ${name}`,
+        outOfTime: "Time's up for this round",
+        sequence: (numbers: string, sum: number) => `${numbers} = ${sum}`,
+        replay: "Both missed. The round is replayed at the same length.",
+        bothRight: (yours: string | null, theirs: string | null) =>
+            yours && theirs
+                ? `Both right, you in ${yours} and them in ${theirs}. Next round is one number longer.`
+                : "Both right. Next round is one number longer.",
+        youSurvived: "You got it and they didn't.",
+        theySurvived: (name: string) => `${name} got it and you didn't.`,
+        bothMissed: "Both missed this one.",
+        markersLabel: (name: string, count: number, alive: boolean) =>
+            `${name}, ${count} ${count === 1 ? "round" : "rounds"} right${alive ? "" : ", out"}`,
+    },
+    rematch: {
+        rematch: "Rematch",
+        newOpponent: "New opponent",
+        playAgain: "Play again",
+        waiting: (name: string) => `Waiting for ${name}`,
+        theyWant: (name: string) => `${name} wants a rematch`,
+        left: (name: string) => `${name} left, so a rematch isn't available.`,
+        declined: "The rematch couldn't start. Try a new opponent.",
+        unratedToday: (name: string) =>
+            `Rated rematches with ${name} are paused until tomorrow, so this one would be unrated.`,
+        hint: (seconds: number) => `Open for ${seconds} more seconds`,
+        window: "Time left to rematch",
+        seconds: (seconds: number) => `${seconds}s`,
+    },
+    results: {
+        title: "Result",
+        outcome: {
+            won: "You won",
+            lost: "You lost",
+            drew: "A draw",
+            void: "Match cancelled",
+            aborted: "Match aborted",
+        },
+        done: "Done",
+        vs: (name: string) => `vs ${name}`,
+        change: (change: number) =>
+            `${change > 0 ? "+" : change < 0 ? "−" : "±"}${Math.abs(change)}`,
+        beforeAfter: (mode: "sprint" | "reach" | "recall", before: number, after: number) =>
+            `${{ sprint: "Sprint", reach: "Reach", recall: "Recall" }[mode]} ${before} → ${after}`,
+        saving: "Saving your rating",
+        unrated: "Unrated. Your rating hasn't changed.",
+        guestLine: "Save your rating to keep this result.",
+        opponent: "Opponent",
+        expected: "Expected",
+        result: "Result",
+        deviation: "Deviation",
+        score: (score: number) => (score === 0.5 ? "½" : String(score)),
+        howLabel: "How this was calculated",
+        howTitle: "How this was calculated",
+        howYou: (rating: number, deviation: number) =>
+            `You went in at ${rating}, with a deviation of ${deviation}.`,
+        howThem: (name: string, rating: number | null, deviation: number | null) =>
+            rating === null
+                ? `${name} had no rating to compare with.`
+                : `${name} was at ${rating}${deviation === null ? "" : `, with a deviation of ${deviation}`}.`,
+        howExpected: (expected: string) =>
+            `Your expected score was ${expected}: 1 is a certain win, 0 a certain loss.`,
+        howResult: (score: number) =>
+            `Your result was ${score === 0.5 ? "½, a draw" : score === 1 ? "1, a win" : "0, a loss"}.`,
+        howChange: (change: number, before: number, after: number) =>
+            `The change is ${change > 0 ? "+" : change < 0 ? "−" : "±"}${Math.abs(change)}, and your deviation went from ${before} to ${after}.`,
+        half: "Half change: ghost duel. The recorded player's rating doesn't move.",
+        howGlicko:
+            "Rally uses Glicko-2. Your rating moves by how far the result was from what was expected, and moves more when the deviation is high, which means the system is less sure of the rating. Each rated game makes it surer, so the deviation usually falls.",
+        perQuestion: "Seconds per question",
+        chartLabel: (average: string | null, slow: number) =>
+            `Seconds per question for both players.${average ? ` Your average was ${average}.` : ""} ${slow} slow ${slow === 1 ? "question" : "questions"} marked.`,
+        q: (n: number) => `Q${n}`,
+        accuracy: "Accuracy",
+        average: "Average",
+        bestCombo: "Best combo",
+        slowest: (name: string) => `Slowest: ${name}`,
+        slowestLine: (slow: string, rest: string) =>
+            `${slow} against ${rest} for the rest of this duel`,
+        drill: "2 min drill",
+        templates: {
+            1: "two-digit + one-digit",
+            2: "two-digit + two-digit",
+            3: "two-digit + one-digit, carrying",
+            4: "two-digit + two-digit, carrying",
+            5: "three-digit + two-digit",
+            6: "three-digit + three-digit",
+            11: "two-digit − one-digit",
+            12: "two-digit − two-digit",
+            13: "two-digit − one-digit, borrowing",
+            14: "two-digit − two-digit, borrowing",
+            15: "three-digit − two-digit",
+            16: "three-digit − three-digit",
+            17: "four-digit − three-digit",
+            18: "subtraction below zero",
+            21: "times tables to 10",
+            22: "times tables to 12",
+            23: "two-digit × one-digit",
+            24: "two-digit × two-digit to 25",
+            25: "squares to 25",
+            26: "two-digit × two-digit",
+            27: "three-digit × one-digit",
+            28: "squares to 30",
+            31: "division tables to 10",
+            32: "two-digit ÷ one-digit",
+            33: "three-digit ÷ one-digit",
+            34: "four-digit ÷ one-digit",
+            35: "four-digit ÷ two-digit",
+        } as Record<number, string>,
+        rounds: "Rounds",
+        roundN: (round: number) => `Round ${round}`,
+        youTook: "You took it",
+        theyTook: (name: string) => `${name} took it`,
+        sharedRound: "Shared",
+        target: (target: number) => `Target ${target}`,
+        noSteps: "No steps",
+        bestTile: (best: number) => `Closest ${best}`,
+        missed: "Missed",
+        reached: (rounds: number) => `Reached round ${rounds}`,
+        replayed: "Replayed",
+        save: "Save your rating",
+        saveNote: "Your results stay on this device until you save them.",
+        notNow: "Not now",
+        aborted:
+            "Someone left before the first answer, so nothing counts. Your rating hasn't changed.",
+        cancelledTitle: "Match cancelled",
+        abortedTitle: "Match aborted",
+        loadFailed: "This match couldn't be loaded. Check your connection and try again.",
+        retry: "Try again",
+        xp: "XP and league points",
+        xpRated: (xp: number) => `+${xp}`,
+        xpUnrated: (xp: number) => `+${xp}, up to 50 a day from unrated duels`,
+        streak: "Streak",
+        streakLine: (days: number, today: boolean) =>
+            `${days} ${days === 1 ? "day" : "days"}${today ? ", today counts" : ""}`,
+        share: "Share result",
+        shareText: (
+            mode: "sprint" | "reach" | "recall",
+            outcome: "won" | "lost" | "drew" | "void" | "aborted",
+            score: string,
+            change: number | null,
+        ) =>
+            `${outcome === "won" ? "Won" : outcome === "lost" ? "Lost" : "Drew"} a ${{ sprint: "Sprint", reach: "Reach", recall: "Recall" }[mode]} duel on Rally, ${score}${change === null ? "" : `, ${change > 0 ? "+" : change < 0 ? "−" : "±"}${Math.abs(change)} rating`}.`,
+    },
     pace: { title: "Pace line" },
     practice: { title: "Practice" },
     drill: { title: "Drill" },
@@ -79,9 +449,83 @@ export const copy = {
         help: "Help",
         version: "Version",
         development: "Development",
+        playing: "Playing",
+        yourAccount: "Your account",
+        about: "About",
+        guest: "Playing as a guest",
+        guestDetail: "Make an account to keep your rating and play live opponents.",
+        terms: "Terms",
+        privacyPolicy: "Privacy Policy",
+        community: "Community rules",
+        fairPlay: "Fair play policy",
+        opensSite: "Opens in your browser",
+        publisher: "Rally is made by GalleoApp, Inc.",
     },
-    settingsGameplay: { title: "Gameplay and accessibility" },
-    settingsPrivacy: { title: "Privacy" },
+    settingsGameplay: {
+        title: "Gameplay and accessibility",
+        keypad: "Keypad",
+        hand: "Hand",
+        right: "Right-handed",
+        left: "Left-handed",
+        handHelp: "Left-handed puts backspace and minus on the left.",
+        order: "Number order",
+        phone: "1-2-3 on top",
+        calculator: "7-8-9 on top",
+        size: "Key size",
+        standard: "Standard",
+        large: "Large",
+        sizeHelp: "Large keys are taller, and the question and answer are bigger.",
+        preview: "Try the keypad",
+        previewHelp: "Type here to feel the layout. Nothing is scored.",
+        motion: "Reduced motion",
+        motionSystem: "Follow my phone",
+        motionOn: "On",
+        motionOff: "Off",
+        motionHelp:
+            "Removes slides, blurs, rushing lines and score flips. Duels keep their timing.",
+        motionNow: (on: boolean) => `Your phone's setting is ${on ? "on" : "off"}.`,
+        colours: "You vs them",
+        orange: "Orange",
+        blue: "Blue",
+        coloursHelp:
+            "Your side uses this colour. The other player always keeps the hatch, and every score has a name label.",
+        you: "You",
+        them: "Them",
+        feedback: "Haptics and sounds",
+        haptics: "Haptics",
+        hapticsHelp: "A light tap on each key, and a buzz on a wrong answer.",
+        sounds: "Sounds",
+        soundsHelp: "Short tones for keys, answers and results. They follow the silent switch.",
+        text: "Text size",
+        textIos:
+            "Menus follow the text size you choose in iOS Settings, under Display and Brightness. The duel screen keeps its own layout, so use large keys for bigger questions.",
+        textAndroid:
+            "Menus follow the font size you choose in Android Settings, under Display. The duel screen keeps its own layout, so use large keys for bigger questions.",
+        textWeb:
+            "Menus follow your browser's zoom. The duel screen keeps its own layout, so use large keys for bigger questions.",
+        readers: "Screen readers",
+        readersBody:
+            "Menus, your profile, history and settings work with VoiceOver and TalkBack. Timed duels are visual races and don't work with a screen reader yet. Practice has an untimed mode that reads each question aloud.",
+        practice: "Open practice",
+        saveFailed: "That setting didn't save. Please try again.",
+    },
+    settingsPrivacy: {
+        title: "Privacy",
+        challenges: "Who can challenge me",
+        everyone: "Everyone",
+        friends: "Friends",
+        nobody: "Nobody",
+        findable: "Find me by username",
+        findableHelp: "Room codes, links and QR codes still work when this is off.",
+        leaderboards: "Show me on public leaderboards",
+        leaderboardsHelp: "When this is off, you're left out of the global and country boards.",
+        analytics: "Product analytics",
+        analyticsHelp:
+            "Events such as which screens you open, used to improve Rally. Your games and ratings are recorded either way.",
+        teen: "Challenges and search stay with friends until you turn 16. Then they're yours to change.",
+        guest: "Challenges, search and leaderboards apply once you have an account.",
+        saveFailed: "That setting didn't save. Please try again.",
+    },
     blocked: { title: "Blocked players" },
     settingsNotifications: { title: "Notifications" },
     settingsAccount: {
@@ -89,9 +533,63 @@ export const copy = {
         username: "Username",
         email: "Email",
         signOutEverywhere: "Sign out on every device",
+        change: "Change",
+        cancel: "Cancel",
+        save: "Save",
+        saving: "Saving",
+        newUsername: "New username",
+        usernameHelp: "One change every 30 days. Your old name is held for 30 days.",
+        usernameNext: (date: string) => `You can change your username again on ${date}.`,
+        usernameSaved: "Your username has changed.",
+        methods: "Sign-in methods",
+        method: { email: "Email code", google: "Google", apple: "Apple" },
+        methodsHelp: "Any of these signs you in on a new device.",
+        country: "Country",
+        countryNone: "Not set",
+        countryHelp: "Used for the country leaderboard.",
+        countryUse: (name: string) => `Use ${name}`,
+        countryNext: (date: string) => `You can change your country again on ${date}.`,
+        data: "Your data",
+        session: "Sign out",
+        guestTitle: "You're playing as a guest",
+        guestBody:
+            "Your results are kept on this device. Make an account to keep your rating, play live opponents and use Rally on another device.",
+        guestAction: "Save your rating",
+        signInAction: "I have an account",
     },
-    exportData: { title: "Export my data" },
-    deleteAccount: { title: "Delete account" },
+    exportData: {
+        title: "Export my data",
+        line: "We'll email you a JSON file with your account, settings, matches, ratings, daily results, friends and purchases within 72 hours.",
+        to: (email: string) => `It goes to ${email}.`,
+        noEmail:
+            "Your account has no email address we can send to. Please ask through Help and we'll send the file another way.",
+        action: "Email my data",
+        sending: "Requesting",
+        sent: (date: string) => `Requested on ${date}. The file arrives by email within 72 hours.`,
+        unavailable: "The export couldn't be requested just now. Please try again later.",
+    },
+    deleteAccount: {
+        title: "Delete account",
+        line: "Your account is switched off as soon as you confirm, and deleted after 30 days. Signing in again before then keeps it.",
+        whatTitle: "What happens",
+        what: [
+            "Your ratings, history, streak, XP, friends and settings are deleted.",
+            "Players you've met keep their match records, with you shown as Deleted player.",
+            "Your ghost runs leave the pool, so nobody plays against them again.",
+        ],
+        subscriptionIos:
+            "Deleting your account doesn't cancel Rally Pro. Please cancel it in the App Store first.",
+        subscriptionAndroid:
+            "Deleting your account doesn't cancel Rally Pro. Please cancel it in Google Play first.",
+        manage: "Manage subscription",
+        confirmLabel: (username: string) => `Type ${username} to confirm`,
+        action: "Delete my account",
+        deleting: "Deleting",
+        failed: "Your account wasn't deleted. Please try again.",
+    },
+    links: {
+        opening: "Opening the link",
+    },
     subscription: { title: "Subscription" },
     help: { title: "Help" },
     dev: {
@@ -122,10 +620,20 @@ export const copy = {
     welcome: {
         title: "Rally",
         line: "Race a real player through the same sums.",
-        detail: "Live mental-maths duels with a rating for each mode.",
+        detail: "You both get the same questions at the same time. The first to 20 correct answers wins, and a duel takes about 90 seconds.",
         markLabel: "Rally",
         signIn: "I have an account",
-        create: "Create an account",
+        play: "Play a duel",
+        starting: "Starting your duel",
+        room: "Have a room code?",
+        fine: "Your first duel needs no account.",
+        you: "You",
+        ghost: "Ghost",
+        vs: "VS",
+        demoLabel: "You and another player race side by side.",
+        offline: "You're offline. You can practise until you're connected again.",
+        practice: "Practice",
+        failed: "We couldn't reach the game server. Check your connection and try again.",
     },
     signIn: {
         title: "Sign in",

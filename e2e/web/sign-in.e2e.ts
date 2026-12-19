@@ -55,7 +55,7 @@ async function emailSignIn(page: Page, email: string): Promise<void> {
 test("signs up and back in with an email code @s1.4", async ({ page }) => {
     const email = freshEmail("email");
     await page.goto("./");
-    await page.getByTestId("welcome-create").click();
+    await page.getByTestId("welcome-sign-in").click();
     await emailSignIn(page, email);
     await finishProfile(page);
     await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
@@ -73,7 +73,7 @@ test("refuses a wrong code and says what to do @s1.4", async ({ page }) => {
     test.skip(!STAND_INS, "The stand-in's code is known; Neon's isn't.");
     const email = freshEmail("wrong");
     await page.goto("./");
-    await page.getByTestId("welcome-create").click();
+    await page.getByTestId("welcome-sign-in").click();
     await page.getByTestId("sign-in-email").click();
     await page.getByTestId("sign-in-email-field").fill(email);
     await page.getByTestId("sign-in-send").click();
@@ -86,7 +86,7 @@ for (const provider of ["Google", "Apple"] as const) {
     test(`signs up with ${provider} by redirect @s1.4`, async ({ page }) => {
         const email = freshEmail(provider.toLowerCase());
         await page.goto("./");
-        await page.getByTestId("welcome-create").click();
+        await page.getByTestId("welcome-sign-in").click();
         await page.getByTestId(`sign-in-${provider.toLowerCase()}`).click();
         if (STAND_INS) {
             await expect(

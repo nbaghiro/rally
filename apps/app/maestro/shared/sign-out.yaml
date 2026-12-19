@@ -7,4 +7,4 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 10000 }
 - assertVisible: "@.*"
 - tapOn: { id: "account-sign-out" }
-- extendedWaitUntil: { visible: { id: "welcome-create" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { id: "welcome-sign-in" }, timeout: 20000 }

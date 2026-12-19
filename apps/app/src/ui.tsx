@@ -1304,7 +1304,13 @@ export function Scoreboard({
             style={styles.bug}
             onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
             accessible
-            accessibilityLabel={copy.kit.scoreboard(mine.name, mine.score, them.name, them.score)}
+            accessibilityLabel={copy.kit.scoreboard(
+                mine.name,
+                mine.score,
+                them.name,
+                kind,
+                them.score,
+            )}
             testID={testID}
         >
             <Stripes bands={HATCH} />

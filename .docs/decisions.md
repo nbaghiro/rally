@@ -46,6 +46,8 @@ decides otherwise.
     otherwise the web redirect with the handoff, as for Google.
 11. **Web player technology** (default, pending confirmation). The Expo web export under `/play`,
     with a small renderer over the rules package as the fallback if the bundle is too heavy.
+    Measured on 19 December (see that entry): 2.5 s to Play a duel on fast 4G, so the
+    recommendation is to keep the export and not build the fallback.
 12. **Email code wording** (default, pending confirmation). The copy follows whatever expiry and
     attempt limits Neon enforces, rather than Rally running its own codes.
 
@@ -514,3 +516,90 @@ table or a stored derived value.
 - **Push permission is never asked at launch.** `askForPush` takes the moment it's for (a
   streak reminder turned on, the first challenge sent) and asks once. Development builds without
   an EAS project register `ExponentPushToken[dev-<install id>]`, which the fakes' push sink takes.
+
+## 19 December 2026: the M4 gate
+
+Fixes and measurements from the first M4 acceptance run. None of them adds a table or a stored
+derived value.
+
+- **The lobby, profile and history routes exist.** The app already called `GET /v1/config`,
+  `/v1/lobby`, `/v1/players/me`, `/v1/history`, `/v1/matches/:id`, `/v1/pro` and
+  `POST /v1/events`, and the Worker answered 404, so a new account's lobby said its ratings
+  couldn't be loaded and matchmaking fell back to "1200?". Each now follows the contract and
+  computes its numbers on read: ratings, the "?" rule and divisions from `ratings` and `seats`,
+  the streak from `days` and `outages`, XP and the level from the activity facts, and the league
+  place from this week's group, all with the rules package. `GET /v1/players/:username` and the
+  social parts of a profile come with friends.
+- **Config lives in the audit log.** Maintenance and the minimum protocol are the newest
+  `config.maintenance` (`{ on, until, message }`) and `config.min_protocol` (`{ version }`)
+  audits on the target `config`, which the admin's Config page will write. The launch day is
+  the first scheduled puzzle's date. `GET /v1/config` is cached for 60 seconds.
+- **A guest's ghost comes at once.** A guest plays ghosts only (`product.md` 1.3), so the queue
+  never pairs a guest's ticket with a live player and offers the ghost, or a pace line when no
+  ghost is in range, on its first tick instead of at 8 seconds. A guest's rated search is
+  refused with `account_required`. Accounts still get the 8-second offer.
+- **The scoreboard says what the opponent is.** Its spoken label now ends the opponent's name
+  with "(ghost)" or "(pace line)", as the visible tag does.
+- **Bots keep a median clock and wait out the lock.** The bots control's Sprint bot sometimes
+  answered the question after a miss before the server showed it, and took its clock offset
+  from the latest pong alone. Both broke the server's elapsed-time check with
+  `protocol_violation`. The bot now stays busy through the wrong-answer lock and uses the median
+  of its last seven samples, as the app does. Two bots at 60% accuracy played three duels each
+  with no violation; the previous bot hit two in two duels.
+- **Reach and Recall results put Rematch first.** The rematch is open for 15 seconds, and their
+  round lists are long enough that Rematch sat below the fold, past the time a player (or a test)
+  takes to scroll. Their actions now come straight after the rating maths; Sprint keeps the
+  design's order, with its short timing chart above the actions.
+- **Maestro hides the development tools button.** The development build's floating Tools
+  button sat over the result's Done and the timer. `shared/open.yaml` now opens the build with
+  `__expo_disable_fab=1` and `__expo_disable_auto_launch=1`, which last for that process only.
+  Store builds don't have the button.
+- **New checks.** `05-first-duel` (first launch to a ghost duel, the result and Save your
+  rating with an email code), `06-live-bot` (rated duels against a bot in each mode with a
+  rematch and a trip to the home screen, needing `pnpm bots`; the bot answers every 2.5 s so
+  the duel is still running when the app comes back), `e2e/web/guest-duel.e2e.ts` (the
+  same first duel in the web player by keyboard only, ending signed up) and
+  `e2e/web/load.e2e.ts`. The test stack now starts with one recorded run in the beginner band
+  so the guest duel has a ghost.
+
+### First question on Android
+
+`pnpm measure:first-question` builds a release APK for `Linework_Pixel` (a release blocks plain
+HTTP, so the build briefly gets a manifest that allows it for the local Worker, then the overlay is
+removed), clears the app, launches it and taps Play a duel. Three runs on this Mac's emulator
+against the dev Worker:
+
+| Run | Launch to Play a duel | Tap to first question | First question |
+| --- | --- | --- | --- |
+| 1 | 4.8 s | 5.1 s | 9.8 s |
+| 2 | 1.4 s | 4.5 s | 5.9 s |
+| 3 | 1.6 s | 4.5 s | 6.1 s |
+
+The median is 6.1 s against the 15 s budget. Tap to question includes the guest session, the
+ghost offer on the queue's first tick and the duel's countdown. Maestro waits for the welcome
+animation to settle before it taps, which adds about 13 s that no player sees, so the script adds
+the two parts instead of reporting the run's wall time. An emulator on an M-series Mac is not a
+mid-range phone; the number to trust is a run on a real one, which hasn't happened yet. The first
+attempt, on the development build, took 37 s to the welcome screen because the development client
+loads its bundle from Metro and Maestro checks the launcher's screens on the way; that is the
+harness, not the app.
+
+### Web player first load
+
+Measured by `e2e/web/load.e2e.ts` on this Mac (Chrome, cold cache, Chrome's network and 4x CPU
+throttling) against the exported player served by the test stack's Worker:
+
+| Profile | Play a duel shown | First contentful paint | Sent |
+| --- | --- | --- | --- |
+| Fast 4G (9 Mbps, 60 ms) | 2.5 s | 2.3 s | 1,295 KB, 715 KB of it script |
+| Slow 4G (1.6 Mbps, 150 ms) | 8.3 s | 7.9 s | the same |
+
+The export is 5.9 MB on disk, of which the welcome screen loads the 1,295 KB above.
+
+**Recommendation on decision 11:** keep the Expo web export. 2.5 s to a usable welcome screen
+on fast 4G is acceptable for a first duel, and the export shares every screen, the keypad and
+the duel with the phones, where a separate renderer over the rules package would need its own
+duel screen, result screen and sign-in. The fast 4G figure is now a budget: the load test fails
+above 4 s. Slow 4G at 8 s is the weak case; the first things to try, before a second renderer,
+are splitting the sign-in and settings screens out of the first chunk and preloading the two
+fonts. Naib still needs to confirm decision 11.

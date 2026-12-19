@@ -75,6 +75,7 @@ describe("queue", () => {
                 joinedAt: 1_766_000_000_000,
                 blocked: [],
                 held: false,
+                guest: false,
                 pairs: { [FRIEND]: [1_765_990_000_000] },
             },
         };

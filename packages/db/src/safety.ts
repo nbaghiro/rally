@@ -272,3 +272,38 @@ export async function auditsFor(
         at: time(row, "at"),
     }));
 }
+
+/** Audit actions the admin's Config page writes; the newest of each is in force. */
+export const CONFIG_ACTIONS = ["config.maintenance", "config.min_protocol"] as const;
+
+export type LiveConfig = {
+    maintenance: { until: string | null; message: string | null } | null;
+    minProtocol: number | null;
+};
+
+/**
+ * Maintenance and the minimum protocol, from the newest config audit of each kind. Maintenance
+ * data is `{ on, until, message }`; the minimum protocol's is `{ version }`.
+ */
+export async function liveConfig(db: Driver): Promise<LiveConfig> {
+    const { rows } = await db.query({
+        text: `select distinct on (action) action, data from audits
+            where target = 'config' and action = any($1::text[])
+            order by action, at desc`,
+        values: [CONFIG_ACTIONS],
+    });
+    const config: LiveConfig = { maintenance: null, minProtocol: null };
+    for (const row of rows) {
+        const data = (row.data ?? {}) as Record<string, unknown>;
+        if (row.action === "config.maintenance" && data.on === true) {
+            config.maintenance = {
+                until: typeof data.until === "string" ? data.until : null,
+                message: typeof data.message === "string" ? data.message : null,
+            };
+        }
+        if (row.action === "config.min_protocol" && typeof data.version === "number") {
+            config.minProtocol = data.version;
+        }
+    }
+    return config;
+}

@@ -6,7 +6,7 @@ tags: [s1.4]
 ---
 - evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "google-" + maestro.platform + "-" + Date.now() + "@")}
 - runFlow: shared/open.yaml
-- tapOn: { id: "welcome-create" }
+- tapOn: { id: "welcome-sign-in" }
 - tapOn: { id: "sign-in-google" }
 - runFlow:
     { file: shared/browser-sign-in.yaml, env: { PROVIDER: "Google", EMAIL: "${output.email}" } }

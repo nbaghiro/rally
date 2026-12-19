@@ -297,6 +297,7 @@ export class Player extends DurableObject<Env> {
             }
             state.activeMatch = null;
         }
+        if (rated && state.guest) return this.error("account_required");
         if (state.searching) await this.stopSearch(state, "cancelled", false);
         const db = database(this.env);
         const at = now();
@@ -337,6 +338,7 @@ export class Player extends DurableObject<Env> {
             joinedAt: at,
             blocked: blocked.slice(0, 10_000),
             held: stand?.held ?? false,
+            guest: state.guest,
             pairs: Object.fromEntries(
                 Object.entries(pairs).map(([id, times]) => [id, times.map((t) => Date.parse(t))]),
             ),
@@ -518,6 +520,14 @@ export class Player extends DurableObject<Env> {
         if (!state) return;
         this.expire(state, now());
         this.save();
+    }
+
+    /** Challenges waiting for this player's answer, for the lobby. */
+    async pendingChallenges(): Promise<number> {
+        const state = this.load();
+        if (!state) return 0;
+        const at = now();
+        return state.incoming.filter((c) => c.expiresAt > at).length;
     }
 
     /** For tests and the admin: the object's state. */

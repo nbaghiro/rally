@@ -125,20 +125,29 @@ export async function playFor(db: Driver, playerId: string, date: string): Promi
 
 // A play is solved when its last step lands on the target. Paths are checked by the rules when
 // they're written, so the last step's value is all SQL needs.
+/** SQL for whether a play's path (a jsonb array of steps) ends on the puzzle's target. */
+export function solvedSql(path: string, target: string): string {
+    const step = `(${path} -> -1)`;
+    return `(${step} is not null and ${target} = case ${step} ->> 'op'
+        when '+' then (${step} ->> 'a')::integer + (${step} ->> 'b')::integer
+        when '-' then (${step} ->> 'a')::integer - (${step} ->> 'b')::integer
+        when '×' then (${step} ->> 'a')::integer * (${step} ->> 'b')::integer
+        when '÷' then (${step} ->> 'a')::integer / nullif((${step} ->> 'b')::integer, 0)
+    end)`;
+}
+
 const SOLVED = `
-    with last as (
-        select pl.player_id, pl.day, pl.opened_at, pl.closed_at,
-            jsonb_array_length(pl.path) as steps, pl.path -> -1 as step
-        from plays pl where pl.day = $1 and pl.closed_at is not null
-    )
-    select l.player_id, l.steps, extract(epoch from l.closed_at - l.opened_at) * 1000 as ms
-    from last l join puzzles z on z.day = l.day
-    where l.step is not null and z.target = case l.step ->> 'op'
-        when '+' then (l.step ->> 'a')::integer + (l.step ->> 'b')::integer
-        when '-' then (l.step ->> 'a')::integer - (l.step ->> 'b')::integer
-        when '×' then (l.step ->> 'a')::integer * (l.step ->> 'b')::integer
-        when '÷' then (l.step ->> 'a')::integer / nullif((l.step ->> 'b')::integer, 0)
-    end`;
+    select pl.player_id, jsonb_array_length(pl.path) as steps,
+        extract(epoch from pl.closed_at - pl.opened_at) * 1000 as ms
+    from plays pl join puzzles z on z.day = pl.day
+    where pl.day = $1 and pl.closed_at is not null and ${solvedSql("pl.path", "z.target")}`;
+
+/** The first scheduled puzzle's date: daily number 1. Null before any puzzle is scheduled. */
+export async function firstDay(db: Driver): Promise<string | null> {
+    const { rows } = await db.query({ text: "select min(day)::text as day from puzzles" });
+    const row = rows[0];
+    return row && row.day !== null ? day(row, "day") : null;
+}
 
 /**
  * The share of the day's solvers the player did at least as well as, from 0 to 100, ranking

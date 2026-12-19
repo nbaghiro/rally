@@ -1,14 +1,15 @@
 // `pnpm stack`: the test stack the e2e suites run against, apart from the dev servers and their
-// data. A fresh migrated database on the Docker Postgres server (dropped on exit), the fakes on
-// 19509 and the Worker with its objects on 19501 (inspector 19510), stand-ins on, object storage
-// under .tmp/stack. Mailpit is the dev one on 9506; every suite uses its own addresses. The Worker
+// data. A fresh migrated database on the Docker Postgres server (dropped on exit) with one
+// beginner-band ghost, the fakes on 19509 and the Worker with its objects on 19501 (inspector
+// 19510), stand-ins on, object storage under .tmp/stack. Mailpit is the dev one on 9506; every suite uses its own addresses. The Worker
 // serves whatever `pnpm build:assets` put in apps/worker/public, the web player included.
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
-import { testDatabase } from "@rally/db/fixtures";
+import { addPlayer, addRatedGames, testDatabase } from "@rally/db/fixtures";
+import { refreshGhosts } from "@rally/db/ghosts";
 
 export const STACK = { worker: 19501, inspector: 19510, fakes: 19509 } as const;
 
@@ -46,6 +47,14 @@ export async function startStack(log: (line: string) => void = () => undefined):
     }
     process.env.TEST_DATABASE_URL ??= "postgres://rally:rally@localhost:9502/rally_test";
     const database = await testDatabase(1);
+    // A recorded run in the beginner band, so a guest's first duel has a ghost to race.
+    const ghost = await addPlayer(database.db, "first_ghost");
+    await addRatedGames(database.db, ghost, {
+        count: 12,
+        rating: 1150,
+        times: [1500, 1700, 1600, 1800, 1650, 1550, 1750, 1600, 1700, 1650],
+    });
+    await database.db.query(refreshGhosts);
     await database.db.close();
     rmSync(STATE, { recursive: true, force: true });
     mkdirSync(STATE, { recursive: true });

@@ -256,6 +256,16 @@ export async function history(
     return rows.map(historyRow);
 }
 
+/** Matches the player finished, aborts and voids left out, for the profile's duel count. */
+export async function duelCount(db: Driver, playerId: string): Promise<number> {
+    const { rows } = await db.query({
+        text: `select count(*)::integer as n from seats s join matches m on m.id = s.match_id
+            where s.player_id = $1 and m.ending not in ('void', 'abort')`,
+        values: [playerId],
+    });
+    return rows[0] ? num(rows[0], "n") : 0;
+}
+
 export type SeatRecord = Omit<SeatFact, "answers" | "ghost"> & {
     username: string | null;
     /** For a ghost seat, the recorded player. */

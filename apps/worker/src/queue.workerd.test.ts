@@ -1,4 +1,4 @@
-import { runDurableObjectAlarm } from "cloudflare:test";
+import { SELF, runDurableObjectAlarm } from "cloudflare:test";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { QueueTicket } from "@rally/contract/queue";
@@ -25,6 +25,7 @@ async function ticket(
         joinedAt: await serverNow(),
         blocked: [],
         held: false,
+        guest: false,
         pairs: {},
         ...extra,
     };
@@ -108,6 +109,35 @@ describe("Queue", () => {
         const matched = await live.next("matched");
         const match = String(matched.matchId);
         expect(await activeMatch(player.playerId)).toBe(match);
+        live.close();
+    });
+
+    it("offers a guest a ghost on the first tick and never pairs a guest with a live player", async () => {
+        const guest = (await (
+            await SELF.fetch("http://localhost:9501/v1/auth/guest", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: "{}",
+            })
+        ).json()) as { jwt: string; playerId: string };
+        const other = await ticket(1200, "sprint", false);
+        const queue = env.QUEUE.getByName("sprint:unrated");
+        await queue.call({ type: "join", ticket: other });
+        const live = await Client.open("/v1/live", guest.jwt);
+        await live.next("hello");
+        live.send({ type: "search", mode: "sprint", rated: true });
+        expect((await live.next("error")).code).toBe("account_required");
+        live.send({ type: "search", mode: "sprint", rated: false });
+        await live.next("searching");
+        expect((await tick("sprint:unrated")).sort()).toEqual(
+            [other.playerId, guest.playerId].sort(),
+        );
+        const offer = await live.next("ghostOffer");
+        expect((offer.ghost as { ghost: boolean }).ghost).toBe(true);
+        live.send({ type: "acceptGhost", offer: String(offer.offer) });
+        await live.next("matched");
+        expect(await activeMatch(other.playerId)).toBeNull();
+        await queue.call({ type: "leave", playerId: other.playerId });
         live.close();
     });
 });

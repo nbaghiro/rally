@@ -1,5 +1,6 @@
 // The facts progress is computed from: streak days, outages, practice drills and the activities
 // XP and league points come from. The rules package turns these into streaks, XP and levels.
+import { solvedSql } from "./daily.ts";
 import type { Driver, Statement } from "./driver.ts";
 import type { Mode } from "./matches.ts";
 import { bool, day, maybeNum, maybeText, num, text, time } from "./rows.ts";
@@ -69,7 +70,7 @@ export type ActivityFact =
           ghost: boolean;
       }
     | { kind: "unrated"; playerId: string; at: string }
-    | { kind: "daily"; playerId: string; at: string; day: string }
+    | { kind: "daily"; playerId: string; at: string; day: string; solved: boolean }
     | { kind: "five"; playerId: string; at: string; day: string; five: (number | null)[] }
     | { kind: "drill"; playerId: string; at: string };
 
@@ -86,7 +87,7 @@ export async function activities(
             )
             select 'duel' as source, s.player_id, m.ended_at as at, m.rated, s.result::float8 as result,
                 o.player_id as opponent_id, (o.ghost_match is not null) as ghost,
-                null::text as day, null::integer[] as five
+                null::text as day, null::integer[] as five, null::boolean as solved
             from window_ w, seats s
             join matches m on m.id = s.match_id
             left join lateral (
@@ -97,12 +98,14 @@ export async function activities(
                 and m.ending not in ('void', 'abort')
                 and m.ended_at >= w.starts and m.ended_at < w.ends
             union all
-            select 'daily', p.player_id, p.closed_at, null, null, null, null, p.day::text, p.five
+            select 'daily', p.player_id, p.closed_at, null, null, null, null, p.day::text, p.five,
+                coalesce(${solvedSql("p.path", "z.target")}, false)
             from window_ w, plays p
+            left join puzzles z on z.day = p.day
             where p.player_id = any($1::uuid[]) and p.closed_at is not null
                 and p.closed_at >= w.starts and p.closed_at < w.ends
             union all
-            select 'drill', d.player_id, d.started_at, null, null, null, null, null, null
+            select 'drill', d.player_id, d.started_at, null, null, null, null, null, null, null
             from window_ w, drills d
             where d.player_id = any($1::uuid[])
                 and d.started_at >= w.starts and d.started_at < w.ends
@@ -129,7 +132,7 @@ export async function activities(
             }
         } else if (source === "daily") {
             const date = day(row, "day");
-            facts.push({ kind: "daily", playerId, at, day: date });
+            facts.push({ kind: "daily", playerId, at, day: date, solved: bool(row, "solved") });
             if (row.five !== null) {
                 const five = (row.five as unknown[]).map((v) =>
                     v === null ? null : num({ v }, "v"),

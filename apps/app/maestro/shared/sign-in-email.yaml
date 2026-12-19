@@ -1,0 +1,14 @@
+# Signs in a new account with an email code from the screen in front (the sign-in methods), then
+# the age gate and a username, ending in the lobby. EMAIL is the address.
+appId: ${APP_ID}
+---
+- extendedWaitUntil: { visible: { id: "sign-in-email" }, timeout: 20000 }
+- tapOn: { id: "sign-in-email" }
+- tapOn: { id: "sign-in-email-field" }
+- inputText: ${EMAIL}
+- tapOn: { id: "sign-in-send" }
+- extendedWaitUntil: { visible: { id: "sign-in-code" }, timeout: 20000 }
+- runFlow: { file: email-code.yaml, env: { EMAIL: "${EMAIL}" } }
+- tapOn: { id: "sign-in-code" }
+- inputText: ${output.code}
+- runFlow: { file: profile.yaml, env: { SHOT: "${SHOT}" } }

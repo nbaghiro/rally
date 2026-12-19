@@ -2,7 +2,9 @@
 // 500 ms: it pairs tickets whose widening windows contain each other (closest rating, then
 // longest wait, then the same region), keeps blocked pairs, pairs over the rated limit and
 // held players apart, offers a ghost at 8 seconds, a pace line at 30 seconds when no ghost is
-// in range, and stops a search at 90 seconds. Empty, it sleeps and costs nothing.
+// in range, and stops a search at 90 seconds. A guest plays ghosts only, so a guest's ticket is
+// never paired and gets its ghost, or a pace line, on the first tick. Empty, it sleeps and costs
+// nothing.
 import { DurableObject } from "cloudflare:workers";
 
 import { QueueCall, type QueueTicket } from "@rally/contract/queue";
@@ -138,6 +140,7 @@ export class Queue extends DurableObject<Env> {
     private async pair(at: number): Promise<void> {
         const groups = new Map<boolean, Entry[]>();
         for (const entry of this.load()) {
+            if (entry.guest) continue;
             groups.set(entry.rated, [...(groups.get(entry.rated) ?? []), entry]);
         }
         for (const [rated, entries] of groups) {
@@ -195,10 +198,10 @@ export class Queue extends DurableObject<Env> {
         for (const entry of [...this.load()]) {
             const waited = (at - entry.joinedAt) / 1000;
             const due =
-                (entry.looked === 0 && waited >= GHOST_OFFER_SECONDS) ||
+                (entry.looked === 0 && (entry.guest || waited >= GHOST_OFFER_SECONDS)) ||
                 (entry.looked === 1 && !entry.offer && waited >= PACE_OFFER_SECONDS);
             if (!due) continue;
-            entry.looked++;
+            entry.looked = entry.guest ? 2 : entry.looked + 1;
             const ghost = await pickGhost(database(this.env), {
                 mode: entry.mode,
                 rating: entry.rating,

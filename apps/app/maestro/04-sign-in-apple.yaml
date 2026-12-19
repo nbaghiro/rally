@@ -6,7 +6,7 @@ tags: [s1.4]
 ---
 - evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "apple-" + maestro.platform + "-" + Date.now() + "@")}
 - runFlow: shared/open.yaml
-- tapOn: { id: "welcome-create" }
+- tapOn: { id: "welcome-sign-in" }
 - extendedWaitUntil: { visible: { id: "sign-in-google" }, timeout: 10000 }
 - runFlow:
     when: { platform: Android }

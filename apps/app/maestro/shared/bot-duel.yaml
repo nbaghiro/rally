@@ -1,0 +1,37 @@
+# A live rated duel in MODE against a bot from the bots control, at the player's own rating: the
+# duel, Home and back mid-duel with no reconnect notice left, the result, a rematch and its result.
+appId: ${APP_ID}
+---
+- tapOn: { id: "lobby-mode-${MODE}" }
+- extendedWaitUntil: { visible: { id: "lobby-rating", text: "[0-9]+.*" }, timeout: 20000 }
+- copyTextFrom: { id: "lobby-rating" }
+- runScript: { file: queue-bot.js, env: { MODE: "${MODE}", RATING: "${maestro.copiedText}" } }
+- tapOn: { id: "lobby-play" }
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 60000 }
+- assertNotVisible: { id: "duel-scoreboard", text: ".*\\((ghost|pace line)\\).*" }
+- extendedWaitUntil: { notVisible: { id: "duel-countdown" }, timeout: 20000, optional: true }
+- takeScreenshot: bot-${MODE}-duel
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 4000 }
+- launchApp: { stopApp: false }
+- extendedWaitUntil: { visible: { id: "duel-screen|results-screen" }, timeout: 20000 }
+- extendedWaitUntil: { notVisible: { id: "duel-reconnecting" }, timeout: 20000 }
+- takeScreenshot: bot-${MODE}-back
+- extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 300000 }
+- takeScreenshot: bot-${MODE}-result
+# The rematch is open for 15 seconds, below a long Reach or Recall result, and the countdown
+# keeps the screen moving, so scroll quickly and tap without waiting for it to settle.
+- scrollUntilVisible:
+    element: { id: "results-rematch" }
+    speed: 100
+    visibilityPercentage: 50
+    timeout: 10000
+    optional: true
+- tapOn: { id: "results-rematch", waitToSettleTimeoutMs: 500 }
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 300000 }
+- takeScreenshot: bot-${MODE}-rematch-result
+- scrollUntilVisible:
+    { element: { id: "results-done" }, timeout: 15000, direction: DOWN, optional: true }
+- tapOn: { id: "results-done" }
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }

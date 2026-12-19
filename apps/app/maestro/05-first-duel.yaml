@@ -1,0 +1,34 @@
+# First launch to a ghost duel with no account, the result, and Save your rating: an email code,
+# the age gate and a username. The lobby then shows the first duel as the Sprint rating, and no
+# notification permission is asked for on the way.
+appId: ${APP_ID}
+name: 05-first-duel
+tags: [s1.3, s1.4, s2.8]
+---
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "first-" + maestro.platform + "-" + Date.now() + "@")}
+- runFlow: shared/open.yaml
+- tapOn: { id: "welcome-play" }
+- extendedWaitUntil: { visible: { id: "sprint-question" }, timeout: 45000 }
+- assertVisible: { id: "duel-scoreboard", text: ".*\\(ghost\\).*" }
+- assertNotVisible: ".*send you notifications.*"
+- takeScreenshot: first-question
+- repeat:
+    while: { notVisible: { id: "results-screen" } }
+    times: 60
+    commands:
+      - runFlow:
+          when: { visible: { id: "sprint-question" } }
+          file: shared/answer.yaml
+- extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 60000 }
+- takeScreenshot: first-result
+- assertNotVisible: ".*send you notifications.*"
+- scrollUntilVisible: { element: { id: "results-save" }, timeout: 10000, optional: true }
+- tapOn: { id: "results-save" }
+- extendedWaitUntil: { visible: { id: "save-rating-save" }, timeout: 20000 }
+- tapOn: { id: "save-rating-save" }
+- runFlow: { file: shared/sign-in-email.yaml, env: { EMAIL: "${output.email}", SHOT: "first" } }
+- tapOn: { id: "lobby-mode-sprint" }
+- extendedWaitUntil: { visible: { id: "lobby-rating", text: "[0-9]+\\??" }, timeout: 20000 }
+- assertNotVisible: "Your ratings couldn't be loaded.*"
+- assertNotVisible: ".*send you notifications.*"
+- takeScreenshot: first-lobby

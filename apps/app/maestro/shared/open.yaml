@@ -3,7 +3,7 @@
 appId: ${APP_ID}
 ---
 - launchApp: { clearState: true, stopApp: true }
-- openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1
+- openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
 # iOS asks before a link opens the app; the question can take a moment to show.
 - runFlow:
     when: { platform: iOS }
@@ -20,7 +20,7 @@ appId: ${APP_ID}
 - runFlow:
     when: { visible: "DEVELOPMENT SERVERS|Development servers" }
     commands:
-      - openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1
+      - openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
       - extendedWaitUntil:
           notVisible: "DEVELOPMENT SERVERS|Development servers"
           timeout: 8000
@@ -36,7 +36,7 @@ appId: ${APP_ID}
       - tapOn: "Connect"
 # The development build can open its developer menu over the app on a first launch.
 - extendedWaitUntil:
-    visible: { id: "(welcome-create|lobby-screen|sign-up-sign-out)" }
+    visible: { id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen)" }
     timeout: 60000
     optional: true
 - runFlow:
@@ -49,13 +49,34 @@ appId: ${APP_ID}
           commands:
             - back
 - extendedWaitUntil:
-    visible: { id: "(welcome-create|lobby-screen|sign-up-sign-out)" }
+    visible: { id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen)" }
     timeout: 60000
+# A duel left running by an earlier run reopens on launch; let it finish and leave its result.
+- runFlow:
+    when: { visible: { id: "duel-screen" } }
+    commands:
+      - extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 120000 }
+- runFlow:
+    when: { visible: { id: "results-screen" } }
+    commands:
+      - tapOn: { id: "results-done" }
+      - extendedWaitUntil:
+          visible: { id: "(welcome-sign-in|lobby-screen)" }
+          timeout: 20000
 - runFlow:
     when: { visible: { id: "sign-up-sign-out" } }
     commands:
       - tapOn: { id: "sign-up-sign-out" }
-      - extendedWaitUntil: { visible: { id: "welcome-create" }, timeout: 20000 }
+      - extendedWaitUntil: { visible: { id: "welcome-sign-in" }, timeout: 20000 }
+# A guest or an account from an earlier run opens on the lobby. The development link signs out
+# without touching the guest kept in the keychain, which reopens on the welcome screen.
 - runFlow:
     when: { visible: { id: "lobby-screen" } }
-    commands: [{ runFlow: sign-out.yaml }]
+    commands:
+      - openLink: rally:///dev?as=out&open=/
+      - runFlow:
+          when: { platform: iOS }
+          commands:
+            - tapOn: { text: "Open", optional: true }
+      - extendedWaitUntil: { visible: { id: "welcome-sign-in" }, timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 3000 }

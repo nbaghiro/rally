@@ -2,22 +2,30 @@ import { Hono, type Context } from "hono";
 import type { z } from "zod";
 
 import type { GuestSession, GuestStart } from "@rally/contract/auth";
+import type { ServerConfig } from "@rally/contract/config";
 import type { Health } from "@rally/contract/health";
 import { ROOM_ALPHABET, RoomCode } from "@rally/contract/primitives";
-import { PROTOCOL } from "@rally/contract/protocol";
+import { PROTOCOL, PROTOCOL_VERSION } from "@rally/contract/protocol";
+import type { ProView } from "@rally/contract/purchases";
 import type { RouteKey } from "@rally/contract/routes";
 import { ROOM_SIZE_FREE, ROOM_SIZE_PRO, type RoomCreate } from "@rally/contract/room";
 import { proFor } from "@rally/db/money";
+import { firstDay } from "@rally/db/daily";
 import { createGuest, isGuest, playerById } from "@rally/db/players";
+import { liveConfig } from "@rally/db/safety";
+import { utcDate } from "@rally/rules/calendar";
 
 import { ApiError, INTERNAL, errorResponse, identify, parsed, type App } from "./api.ts";
 import { signGuest, tokenFrom, verifyToken } from "./auth.ts";
-import { now } from "./clock.ts";
+import { iso, now } from "./clock.ts";
 import { readConfig } from "./config.ts";
 import { database } from "./database.ts";
 import { account, finishDeletions } from "./account.ts";
 import { dev } from "./dev.ts";
 import { devices } from "./devices.ts";
+import { events } from "./events.ts";
+import { matches } from "./history.ts";
+import { profile } from "./profile.ts";
 import type { Env } from "./env.ts";
 import { STAND_IN_PATH, standInNeon } from "./fakes.ts";
 import { jobFor, runJob } from "./jobs.ts";
@@ -58,6 +66,33 @@ app.use("/v1/*", async (c, next) => {
 app.get("/v1/health", (c) => {
     const { standIns } = readConfig(c.env);
     return c.json<Health>({ ok: true, service: "rally", protocol: PROTOCOL, standIns });
+});
+
+// Cached for a minute, so maintenance set in the admin reaches every client within that time.
+app.get("/v1/config", async (c) => {
+    const db = database(c.env);
+    const [live, launch] = await Promise.all([liveConfig(db), firstDay(db)]);
+    const at = now();
+    c.header("cache-control", "public, max-age=60");
+    return c.json<ServerConfig>({
+        minProtocol: Math.max(1, live.minProtocol ?? PROTOCOL_VERSION),
+        maintenance: live.maintenance,
+        launchDay: launch ?? utcDate(at),
+        now: iso(at),
+    });
+});
+
+app.get("/v1/pro", async (c) => {
+    const me = await identify(c, "GET /v1/pro");
+    const pro = await proFor(database(c.env), me.playerId);
+    return c.json<ProView>({
+        pro: pro.pro,
+        status: pro.status,
+        product: pro.product,
+        expiresAt: pro.expiresAt,
+        renews: pro.pro && (pro.status === "active" || pro.status === "trial"),
+        trialAvailable: pro.trialAvailable,
+    });
 });
 
 app.post("/v1/auth/guest", async (c) => {
@@ -141,6 +176,9 @@ app.get("/v1/rooms/:code", (c) => {
 app.route("/", signin);
 app.route("/", account);
 app.route("/", devices);
+app.route("/", profile);
+app.route("/", matches);
+app.route("/", events);
 app.route("/v1/dev", dev);
 
 app.all("/v1/*", () => errorResponse("not_found", "No such route."));

@@ -6,6 +6,7 @@ tags: [s1.3]
 - runFlow: shared/open.yaml
 - assertVisible: "RALLY"
 - assertVisible: "Race a real player through the same sums."
-- assertVisible: { id: "welcome-create" }
+- assertVisible: { id: "welcome-play" }
 - assertVisible: { id: "welcome-sign-in" }
+- assertVisible: { id: "welcome-room" }
 - takeScreenshot: welcome

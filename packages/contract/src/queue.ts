@@ -96,6 +96,8 @@ export const QueueTicket = z.object({
     blocked: z.array(PlayerId).max(10_000),
     /** On a fair-play hold: paired only with other held players and ghosts. */
     held: z.boolean(),
+    /** A guest plays ghosts only (product.md 1.3), so the ghost is offered at once. */
+    guest: z.boolean(),
     /** Start times of rated games in the last 24 hours, by opponent, for the pair limit. */
     pairs: z.record(PlayerId, z.array(EpochMs)),
 });

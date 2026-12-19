@@ -6,6 +6,7 @@ import { COLOR, FONT } from "@rally/brand/tokens";
 import { bornValid } from "@rally/rules/age";
 import { usernameProblem } from "@rally/rules/usernames";
 
+import { track } from "./analytics.ts";
 import { ApiError } from "./api.ts";
 import { copy } from "./copy.ts";
 import { goHome } from "./go-home.ts";
@@ -139,7 +140,13 @@ export function SignUp() {
         setBusy(true);
         setProblem(null);
         signUp(born, username.trim())
-            .then(() => goHome(router))
+            .then((done) => {
+                track("account_created", {
+                    method: done.me.methods[0] ?? null,
+                    merged: done.merged,
+                });
+                goHome(router);
+            })
             .catch((error: unknown) => {
                 setBusy(false);
                 if (error instanceof ApiError && error.code === "age_blocked") {

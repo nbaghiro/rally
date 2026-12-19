@@ -55,6 +55,14 @@ curl -sf http://localhost:9501/v1/health | grep -q '"ok":true' || {
     exit 1
 }
 
+# The live duel flow plays bots from the bots control.
+if [ "$FLOWS_GIVEN" = 0 ] || echo "$*" | grep -q "06-live-bot"; then
+    curl -sf http://localhost:9511/bots >/dev/null || {
+        echo "The bots control isn't running on 9511. Start it with pnpm bots." >&2
+        exit 1
+    }
+fi
+
 # One Maestro run per machine. Matches Maestro's JVM only; the brackets stop it matching a shell
 # that quotes this pattern.
 while pgrep -f "[m]aestro\.cli\.AppKt .*test" >/dev/null; do
