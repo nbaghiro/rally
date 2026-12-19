@@ -11,7 +11,15 @@ import { modeFacts, type ModeFacts } from "@rally/db/ratings";
 import { addDays, localDate, utcDate } from "@rally/rules/calendar";
 import { DIVISION_FLOORS, nextDivision, shownDivision } from "@rally/rules/divisions";
 import { START, displayedDeviation } from "@rally/rules/glicko";
-import { bandOffset, standing, table, weekEnds, weekOf, weekStarts } from "@rally/rules/leagues";
+import {
+    bandOffset,
+    standing,
+    table,
+    weekEnds,
+    weekOf,
+    weekStarts,
+    type Row,
+} from "@rally/rules/leagues";
 import { MODES } from "@rally/rules/modes";
 import { isProvisional, overallRating, type Overall } from "@rally/rules/ratings";
 import { streak } from "@rally/rules/streaks";
@@ -83,14 +91,13 @@ export function overallOf(modes: readonly ModeStats[]): Overall | null {
     );
 }
 
-/** The streak with its last 30 local dates, in the player's timezone. */
-export async function streakFor(
-    db: Driver,
-    playerId: string,
+/** The streak with its last 30 local dates, from a player's days and the outages. */
+export function streakView(
+    days: readonly string[],
+    down: readonly { startsAt: string; endsAt: string }[],
     timezone: string,
     at: number,
-): Promise<StreakView> {
-    const [days, down] = await Promise.all([daysFor(db, playerId), outages(db)]);
+): StreakView {
     const today = localDate(at, timezone);
     const result = streak({
         days: days.map((day) => ({ day })),
@@ -115,6 +122,17 @@ export async function streakFor(
         playedToday: result.playedToday,
         days: calendar,
     };
+}
+
+/** The streak with its last 30 local dates, in the player's timezone. */
+export async function streakFor(
+    db: Driver,
+    playerId: string,
+    timezone: string,
+    at: number,
+): Promise<StreakView> {
+    const [days, down] = await Promise.all([daysFor(db, playerId), outages(db)]);
+    return streakView(days, down, timezone, at);
 }
 
 /** A stored activity as the XP rules take it, dated by `dayOf`. */
@@ -167,24 +185,26 @@ export async function levelFor(
     };
 }
 
-/** This week's league tier and place, or null when the player isn't in this week's group. */
-export async function leagueSpot(
+export type LeagueGroup = { leagueId: string; week: string; tier: number; band: number };
+
+/**
+ * A group's table from its members' XP in the week (league points), with each member's username
+ * and stored move. Activities from the day before count toward the 24-hour pair limit only.
+ */
+export async function tableOf(
     db: Driver,
-    playerId: string,
-    at: number,
-): Promise<{ tier: number; place: number } | null> {
-    const [current] = await memberships(db, playerId, 1);
-    if (!current || current.week !== weekOf(at, current.band)) return null;
-    const members = await groupMembers(db, current.leagueId);
-    const starts = weekStarts(current.week, current.band);
-    // A day before the week, so the 24-hour pair limit sees games just before it.
+    group: LeagueGroup,
+): Promise<(Row & { username: string | null; stored: number | null })[]> {
+    const members = await groupMembers(db, group.leagueId);
+    if (members.length === 0) return [];
+    const starts = weekStarts(group.week, group.band);
     const facts = await activities(
         db,
         members.map((m) => m.playerId),
         iso(starts - 86_400_000),
-        iso(weekEnds(current.week, current.band)),
+        iso(weekEnds(group.week, group.band)),
     );
-    const offset = bandOffset(current.band);
+    const offset = bandOffset(group.band);
     const rows = table(
         members.map((member) =>
             standing(
@@ -194,12 +214,27 @@ export async function leagueSpot(
                         .filter((f) => f.playerId === member.playerId)
                         .map((f) => activityOf(f, (t) => utcDate(t + offset))),
                 ),
-                current.week,
-                current.band,
+                group.week,
+                group.band,
             ),
         ),
-        current.tier,
+        group.tier,
     );
+    return rows.map((row) => {
+        const member = members.find((m) => m.playerId === row.playerId);
+        return { ...row, username: member?.username ?? null, stored: member?.move ?? null };
+    });
+}
+
+/** This week's league tier and place, or null when the player isn't in this week's group. */
+export async function leagueSpot(
+    db: Driver,
+    playerId: string,
+    at: number,
+): Promise<{ tier: number; place: number } | null> {
+    const [current] = await memberships(db, playerId, 1);
+    if (!current || current.week !== weekOf(at, current.band)) return null;
+    const rows = await tableOf(db, current);
     const mine = rows.find((r) => r.playerId === playerId);
     return mine ? { tier: current.tier, place: mine.place } : null;
 }

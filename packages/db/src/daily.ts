@@ -1,6 +1,6 @@
 // The daily puzzle: the schedule, each player's one attempt, and the percentile among solvers.
 import type { Driver, Statement } from "./driver.ts";
-import { day, json, maybeTime, num, numbers, text, time, type Row } from "./rows.ts";
+import { day, json, maybeText, maybeTime, num, numbers, text, time, type Row } from "./rows.ts";
 
 export type Puzzle = { day: string; tiles: number[]; target: number; generator: number };
 
@@ -168,4 +168,32 @@ export async function dailyPercentile(
     });
     const row = rows[0];
     return row && row.percentile !== null ? num(row, "percentile") : null;
+}
+
+/** The day's finished attempts by the player's accepted friends, for the daily's friends list. */
+export async function friendsPlays(
+    db: Driver,
+    playerId: string,
+    date: string,
+): Promise<(Play & { username: string | null })[]> {
+    const { rows } = await db.query({
+        text: `select pl.player_id, p.username::text as username, pl.day::text as day, pl.opened_at,
+                pl.closed_at, pl.path, pl.five
+            from friends f
+            join plays pl on pl.player_id = case when f.a = $1 then f.b else f.a end
+            join players p on p.id = pl.player_id and p.deleted_at is null
+            where (f.a = $1 or f.b = $1) and f.accepted_at is not null
+                and pl.day = $2 and pl.closed_at is not null
+            order by pl.closed_at`,
+        values: [playerId, date],
+    });
+    return rows.map((row) => ({
+        playerId: text(row, "player_id"),
+        username: maybeText(row, "username"),
+        day: day(row, "day"),
+        openedAt: time(row, "opened_at"),
+        closedAt: maybeTime(row, "closed_at"),
+        path: json<Play["path"]>(row, "path"),
+        five: row.five === null ? [] : numbers(row, "five"),
+    }));
 }

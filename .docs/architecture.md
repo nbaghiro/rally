@@ -66,7 +66,14 @@ built.
   ghost and pace-line offers), `duel.ts` (the
   match: clock sync, answer checks, disconnects, the checkpoint, the outbox and the idempotent
   result write, R2 logs, rematch) with one engine per mode in `sprint.ts`, `reach.ts` and
-  `recall.ts` behind `game.ts`, and `room.ts` (codes, host, ready flags, starting matches).
+  `recall.ts` behind `game.ts`, and `room.ts` (codes, host, ready flags, starting matches, the
+  room's leaderboard). Progress and social routes: `daily.ts` (the daily and five a day, the
+  archive with Pro, share text), `drills.ts`, `league.ts` (joining a group on the first XP of
+  the week, the league screen, the hourly settlement and the league-ending reminder),
+  `boards.ts` (leaderboards through the Cache API), `friends.ts` (friends and blocks) and
+  `profile.ts` (lobby and profiles). `push.ts` is the Expo push seam with the categories, the
+  two-a-day cap and the hourly reminders; `email.ts` holds the sign-in, account and fair-play
+  emails; `cron.ts` gives the cron jobs their bindings.
   `matches.ts` starts a match from the queue, a challenge, a ghost or a room. `dev.ts` holds the
   routes refused unless stand-ins are on: test players with a token, the dev clock
   (`clock.ts`) and a trigger for each cron job in `jobs.ts`. The object tests

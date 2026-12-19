@@ -188,3 +188,48 @@ export class Client {
 export function wait(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+/** Registers a device with a push token for the player, as the app does on launch. */
+export async function withPushToken(player: TestPlayer): Promise<string> {
+    const token = `ExponentPushToken[test-${crypto.randomUUID().slice(0, 12)}]`;
+    const response = await call("PUT", `/v1/devices/${crypto.randomUUID()}`, {
+        jwt: player.jwt,
+        body: { platform: "ios", version: "1.0.0", pushToken: token, integrity: null },
+    });
+    if (!response.ok) throw new Error(`device: ${response.status} ${await response.text()}`);
+    return token;
+}
+
+export type SentPush = { to: string; title?: string; body?: string; data?: { url?: string } };
+
+/** What the fakes' push sink received for a token, waiting up to `ms` for at least `count`. */
+export async function pushesTo(token: string, count = 1, ms = 5_000): Promise<SentPush[]> {
+    const until = Date.now() + ms;
+    let found: SentPush[];
+    do {
+        const reply = (await (await fetch(`${FAKES}/push/test/sent`)).json()) as {
+            sent: SentPush[];
+        };
+        found = reply.sent.filter((p) => p.to === token);
+        if (found.length >= count) return found;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    } while (Date.now() < until);
+    return found;
+}
+
+/** Sets the dev clock to an exact time. */
+export async function setClock(at: number): Promise<void> {
+    await clock({ at: new Date(at).toISOString() });
+}
+
+/** A player made with a username, timezone or country of the test's choosing. */
+export async function makePlayerWith(input: {
+    username?: string;
+    timezone?: string;
+    country?: string;
+    ratings?: Record<string, number>;
+}): Promise<TestPlayer> {
+    const response = await post("/v1/dev/players", input);
+    if (response.status !== 201) throw new Error(`dev players: ${await response.text()}`);
+    return (await response.json()) as TestPlayer;
+}

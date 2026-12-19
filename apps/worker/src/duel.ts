@@ -49,6 +49,7 @@ import {
     type Recorded,
     type SeatView,
 } from "./game.ts";
+import { enrol } from "./league.ts";
 import { plate, startMatch, type DuelSetup } from "./matches.ts";
 import { reach } from "./reach.ts";
 import { recall } from "./recall.ts";
@@ -688,6 +689,23 @@ export class Duel extends DurableObject<Env> {
         await this.settle(state);
     }
 
+    /**
+     * Once the result is saved: each live account joins this week's league if it hasn't yet
+     * (the duel earned XP), and a room recomputes its leaderboard.
+     */
+    private async afterWrite(state: State, write: MatchWrite): Promise<void> {
+        const db = database(this.env);
+        const at = Date.parse(write.endedAt);
+        const work: Promise<unknown>[] = [];
+        if (write.ending !== "abort" && write.ending !== "void") {
+            for (const seat of write.seats) {
+                if (seat.playerId) work.push(enrol(db, seat.playerId, at).catch(() => false));
+            }
+        }
+        if (state.setup.room) work.push(this.env.ROOM.getByName(state.setup.room).refreshBoard());
+        await Promise.allSettled(work);
+    }
+
     /** Frees the players for their next match, and the room for Play again. */
     private async released(state: State): Promise<void> {
         const { matchId, room } = state.setup;
@@ -751,6 +769,7 @@ export class Duel extends DurableObject<Env> {
             ]);
             outbox.written = true;
             this.setTimer("write", null);
+            await this.afterWrite(state, write);
             if (outbox.sentBare) this.send(null, this.result(state));
             this.send(null, { type: "saved" });
             await this.saveLog(state);
@@ -881,7 +900,8 @@ export class Duel extends DurableObject<Env> {
             deviation: r.after.deviation,
             volatility: r.after.volatility,
         }));
-        const counted = outcome.ending !== "abort" && outcome.ending !== "void";
+        // A day counts for the streak with a finished rated duel, ghosts included (product.md 3.5).
+        const counted = setup.rated && rateSeats.length > 0 && outcome.ending !== "abort";
         const days: MatchWrite["days"] = [];
         if (counted) {
             for (const id of ids) {

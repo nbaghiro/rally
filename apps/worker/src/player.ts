@@ -30,6 +30,7 @@ import { iso, now, realTime } from "./clock.ts";
 import { database } from "./database.ts";
 import type { Env } from "./env.ts";
 import { announce, startMatch } from "./matches.ts";
+import { challengePush, sendPush } from "./push.ts";
 
 type Outgoing = { id: string; to: PlayerCard; mode: Mode; rated: boolean; expiresAt: number };
 
@@ -232,11 +233,47 @@ export class Player extends DurableObject<Env> {
         const state = this.load();
         if (!state) return false;
         const known = state.online.includes(friendId);
+        if (online && !known && !state.friends.includes(friendId)) return this.online();
         if (online && !known) state.online.push(friendId);
         if (!online && known) state.online = state.online.filter((id) => id !== friendId);
         if (known !== online) this.send({ type: "presence", playerId: friendId, online });
         this.save();
         return this.online();
+    }
+
+    /**
+     * The friend list changed (a request accepted, a friend removed, a block): rereads it, tells
+     * new friends this player is online and stops presence with the ones who left.
+     */
+    async refreshFriends(): Promise<void> {
+        const state = this.load();
+        if (!state || state.guest) return;
+        const next = await friendIds(database(this.env), state.playerId).catch(() => null);
+        if (!next) return;
+        const added = next.filter((id) => !state.friends.includes(id));
+        const removed = state.friends.filter((id) => !next.includes(id));
+        state.friends = next;
+        const here = this.online();
+        for (const id of removed) {
+            if (state.online.includes(id)) {
+                state.online = state.online.filter((o) => o !== id);
+                this.send({ type: "presence", playerId: id, online: false });
+            }
+        }
+        await Promise.allSettled(
+            removed.map((id) => this.env.PLAYER.getByName(id).presence(state.playerId, false)),
+        );
+        const answers = await Promise.allSettled(
+            added.map((id) => this.env.PLAYER.getByName(id).presence(state.playerId, here)),
+        );
+        added.forEach((id, i) => {
+            const answer = answers[i];
+            if (answer?.status === "fulfilled" && answer.value && !state.online.includes(id)) {
+                state.online.push(id);
+                this.send({ type: "presence", playerId: id, online: true });
+            }
+        });
+        this.save();
     }
 
     // The active match
@@ -429,6 +466,22 @@ export class Player extends DurableObject<Env> {
         ];
         this.send({ type: "challenge", challenge });
         this.save();
+        if (!this.online()) {
+            this.ctx.waitUntil(
+                sendPush(
+                    this.env,
+                    db,
+                    challengePush({
+                        to: me,
+                        from: challenge.from.username,
+                        mode: challenge.mode,
+                        id: challenge.id,
+                        rated: challenge.rated,
+                    }),
+                    now(),
+                ).catch(() => "failed"),
+            );
+        }
         return null;
     }
 

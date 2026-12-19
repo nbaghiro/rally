@@ -8,10 +8,10 @@ import { playerByUsername, signUp } from "@rally/db/players";
 import { setRating } from "@rally/db/ratings";
 import { START } from "@rally/rules/glicko";
 
-import { finishDeletions } from "./account.ts";
 import { ApiError } from "./api.ts";
 import { clockOffset, iso, now, setClockOffset } from "./clock.ts";
 import { readConfig } from "./config.ts";
+import { jobHooks } from "./cron.ts";
 import { database } from "./database.ts";
 import type { Env } from "./env.ts";
 import { signStandIn } from "./fakes.ts";
@@ -110,8 +110,6 @@ dev.post("/jobs/:job", async (c) => {
     const job = c.req.param("job") as Job;
     if (!JOBS.includes(job)) throw new ApiError("not_found", `No job called ${job}.`);
     const db = database(c.env);
-    const steps = await runJob(job, db, now(), {
-        deletions: (at) => finishDeletions(c.env, db, at),
-    });
+    const steps = await runJob(job, db, now(), jobHooks(c.env, db));
     return c.json({ job, steps });
 });

@@ -39,6 +39,8 @@ function month(at: number, add: number): string {
 
 /** Steps that need the Worker's bindings, passed in so this file stays plain TypeScript. */
 export type JobHooks = {
+    /** League settlement and the scheduled pushes, each returning the steps it took. */
+    hourly?: (at: number) => Promise<string[]>;
     /** Deletes accounts whose 30 days have passed, with their Apple tokens and Neon users. */
     deletions?: (at: string) => Promise<{ deleted: number; failed: number }>;
 };
@@ -52,6 +54,9 @@ export async function runJob(
 ): Promise<string[]> {
     const done: string[] = [];
     const now = new Date(at).toISOString();
+    if (job === "hourly" && hooks.hourly) {
+        done.push(...(await hooks.hourly(at)));
+    }
     if (job === "ghosts") {
         await db.query(refreshGhosts);
         done.push("refreshed ghosts");

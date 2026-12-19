@@ -4,8 +4,10 @@ import { Hono } from "hono";
 
 import type { Lobby, Profile } from "@rally/contract/profile";
 import { firstDay, playFor } from "@rally/db/daily";
-import { duelCount, history } from "@rally/db/matches";
-import { playerById, type Player } from "@rally/db/players";
+import { Settings } from "@rally/contract/account";
+import { blockedWith, friendship } from "@rally/db/friends";
+import { duelCount, headToHead, history } from "@rally/db/matches";
+import { isGuest, playerById, playerByUsername, type Player } from "@rally/db/players";
 import { localDate } from "@rally/rules/calendar";
 import { dailyNumber } from "@rally/rules/daily";
 
@@ -77,5 +79,55 @@ profile.get("/v1/players/me", async (c) => {
         level,
         recent: recent.map(recentDuel),
         relation: null,
+    });
+});
+
+/**
+ * Another player's profile: their record, the streak length without the calendar, the
+ * head-to-head with you, and whether you can challenge them. A player who has blocked you, or
+ * whom you blocked, isn't found, and a player who isn't findable by username is found only by
+ * their friends.
+ */
+profile.get("/v1/players/:username", async (c) => {
+    const me = await identify(c, "GET /v1/players/:username");
+    const db = database(c.env);
+    const at = now();
+    const other = await playerByUsername(db, c.req.param("username"));
+    if (!other || other.deletedAt || isGuest(other)) throw new ApiError("not_found");
+    const [blocked, relation] = await Promise.all([
+        blockedWith(db, me.playerId),
+        friendship(db, me.playerId, other.id),
+    ]);
+    const settings = Settings.parse(other.settings);
+    if (blocked.includes(other.id)) throw new ApiError("not_found");
+    const self = other.id === me.playerId;
+    if (!self && !settings.privacy.findable && relation === "none") {
+        throw new ApiError("not_found");
+    }
+    const [modes, streak, level, duels, recent, record] = await Promise.all([
+        modesFor(db, other.id, at),
+        streakFor(db, other.id, other.timezone, at),
+        levelFor(db, other.id, other.timezone),
+        duelCount(db, other.id),
+        history(db, other.id, { limit: RECENT }),
+        headToHead(db, me.playerId, other.id),
+    ]);
+    const who = settings.privacy.challenges;
+    return c.json<Profile>({
+        player: { id: other.id, username: other.username },
+        since: other.signedUpAt ?? other.createdAt,
+        duels,
+        modes,
+        overall: overallOf(modes),
+        streak: { current: streak.current },
+        level,
+        recent: recent.map(recentDuel),
+        relation: self
+            ? null
+            : {
+                  friend: relation,
+                  headToHead: record,
+                  canChallenge: who === "everyone" || (who === "friends" && relation === "friends"),
+              },
     });
 });

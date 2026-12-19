@@ -1,6 +1,6 @@
 // Friends and blocks. A friendship is one row per pair, with the lower id in `a`.
 import type { Driver, Statement } from "./driver.ts";
-import { maybeText, maybeTime, text, time } from "./rows.ts";
+import { maybeText, maybeTime, num, text, time } from "./rows.ts";
 
 function pair(x: string, y: string): [string, string] {
     return x < y ? [x, y] : [y, x];
@@ -9,6 +9,7 @@ function pair(x: string, y: string): [string, string] {
 export type Friend = {
     playerId: string;
     username: string | null;
+    timezone: string;
     /** `asked`: you asked them; `asking`: they asked you. */
     state: "friends" | "asked" | "asking";
     since: string;
@@ -17,7 +18,7 @@ export type Friend = {
 export async function friendsOf(db: Driver, playerId: string): Promise<Friend[]> {
     const { rows } = await db.query({
         text: `select case when f.a = $1 then f.b else f.a end as other, p.username::text as username,
-                f.asker, f.asked_at, f.accepted_at
+                p.timezone, f.asker, f.asked_at, f.accepted_at
             from friends f
             join players p on p.id = case when f.a = $1 then f.b else f.a end
             where (f.a = $1 or f.b = $1) and p.deleted_at is null
@@ -29,6 +30,7 @@ export async function friendsOf(db: Driver, playerId: string): Promise<Friend[]>
         return {
             playerId: text(row, "other"),
             username: maybeText(row, "username"),
+            timezone: text(row, "timezone"),
             state: accepted ? "friends" : text(row, "asker") === playerId ? "asked" : "asking",
             since: accepted ?? time(row, "asked_at"),
         };
@@ -111,4 +113,49 @@ export async function blockedWith(db: Driver, playerId: string): Promise<string[
         values: [playerId],
     });
     return rows.map((row) => text(row, "other"));
+}
+
+/** Everyone the player has blocked, newest first. */
+export async function blocksOf(
+    db: Driver,
+    playerId: string,
+): Promise<{ playerId: string; username: string | null; at: string }[]> {
+    const { rows } = await db.query({
+        text: `select b.blocked_id, p.username::text as username, b.at from blocks b
+            join players p on p.id = b.blocked_id
+            where b.player_id = $1 order by b.at desc`,
+        values: [playerId],
+    });
+    return rows.map((row) => ({
+        playerId: text(row, "blocked_id"),
+        username: maybeText(row, "username"),
+        at: time(row, "at"),
+    }));
+}
+
+/** Where two players stand: friends, a request either way, or nothing. */
+export async function friendship(
+    db: Driver,
+    playerId: string,
+    other: string,
+): Promise<"none" | "friends" | "asked" | "asking"> {
+    const [a, b] = pair(playerId, other);
+    const { rows } = await db.query({
+        text: "select asker, accepted_at from friends where a = $1 and b = $2",
+        values: [a, b],
+    });
+    const row = rows[0];
+    if (!row) return "none";
+    if (maybeTime(row, "accepted_at")) return "friends";
+    return text(row, "asker") === playerId ? "asked" : "asking";
+}
+
+/** Accepted friends, for the 500 limit. */
+export async function friendCount(db: Driver, playerId: string): Promise<number> {
+    const { rows } = await db.query({
+        text: `select count(*)::integer as n from friends
+            where (a = $1 or b = $1) and accepted_at is not null`,
+        values: [playerId],
+    });
+    return rows[0] ? num(rows[0], "n") : 0;
 }

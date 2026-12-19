@@ -144,7 +144,10 @@ export async function unsettled(db: Driver, week: string, band: number): Promise
     return rows.map((row) => text(row, "id"));
 }
 
-/** Records the settlement. A move, once written, is never changed. */
+/**
+ * Records the settlement. A move, once written, is never changed. Returns the members it wrote,
+ * so two runs at once tell each member only once.
+ */
 export function settle(
     leagueId: string,
     moves: readonly { playerId: string; move: -1 | 0 | 1 }[],
@@ -152,7 +155,42 @@ export function settle(
     return {
         text: `update members m set move = x.move
             from unnest($2::uuid[], $3::smallint[]) as x(player_id, move)
-            where m.league_id = $1 and m.player_id = x.player_id and m.move is null`,
+            where m.league_id = $1 and m.player_id = x.player_id and m.move is null
+            returning m.player_id`,
         values: [leagueId, moves.map((m) => m.playerId), moves.map((m) => m.move)],
     };
+}
+
+export type GroupRef = { id: string; week: string; tier: number; band: number };
+
+/** Groups with members still to settle, for weeks up to `lastWeek`, oldest first. */
+export async function dueGroups(db: Driver, lastWeek: string): Promise<GroupRef[]> {
+    const { rows } = await db.query({
+        text: `select l.id, l.week::text as week, l.tier, l.band from leagues l
+            where l.week <= $1::date
+                and exists (select 1 from members m where m.league_id = l.id and m.move is null)
+            order by l.week, l.band, l.id`,
+        values: [lastWeek],
+    });
+    return rows.map((row) => ({
+        id: text(row, "id"),
+        week: day(row, "week"),
+        tier: num(row, "tier"),
+        band: num(row, "band"),
+    }));
+}
+
+/** Every group of a week in a band, for the league-ending reminder. */
+export async function groupsOf(db: Driver, week: string, band: number): Promise<GroupRef[]> {
+    const { rows } = await db.query({
+        text: `select id, week::text as week, tier, band from leagues
+            where week = $1 and band = $2 order by id`,
+        values: [week, band],
+    });
+    return rows.map((row) => ({
+        id: text(row, "id"),
+        week: day(row, "week"),
+        tier: num(row, "tier"),
+        band: num(row, "band"),
+    }));
 }

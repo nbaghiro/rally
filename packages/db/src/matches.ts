@@ -454,3 +454,46 @@ export function matchId(at: number = Date.now()): string {
     const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+
+export type RoomStanding = {
+    playerId: string;
+    username: string | null;
+    played: number;
+    wins: number;
+    points: number;
+};
+
+/**
+ * A room's leaderboard since it opened: matches played, wins and points (the score summed over
+ * matches) per player. A two-player match is won by its result; a bigger one by the top score.
+ * Void and aborted matches don't count.
+ */
+export async function roomBoard(db: Driver, code: string, since: string): Promise<RoomStanding[]> {
+    const { rows } = await db.query({
+        text: `with played as (
+                select s.player_id, s.result, x.score,
+                    max(x.score) over (partition by s.match_id) as top
+                from matches m
+                join seats s on s.match_id = m.id
+                join scores x on x.match_id = s.match_id and x.seat = s.seat
+                where m.room = $1 and m.id >= uuidv7_floor($2::timestamptz)
+                    and m.ending not in ('void', 'abort') and s.player_id is not null
+            )
+            select pl.player_id, p.username::text as username, count(*)::integer as played,
+                count(*) filter (
+                    where pl.result = 1 or (pl.result is null and pl.score = pl.top and pl.top > 0)
+                )::integer as wins,
+                sum(pl.score)::integer as points
+            from played pl join players p on p.id = pl.player_id
+            group by pl.player_id, p.username
+            order by wins desc, points desc, p.username`,
+        values: [code, since],
+    });
+    return rows.map((row) => ({
+        playerId: text(row, "player_id"),
+        username: maybeText(row, "username"),
+        played: num(row, "played"),
+        wins: num(row, "wins"),
+        points: num(row, "points"),
+    }));
+}

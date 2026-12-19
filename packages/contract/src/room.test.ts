@@ -50,8 +50,18 @@ describe("room socket", () => {
             state: "lobby",
             matchId: null,
             closesAt: 1_766_001_800_000,
+            board: [
+                {
+                    player: { id: "0193e1a0-0000-7000-8000-000000000001", username: "amara_o" },
+                    played: 2,
+                    wins: 1,
+                    points: 34,
+                },
+            ],
         };
         expect(RoomServerMessage.parse(state)).toEqual(state);
         expect(RoomServerMessage.safeParse({ ...state, capacity: 6 }).success).toBe(false);
+        const older = Object.fromEntries(Object.entries(state).filter(([k]) => k !== "board"));
+        expect(RoomServerMessage.parse(older)).toEqual({ ...older, board: [] });
     });
 });

@@ -130,3 +130,161 @@ export function signInEmail(input: {
         ...(input.eventId ? { idempotencyKey: `send-otp/${input.eventId}` } : {}),
     };
 }
+
+/**
+ * The account emails (product.md 4.2) in one plain layout: a heading, a few short paragraphs and
+ * at most one link. Sign-in codes have their own layout above.
+ */
+export function noticeEmail(input: {
+    to: string;
+    subject: string;
+    heading: string;
+    paragraphs: string[];
+    link?: { label: string; url: string };
+    idempotencyKey?: string;
+}): Email {
+    const text = [
+        input.heading,
+        "",
+        ...input.paragraphs.flatMap((p) => [p, ""]),
+        ...(input.link ? [`${input.link.label}: ${input.link.url}`, ""] : []),
+        PRODUCT.publisher,
+    ].join("\n");
+    const body = input.paragraphs
+        .map(
+            (p) =>
+                `<tr><td style="padding-top:12px;font-size:16px;line-height:1.5">${escape(p)}</td></tr>`,
+        )
+        .join("\n");
+    const link = input.link
+        ? `<tr><td style="padding:24px 0 0"><a href="${escape(input.link.url)}" style="display:inline-block;background:#FF4A1A;color:#FFFFFF;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">${escape(input.link.label)}</a></td></tr>`
+        : "";
+    const html = `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:32px 16px;background:#F2F2F2;font-family:Manrope,Helvetica,Arial,sans-serif;color:#111111">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#FFFFFF;border-radius:16px;padding:32px">
+<tr><td style="font-weight:900;font-style:italic;font-size:22px;letter-spacing:0.02em">${escape(PRODUCT.name.toUpperCase())}</td></tr>
+<tr><td style="padding-top:24px;font-size:20px;font-weight:800;line-height:1.3">${escape(input.heading)}</td></tr>
+${body}
+${link}
+<tr><td style="padding-top:24px;font-size:12px;color:#7A7A7A">${escape(PRODUCT.publisher)}</td></tr>
+</table></td></tr></table>
+</body>
+</html>`;
+    return {
+        to: input.to,
+        subject: input.subject,
+        text,
+        html,
+        ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
+    };
+}
+
+/** After sign-up: the account exists, and what it is for. */
+export function welcomeEmail(input: { to: string; username: string; playerId: string }): Email {
+    return noticeEmail({
+        to: input.to,
+        subject: `Your ${PRODUCT.name} account is ready`,
+        heading: `Welcome, ${input.username}`,
+        paragraphs: [
+            `Your ${PRODUCT.name} account is ready. Your ratings, streak and friends are kept with it, so you can sign in on another phone or the web and carry on.`,
+            "You can change your username, notifications and privacy in Settings at any time.",
+        ],
+        idempotencyKey: `welcome/${input.playerId}`,
+    });
+}
+
+/** After a deletion request: when it happens, and how to stop it. */
+export function deletionEmail(input: { to: string; deletesAt: string; playerId: string }): Email {
+    const date = new Date(input.deletesAt).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+    });
+    return noticeEmail({
+        to: input.to,
+        subject: `Your ${PRODUCT.name} account will be deleted on ${date}`,
+        heading: "We've received your request to delete your account",
+        paragraphs: [
+            `Your account is deactivated now and will be deleted on ${date}, with your ratings, match history, streak and friends.`,
+            "If you change your mind, sign in again before then and the deletion is cancelled.",
+            "If you didn't ask for this, sign in now to keep your account, then change how you sign in.",
+        ],
+        idempotencyKey: `deletion/${input.playerId}/${input.deletesAt}`,
+    });
+}
+
+export type FairPlayDecision = "warning" | "reset" | "suspended" | "banned" | "appeal";
+
+/**
+ * A fair-play decision after a person reviewed the account (product.md 5.4), or the receipt for
+ * an appeal. Holds themselves are never emailed.
+ */
+export function fairPlayEmail(input: {
+    to: string;
+    decision: FairPlayDecision;
+    /** The mode whose rating was reset, or the date a suspension ends. */
+    detail?: string;
+    siteUrl: string;
+    caseId: string;
+}): Email {
+    const rules = new URL("/fair-play", input.siteUrl).toString();
+    const appeal =
+        "You can appeal within 30 days by replying to this email. A different reviewer will look at it.";
+    const bodies: Record<
+        FairPlayDecision,
+        { subject: string; heading: string; paragraphs: string[] }
+    > = {
+        warning: {
+            subject: `A fair-play warning on your ${PRODUCT.name} account`,
+            heading: "A warning about fair play",
+            paragraphs: [
+                "We reviewed recent matches on your account and found play that doesn't fit our fair-play rules. This is a warning, and nothing else has changed.",
+                "Duels must be played with mental arithmetic only, with no calculators, solvers or help from another person.",
+                appeal,
+            ],
+        },
+        reset: {
+            subject: `Your ${PRODUCT.name} rating was reset`,
+            heading: "Your rating was reset",
+            paragraphs: [
+                `We reviewed recent matches on your account and reset your ${input.detail ? `${input.detail} ` : ""}rating, because some results didn't come from fair play. Your opponents' rating changes from those matches were reversed.`,
+                appeal,
+            ],
+        },
+        suspended: {
+            subject: `Your ${PRODUCT.name} account is suspended`,
+            heading: "Your account is suspended",
+            paragraphs: [
+                `We reviewed recent matches on your account and found play that breaks our fair-play rules. You can't play rated duels${input.detail ? ` until ${input.detail}` : " for now"}.`,
+                appeal,
+            ],
+        },
+        banned: {
+            subject: `Your ${PRODUCT.name} account is closed`,
+            heading: "Your account is closed",
+            paragraphs: [
+                "We reviewed matches on your account and found repeated play that breaks our fair-play rules, so the account can no longer play.",
+                appeal,
+            ],
+        },
+        appeal: {
+            subject: `We've received your ${PRODUCT.name} appeal`,
+            heading: "We've received your appeal",
+            paragraphs: [
+                "A reviewer who wasn't part of the first decision will look at your matches again. We'll email you with the outcome.",
+            ],
+        },
+    };
+    const chosen = bodies[input.decision];
+    return noticeEmail({
+        to: input.to,
+        subject: chosen.subject,
+        heading: chosen.heading,
+        paragraphs: chosen.paragraphs,
+        link: { label: "Read the fair-play rules", url: rules },
+        idempotencyKey: `fair-play/${input.caseId}/${input.decision}`,
+    });
+}

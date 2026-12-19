@@ -26,6 +26,8 @@ export type ConfigVars = {
     APPLE_SERVICES_ID?: string;
     /** `production` or `development`, the App Attest environment the build was signed for. */
     APP_ATTEST_ENVIRONMENT?: string;
+    /** Expo's access token for push, when enhanced push security is on. A secret. */
+    EXPO_ACCESS_TOKEN?: string;
     /** The Google service account that decodes Play Integrity tokens. The key is a secret. */
     PLAY_INTEGRITY_CLIENT_EMAIL?: string;
     PLAY_INTEGRITY_PRIVATE_KEY?: string;

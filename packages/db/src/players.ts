@@ -255,3 +255,8 @@ export async function devicesFor(db: Driver, playerId: string): Promise<Device[]
         seenAt: time(row, "seen_at"),
     }));
 }
+
+/** Forgets a push token Expo says is no longer registered. */
+export function clearPushToken(deviceId: string): Statement {
+    return { text: "update devices set push_token = null where id = $1", values: [deviceId] };
+}

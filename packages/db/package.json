@@ -23,6 +23,7 @@
         "./players": "./src/players.ts",
         "./progress": "./src/progress.ts",
         "./ratings": "./src/ratings.ts",
+        "./reminders": "./src/reminders.ts",
         "./rows": "./src/rows.ts",
         "./safety": "./src/safety.ts",
         "./schema": "./src/schema.ts"

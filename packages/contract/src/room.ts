@@ -71,6 +71,15 @@ export const RoomClientMessage = z.discriminatedUnion("type", [
 ]);
 export type RoomClientMessage = z.infer<typeof RoomClientMessage>;
 
+/** The room's leaderboard since it opened, computed from its matches when each one ends. */
+export const RoomStanding = z.object({
+    player: PlayerCard,
+    played: z.number().int().nonnegative(),
+    wins: z.number().int().nonnegative(),
+    points: z.number().int().nonnegative(),
+});
+export type RoomStanding = z.infer<typeof RoomStanding>;
+
 /** The whole room, sent on join and after every change: it is small, and it keeps clients simple. */
 export const RoomState = z.object({
     type: z.literal("room"),
@@ -83,6 +92,7 @@ export const RoomState = z.object({
     matchId: MatchId.nullable(),
     /** When the room closes if no match starts: 30 minutes after the last one. */
     closesAt: EpochMs,
+    board: z.array(RoomStanding).max(64).default([]),
 });
 export type RoomState = z.infer<typeof RoomState>;
 

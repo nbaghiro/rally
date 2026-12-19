@@ -15,6 +15,8 @@ import {
     isDailyPuzzle,
     isServableDay,
     pathOps,
+    shareText,
+    valuesOf,
 } from "./daily.ts";
 import { addDays } from "./calendar.ts";
 import { isSolved, replayPath, treeToPath } from "./reach.ts";
@@ -25,9 +27,9 @@ function hash(value: unknown): string {
 
 const DESIGNED = { tiles: [75, 6, 25, 8, 3], target: 467 };
 const DESIGNED_PATH = [
-    { a: 0, op: "×" as const, b: 1 },
-    { a: 5, op: "+" as const, b: 2 },
-    { a: 6, op: "-" as const, b: 3 },
+    { a: 75, op: "×" as const, b: 6 },
+    { a: 450, op: "+" as const, b: 25 },
+    { a: 475, op: "-" as const, b: 8 },
 ];
 
 describe("daily puzzle, version 1", () => {
@@ -91,6 +93,53 @@ describe("five a day", () => {
     });
 });
 
+describe("daily paths by value", () => {
+    it("writes index steps as values and replays them", () => {
+        const indexed = [
+            { a: 0, op: "×" as const, b: 1 },
+            { a: 5, op: "+" as const, b: 2 },
+            { a: 6, op: "-" as const, b: 3 },
+        ];
+        expect(valuesOf(DESIGNED.tiles, indexed)).toEqual(DESIGNED_PATH);
+        expect(dailyOutcome(DESIGNED, valuesOf(DESIGNED.tiles, indexed), 0, 1).solved).toBe(true);
+    });
+
+    it("refuses a value that isn't on the board or is used twice", () => {
+        expect(dailyOutcome(DESIGNED, [{ a: 7, op: "+", b: 6 }], 0, 1).steps).toBe(0);
+        const twice = [DESIGNED_PATH[0], { a: 75, op: "+" as const, b: 25 }];
+        expect(dailyOutcome(DESIGNED, twice as typeof DESIGNED_PATH, 0, 1).steps).toBe(0);
+    });
+});
+
+describe("share text", () => {
+    it("matches the product's example, with a square per step and a row for five a day", () => {
+        const outcome = dailyOutcome(DESIGNED, DESIGNED_PATH, 0, 31_400);
+        const text = shareText({
+            name: "Rally",
+            number: 214,
+            target: 467,
+            outcome,
+            path: DESIGNED_PATH,
+            five: [900, 1200, null, 800, 1000],
+        });
+        expect(text).toBe("Rally Daily 214 · 467 in 3 steps · 0:31\n🟥🟧🟦\n🟩🟩⬜🟩🟩");
+    });
+
+    it("says how close an unsolved attempt came", () => {
+        const outcome = dailyOutcome(DESIGNED, DESIGNED_PATH.slice(0, 2), 0, 75_000);
+        const text = shareText({
+            name: "Rally",
+            number: 3,
+            target: 467,
+            outcome,
+            path: DESIGNED_PATH.slice(0, 2),
+            five: [],
+        });
+        expect(text).toBe("Rally Daily 3 · 475 of 467 · 1:15\n🟥🟧");
+        expect(text).not.toContain("—");
+    });
+});
+
 describe("daily scoring", () => {
     it("reads a solved attempt", () => {
         const out = dailyOutcome(DESIGNED, DESIGNED_PATH, 1000, 32_000);
@@ -104,7 +153,7 @@ describe("daily scoring", () => {
     });
 
     it("treats an invalid path as unsolved", () => {
-        const out = dailyOutcome(DESIGNED, [{ a: 0, op: "-", b: 0 }], 0, 10);
+        const out = dailyOutcome(DESIGNED, [{ a: 75, op: "-", b: 75 }], 0, 10);
         expect(out.solved).toBe(false);
         expect(out.closest).toBe(75);
     });

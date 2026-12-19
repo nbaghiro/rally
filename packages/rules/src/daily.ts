@@ -6,13 +6,15 @@
 import { addDays, daysBetween, utcDate, utcOf } from "./calendar.ts";
 import { createRandom, seedFromText } from "./random.ts";
 import {
+    type Board,
     type Puzzle,
     type PuzzleShape,
     type ReachOp,
     type Step,
+    applyStep,
     drawPuzzle,
-    replayPath,
     solve,
+    startBoard,
 } from "./reach.ts";
 import { type Question, sprintStream } from "./sprint.ts";
 
@@ -86,7 +88,45 @@ export function fiveADay(version: number, day: string): Question[] {
     return sprintStream(version, seedFromText(`five:${day}`), 2, { length: 5 });
 }
 
-export type DailyPath = Pick<Step, "a" | "op" | "b">[];
+/**
+ * A stored attempt's steps (`plays.path`) by value, as the player read them: 75 × 6, then 450 + 25.
+ * Each value is one of the tiles still on the board, so the same steps replay the same way.
+ */
+export type DailyPath = { a: number; op: ReachOp; b: number }[];
+
+/** Replays steps given by value on a fresh board; null if any step is impossible. */
+export function boardFromValues(
+    tiles: readonly number[],
+    target: number,
+    path: DailyPath,
+): Board | null {
+    let board: Board | null = startBoard(tiles, target);
+    for (const step of path) {
+        if (!board) return null;
+        const open: Board = board;
+        const a = open.tiles.findIndex((t, i) => t === step.a && !open.used[i]);
+        const b = open.tiles.findIndex((t, i) => t === step.b && !open.used[i] && i !== a);
+        if (a < 0 || b < 0) return null;
+        board = applyStep(open, a, step.op, b, target);
+    }
+    return board;
+}
+
+/** Steps by board index, as the duel screens make them, written by value for storage. */
+export function valuesOf(
+    tiles: readonly number[],
+    steps: readonly Pick<Step, "a" | "op" | "b">[],
+): DailyPath {
+    const made = [...tiles];
+    return steps.map((step) => {
+        const a = made[step.a] as number;
+        const b = made[step.b] as number;
+        made.push(
+            step.op === "+" ? a + b : step.op === "-" ? a - b : step.op === "×" ? a * b : a / b,
+        );
+        return { a, op: step.op, b };
+    });
+}
 
 export type DailyOutcome = {
     solved: boolean;
@@ -105,7 +145,7 @@ export function dailyOutcome(
     closedAt: number,
 ): DailyOutcome {
     const ms = Math.max(0, closedAt - openedAt);
-    const board = replayPath(puzzle.tiles, puzzle.target, path);
+    const board = boardFromValues(puzzle.tiles, puzzle.target, path);
     if (!board) {
         return { solved: false, steps: 0, ms, closest: closestTile(puzzle.tiles, puzzle.target) };
     }
@@ -141,4 +181,46 @@ export function compareFive(a: FiveScore, b: FiveScore): number {
 /** The operators along a solved path, for the share grid's squares. */
 export function pathOps(path: DailyPath): ReachOp[] {
     return path.map((s) => s.op);
+}
+
+/** One square per operator in the share grid, so the path's shape shows without its numbers. */
+export const SHARE_SQUARES: Readonly<Record<ReachOp, string>> = {
+    "+": "🟧",
+    "-": "🟦",
+    "×": "🟥",
+    "÷": "🟨",
+};
+
+const FIVE_RIGHT = "🟩";
+const FIVE_MISS = "⬜";
+
+function clock(ms: number): string {
+    const seconds = Math.floor(ms / 1000);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+/**
+ * The share text (product.md 2.11): "Rally Daily 214 · 467 in 3 steps · 0:31", then one square
+ * per step coloured by operator and a row of five for five a day. An unsolved attempt says how
+ * close it got instead of the step count.
+ */
+export function shareText(input: {
+    name: string;
+    number: number;
+    target: number;
+    outcome: DailyOutcome;
+    path: DailyPath;
+    five: readonly (number | null)[];
+}): string {
+    const { outcome } = input;
+    const reached = outcome.solved
+        ? `${input.target} in ${outcome.steps} ${outcome.steps === 1 ? "step" : "steps"}`
+        : `${outcome.closest} of ${input.target}`;
+    const lines = [`${input.name} Daily ${input.number} · ${reached} · ${clock(outcome.ms)}`];
+    const steps = input.path.slice(0, outcome.solved ? outcome.steps : input.path.length);
+    if (steps.length > 0) lines.push(steps.map((s) => SHARE_SQUARES[s.op]).join(""));
+    if (input.five.length > 0) {
+        lines.push(input.five.map((t) => (t === null ? FIVE_MISS : FIVE_RIGHT)).join(""));
+    }
+    return lines.join("\n");
 }

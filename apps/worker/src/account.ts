@@ -53,6 +53,7 @@ import type { Identity } from "./auth.ts";
 import { iso, now } from "./clock.ts";
 import { readConfig } from "./config.ts";
 import { database } from "./database.ts";
+import { deletionEmail, sendEmail, welcomeEmail } from "./email.ts";
 import type { Env } from "./env.ts";
 import { standInAppleTokens, standInMethods, standInSessionFor } from "./fakes.ts";
 import { guestFrom, neonFor } from "./signin.ts";
@@ -272,6 +273,10 @@ account.post("/v1/auth/sign-up", async (c) => {
     }
     const player = await playerById(db, me.playerId);
     if (!player) throw new ApiError("server_error", "The new player wasn't saved.");
+    if (me.email) {
+        const email = welcomeEmail({ to: me.email, username: input.username, playerId: player.id });
+        c.executionCtx.waitUntil(sendEmail(c.env, email).catch(() => undefined));
+    }
     return c.json<SignedUp>({ me: await meFor(c.env, db, me, player), merged: guest !== null });
 });
 
@@ -344,6 +349,14 @@ account.delete("/v1/me", async (c) => {
     const reply: z.infer<typeof DeleteAccountReply> = {
         deletesAt: deletesAt({ ...player, deletedAt: player.deletedAt ?? at }) ?? at,
     };
+    if (me.email) {
+        const email = deletionEmail({
+            to: me.email,
+            deletesAt: reply.deletesAt,
+            playerId: player.id,
+        });
+        c.executionCtx.waitUntil(sendEmail(c.env, email).catch(() => undefined));
+    }
     return c.json(reply);
 });
 

@@ -20,7 +20,13 @@ import { signGuest, tokenFrom, verifyToken } from "./auth.ts";
 import { iso, now } from "./clock.ts";
 import { readConfig } from "./config.ts";
 import { database } from "./database.ts";
-import { account, finishDeletions } from "./account.ts";
+import { account } from "./account.ts";
+import { boards } from "./boards.ts";
+import { jobHooks } from "./cron.ts";
+import { daily } from "./daily.ts";
+import { drills } from "./drills.ts";
+import { friends } from "./friends.ts";
+import { leagues } from "./league.ts";
 import { dev } from "./dev.ts";
 import { devices } from "./devices.ts";
 import { events } from "./events.ts";
@@ -179,6 +185,11 @@ app.route("/", devices);
 app.route("/", profile);
 app.route("/", matches);
 app.route("/", events);
+app.route("/", daily);
+app.route("/", drills);
+app.route("/", leagues);
+app.route("/", boards);
+app.route("/", friends);
 app.route("/v1/dev", dev);
 
 app.all("/v1/*", () => errorResponse("not_found", "No such route."));
@@ -212,6 +223,6 @@ export default {
         readConfig(env);
         const job = jobFor(controller.cron);
         const db = database(env);
-        ctx.waitUntil(runJob(job, db, now(), { deletions: (at) => finishDeletions(env, db, at) }));
+        ctx.waitUntil(runJob(job, db, now(), jobHooks(env, db)));
     },
 } satisfies ExportedHandler<Env>;

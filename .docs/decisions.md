@@ -603,3 +603,71 @@ duel screen, result screen and sign-in. The fast 4G figure is now a budget: the 
 above 4 s. Slow 4G at 8 s is the weak case; the first things to try, before a second renderer,
 are splitting the sign-in and settings screens out of the first chunk and preloading the two
 fonts. Naib still needs to confirm decision 11.
+
+## 19 December 2026: progress and social on the server
+
+Choices made while building the daily, drills, streaks, leagues, leaderboards, friends, rooms,
+push and the account emails. None of them adds a table or a stored derived value.
+
+- **Daily paths are stored by value.** The contract already sent steps as values (75 × 6, then
+  450 + 25) and the SQL that decides "solved" reads values, but the rules replayed steps as board
+  indexes. `boardFromValues` in `packages/rules/src/daily.ts` now replays values, picking an
+  unused tile with each value, and `dailyOutcome` uses it. `valuesOf` turns index steps from the
+  duel screens into values. The committed smoke output didn't change.
+- **The daily schedules itself.** If the admin hasn't scheduled a date, the first request for it
+  inserts the generator's puzzle (`on conflict do nothing`), so a missing schedule never stops
+  the daily. The launch day is still the first scheduled date.
+- **Late closes.** The server can't see when a phone lost its connection, so "submitted within 10
+  minutes" is read as: a close more than 10 minutes after the player's local day ended doesn't
+  count as solved (the solving step is dropped from the stored path). The attempt still counts
+  for the streak and XP as attempted.
+- **The archive** (Pro) serves any scheduled day since launch that is no longer servable. Archive
+  attempts are computed and returned but not stored, so they never touch scores, streaks or XP.
+- **Share text.** `shareText` in the rules builds "Rally Daily 214 · 467 in 3 steps · 0:31",
+  one square per step (🟧 add, 🟦 subtract, 🟥 multiply, 🟨 divide) and a row for five a day
+  (🟩 right, ⬜ missed). An unsolved attempt reads "475 of 467". `GET /v1/daily` returns it as
+  `share` once the attempt is done, and the reply now says `archive`.
+- **Streak days count rated duels only.** The duel wrote a `days` row for every finished match;
+  product.md 3.5 counts only rated duels (ghosts included) and the daily, so unrated duels and
+  rooms no longer write one.
+- **Joining a league.** After anything that earns XP (a saved duel, a daily, a drill upload), the
+  Worker puts an account into the first open group of its tier and timezone band, or a new one.
+  Guests aren't in leagues. Nothing joins between a week's end (Sunday 21:00 in the band's
+  reference time) and the next Monday. A first tier comes from the Sprint division, as the rules
+  say.
+- **Settlement.** The hourly job settles every group whose week has ended in its band and still
+  has members without a move, oldest first, so a missed hour is caught up by the next one. A move
+  is written once. The league screen shows "settling" between the week's end and the
+  settlement. Members get the league result push.
+- **League ending** goes at Sunday 18:00 in the band's reference time to players within three
+  places of the promotion or relegation line (places 5 to 10 around the promotion line, and the
+  three places either side of the first relegated place).
+- **Leaderboards and the league table use the Cache API** (`caches.open("rally")`): boards and
+  each player's place for 60 seconds, a group's table for 30. The friends board is read fresh.
+  A player's place is only given on their own country's board.
+- **Findable.** A player who turns off "findable" can't be found by username, by a friend request
+  or on `GET /v1/players/:username`, except by people they're already connected to. A request
+  from a profile link or QR code (by player id) still works, because that was shared on purpose.
+  A block hides each player from the other everywhere, and the blocked player isn't told.
+- **Room leaderboard.** The room recomputes its board from `matches.room` and `scores` after each
+  of its matches is saved, counting matches since the room opened: wins by result in a
+  two-player match and by the top score in a bigger one, then points (scores summed). It is part
+  of the room state, so a reused code starts with an empty board.
+- **Push.** `push.ts` sends to Expo's push API (`EXPO_ACCESS_TOKEN` when the project uses
+  enhanced security), or to the fakes' sink with the stand-ins on. Each push checks the
+  category's setting, goes to every device with a token, clears tokens Expo reports as
+  `DeviceNotRegistered`, and is logged in `pushes`. The cap counts non-transactional pushes since
+  the start of the player's local day. The trial reminder is a billing notice, so it can't be
+  turned off and doesn't count toward the cap. Scheduled reminders aren't sent twice within 20
+  hours, so a repeated job run is harmless. A challenge is pushed only when the player has no
+  socket open (the app is in the background), with a 60-second ttl.
+- **Reminder hours.** The streak and daily reminders fire in the hour of the chosen time
+  (20:30 fires in the 20:00 run), from Postgres' timezone database. A timezone Postgres doesn't
+  know is skipped for reminders rather than failing the job.
+- **Deep links in pushes** use the scheme with the app path: `rally:///challenge?id=…`,
+  `/friend-requests`, `/u/<username>`, `/streak`, `/daily`, `/league`, `/fair-play` and
+  `/settings/subscription`.
+- **Emails.** Sign-up sends a welcome email and a deletion request sends the date and how to
+  cancel, both to the address on the session. `fairPlayEmail` covers a warning, a rating reset,
+  a suspension, a ban and an appeal receipt, for the admin's review actions; holds are never
+  emailed (product.md 5.4). Each carries an idempotency key for Resend.

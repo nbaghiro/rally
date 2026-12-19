@@ -10,12 +10,14 @@ import {
     RoomClientMessage,
     type RoomServerMessage,
     type RoomSettings,
+    type RoomStanding,
     type RoomState,
 } from "@rally/contract/room";
+import { roomBoard } from "@rally/db/matches";
 import { playerById } from "@rally/db/players";
 
 import { INTERNAL, errorResponse } from "./api.ts";
-import { now, realTime } from "./clock.ts";
+import { iso, now, realTime } from "./clock.ts";
 import { database } from "./database.ts";
 import type { Env } from "./env.ts";
 import { startMatch } from "./matches.ts";
@@ -36,6 +38,8 @@ type Data = {
     matchId: string | null;
     closesAt: number;
     closedAt: number | null;
+    openedAt?: number;
+    board?: RoomStanding[];
 };
 
 export type RoomOpen = {
@@ -86,6 +90,7 @@ export class Room extends DurableObject<Env> {
             state: data.state,
             matchId: data.matchId,
             closesAt: data.closesAt,
+            board: data.board ?? [],
         };
     }
 
@@ -134,6 +139,8 @@ export class Room extends DurableObject<Env> {
             matchId: null,
             closesAt: at + IDLE_MS,
             closedAt: null,
+            openedAt: at,
+            board: [],
         };
         this.save();
         return true;
@@ -286,6 +293,26 @@ export class Room extends DurableObject<Env> {
         data.matchId = null;
         data.closesAt = now() + IDLE_MS;
         for (const m of data.members) m.ready = false;
+        this.save();
+        this.broadcast();
+    }
+
+    /**
+     * A match this room started has been saved: the room's leaderboard is recomputed from its
+     * matches since it opened, so a code reused after 7 days starts a fresh board.
+     */
+    async refreshBoard(): Promise<void> {
+        const data = this.load();
+        if (!data?.open) return;
+        const since = data.openedAt ?? data.closesAt - IDLE_MS;
+        const rows = await roomBoard(database(this.env), data.code, iso(since)).catch(() => null);
+        if (!rows) return;
+        data.board = rows.map((r) => ({
+            player: { id: r.playerId, username: r.username },
+            played: r.played,
+            wins: r.wins,
+            points: r.points,
+        }));
         this.save();
         this.broadcast();
     }

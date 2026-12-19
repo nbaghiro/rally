@@ -100,3 +100,34 @@ export function purgePushes(now: string): Statement {
         values: [now],
     };
 }
+
+/** The categories of pushes sent to a player since a time, oldest first. */
+export async function pushLog(
+    db: Driver,
+    playerId: string,
+    since: string,
+): Promise<{ category: string; sentAt: string }[]> {
+    const { rows } = await db.query({
+        text: `select category, sent_at from pushes where player_id = $1 and sent_at >= $2
+            order by sent_at`,
+        values: [playerId, since],
+    });
+    return rows.map((row) => ({ category: text(row, "category"), sentAt: time(row, "sent_at") }));
+}
+
+/** Players whose free trial ends in `[from, to)`, for the reminder two days before. */
+export async function trialsEnding(
+    db: Driver,
+    from: string,
+    to: string,
+): Promise<{ playerId: string; expiresAt: string }[]> {
+    const { rows } = await db.query({
+        text: `select player_id, expires_at from pro
+            where status = 'trial' and expires_at >= $1 and expires_at < $2`,
+        values: [from, to],
+    });
+    return rows.map((row) => ({
+        playerId: text(row, "player_id"),
+        expiresAt: time(row, "expires_at"),
+    }));
+}

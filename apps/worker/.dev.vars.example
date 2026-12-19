@@ -60,3 +60,8 @@ APPLE_SERVICES_ID=
 APP_ATTEST_ENVIRONMENT=development
 PLAY_INTEGRITY_CLIENT_EMAIL=
 PLAY_INTEGRITY_PRIVATE_KEY=
+
+# Expo push. Locally pushes go to the fakes' sink on 9509. Deployed, the Worker sends to Expo's
+# push service, with this access token when the Expo project has enhanced push security on (a
+# secret; leave empty otherwise).
+EXPO_ACCESS_TOKEN=

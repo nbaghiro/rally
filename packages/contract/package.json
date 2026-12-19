@@ -23,6 +23,7 @@
         "./profile": "./src/profile.ts",
         "./protocol": "./src/protocol.ts",
         "./purchases": "./src/purchases.ts",
+        "./push": "./src/push.ts",
         "./queue": "./src/queue.ts",
         "./reports": "./src/reports.ts",
         "./room": "./src/room.ts",

@@ -22,6 +22,22 @@ export async function daysFor(db: Driver, playerId: string, since?: string): Pro
     return rows.map((row) => day(row, "day"));
 }
 
+/** Streak days for many players at once, oldest first, for the friends list. */
+export async function daysForMany(
+    db: Driver,
+    playerIds: readonly string[],
+): Promise<Map<string, string[]>> {
+    const found = new Map<string, string[]>(playerIds.map((id) => [id, []]));
+    if (playerIds.length === 0) return found;
+    const { rows } = await db.query({
+        text: `select player_id, day::text as day from days
+            where player_id = any($1::uuid[]) order by player_id, day`,
+        values: [playerIds],
+    });
+    for (const row of rows) found.get(text(row, "player_id"))?.push(day(row, "day"));
+    return found;
+}
+
 export function addOutage(startsAt: string, endsAt: string): Statement {
     return {
         text: "insert into outages (starts_at, ends_at) values ($1, $2) on conflict do nothing",

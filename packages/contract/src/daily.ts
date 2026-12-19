@@ -46,6 +46,10 @@ export const Daily = z.object({
     friends: z.array(z.object({ player: PlayerCard, result: DailyResult.omit({ path: true }) })),
     /** When the next local day starts for this player. */
     nextAt: IsoTime,
+    /** The share text with its grid, once the attempt is done. */
+    share: z.string().nullable(),
+    /** A past day opened from the Pro archive: played for fun, never scored or counted. */
+    archive: z.boolean(),
 });
 export type Daily = z.infer<typeof Daily>;
 
