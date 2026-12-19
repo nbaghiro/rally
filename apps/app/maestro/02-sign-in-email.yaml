@@ -19,8 +19,7 @@ tags: [s1.4]
 - inputText: ${output.code}
 - runFlow: { file: shared/profile.yaml, env: { SHOT: "email" } }
 - takeScreenshot: email-signed-in
-- tapOn: { id: "account-sign-out" }
-- extendedWaitUntil: { visible: { id: "welcome-create" }, timeout: 20000 }
+- runFlow: shared/sign-out.yaml
 - tapOn: { id: "welcome-sign-in" }
 - tapOn: { id: "sign-in-email" }
 - tapOn: { id: "sign-in-email-field" }
@@ -30,4 +29,4 @@ tags: [s1.4]
 - runFlow: { file: shared/email-code.yaml, env: { EMAIL: "${output.email}" } }
 - tapOn: { id: "sign-in-code" }
 - inputText: ${output.code}
-- extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 30000 }

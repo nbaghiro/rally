@@ -23,5 +23,5 @@ tags: [s1.4]
       - runFlow:
           when: { visible: { id: "sign-up-submit" } }
           commands: [{ runFlow: { file: shared/profile.yaml, env: { SHOT: "apple" } } }]
-      - extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 30000 }
+      - extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 30000 }
       - takeScreenshot: apple-signed-in

@@ -4,14 +4,12 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { COLOR } from "@rally/brand/tokens";
 
-import { Button } from "./button.tsx";
 import { copy } from "./copy.ts";
 import { goHome } from "./go-home.ts";
-import { Notice } from "./notice.tsx";
-import { Page } from "./page.tsx";
 import { problemFor } from "./problems.ts";
 import { verifyCode } from "./session.ts";
 import { finishRedirect } from "./social.ts";
+import { Button, Notice, Page } from "./ui.tsx";
 
 /**
  * `/auth`: where a redirect sign-in lands (`rally://auth?handoff=…`, or `/play/auth` on the web)

@@ -7,12 +7,8 @@ import { bornValid } from "@rally/rules/age";
 import { usernameProblem } from "@rally/rules/usernames";
 
 import { ApiError } from "./api.ts";
-import { Button } from "./button.tsx";
 import { copy } from "./copy.ts";
 import { goHome } from "./go-home.ts";
-import { Field } from "./field.tsx";
-import { Notice } from "./notice.tsx";
-import { Page } from "./page.tsx";
 import { problemFor } from "./problems.ts";
 import {
     ageBlocked,
@@ -22,7 +18,7 @@ import {
     suggestUsername,
     useSession,
 } from "./session.ts";
-import { RADIUS, SPACE } from "./ui.ts";
+import { Button, Field, Notice, Page, RADIUS, SPACE } from "./ui.tsx";
 
 type NameState =
     | { kind: "idle" }

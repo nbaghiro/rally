@@ -23,5 +23,5 @@ appId: ${APP_ID}
       - inputText: ${EMAIL}
       - pressKey: Enter
 - extendedWaitUntil:
-    visible: { id: "(sign-up-submit|account-sign-out)" }
+    visible: { id: "(sign-up-submit|lobby-screen)" }
     timeout: 300000

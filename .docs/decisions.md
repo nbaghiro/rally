@@ -480,3 +480,37 @@ table or a stored derived value.
   on Android), and close the developer menu it can show on a first launch. A session left in the
   iOS keychain from an earlier run is signed out first, because clearing app state doesn't clear
   the keychain and the shared simulator's keychain is never reset.
+
+## 18 December 2026: the app kit and shell
+
+- **One kit file.** The buttons, fields, notices, pages and mark that sign-in used are folded
+  into `ui.tsx` with the rest of the primitives, so a screen imports its building blocks from
+  one place. `motion.tsx` holds every animation.
+- **The hatch is an SVG pattern.** The design's `repeating-linear-gradient(-62deg, ...)` is a
+  10-unit pattern (7 of ink, 3 of lighter ink) rotated to match, drawn by `Stripes`. Moving
+  stripes (the searching plate, the lobby card) slide the pattern by one period and loop.
+- **Labels for opponents.** Live opponents carry LIVE on the hatch, ghosts GHOST in a dashed
+  outline and pace lines PACE in a solid outline, on plates, the scoreboard and the badges, so
+  the kind of opponent never rests on colour.
+- **The mono labels are Manrope** in capitals with letter spacing. The design's JetBrains Mono
+  isn't embedded; adding a third family for small labels didn't seem worth the weight.
+- **Sounds are synthesised** by `packages/brand/src/sounds.ts` and written to
+  `apps/app/assets/sounds` by `pnpm brand`: short tones, no samples, so there's nothing to
+  license. Each plays at 60% volume, mixes with music and follows the silent switch.
+- **Signed in or a guest, the phones open on the lobby tabs.** The web player in v1 stays as it
+  was: the welcome screen, or the account page when signed in. Everything outside the guest duel,
+  practice, sign-in and `/dev` shows "This part of Rally is in the app" on the web
+  (`web-player.ts`). The sign-out in the Maestro flows now goes You, Settings, Account.
+- **The web dev server calls the API's address.** Expo web on 9504 is another origin than the
+  Worker, so in development builds the web player uses `EXPO_PUBLIC_API_URL`, and the Worker
+  answers cross-origin requests from 9504 only while the stand-ins are on. The exported player
+  under `/play` still calls its own origin. This replaces the earlier note that Expo web on 9504
+  can't sign in.
+- **Purchases have three layers.** RevenueCat when a store key is set, a development stub that
+  sends the webhook through the fakes, and "unavailable" (the web player, or a build with
+  neither). Pro is always read back from `GET /v1/pro`.
+- **Device registration runs once per launch per player**, with App Attest or Play Integrity
+  evidence until the Worker has a verdict. Simulators, emulators and the web send none.
+- **Push permission is never asked at launch.** `askForPush` takes the moment it's for (a
+  streak reminder turned on, the first challenge sent) and asks once. Development builds without
+  an EAS project register `ExponentPushToken[dev-<install id>]`, which the fakes' push sink takes.

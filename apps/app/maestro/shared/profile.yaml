@@ -1,4 +1,4 @@
-# The age gate and the username after a new account's first sign-in, ending signed in.
+# The age gate and the username after a new account's first sign-in, ending in the lobby.
 appId: ${APP_ID}
 ---
 - extendedWaitUntil: { visible: { id: "sign-up-submit" }, timeout: 30000 }
@@ -14,5 +14,4 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: "That username is free.", timeout: 20000 }
 - takeScreenshot: ${SHOT}-profile
 - tapOn: { id: "sign-up-submit" }
-- extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 30000 }
-- assertVisible: "@.*"
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 30000 }

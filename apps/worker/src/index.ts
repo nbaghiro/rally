@@ -36,6 +36,25 @@ app.onError((error, c) => {
     return errorResponse("server_error", message);
 });
 
+// The web player's dev server (Expo on 9504) is another origin than the Worker. With the
+// stand-ins on, and only then, the Worker answers it as it would its own /play pages.
+const DEV_WEB_ORIGINS = new Set(["http://localhost:9504", "http://127.0.0.1:9504"]);
+
+app.use("/v1/*", async (c, next) => {
+    const origin = c.req.header("origin");
+    if (!origin || !DEV_WEB_ORIGINS.has(origin) || !readConfig(c.env).standIns) return next();
+    const headers = {
+        "access-control-allow-origin": origin,
+        "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+        "access-control-allow-headers": "authorization, content-type, accept",
+        "access-control-max-age": "600",
+        vary: "origin",
+    };
+    if (c.req.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    await next();
+    for (const [name, value] of Object.entries(headers)) c.res.headers.set(name, value);
+});
+
 app.get("/v1/health", (c) => {
     const { standIns } = readConfig(c.env);
     return c.json<Health>({ ok: true, service: "rally", protocol: PROTOCOL, standIns });

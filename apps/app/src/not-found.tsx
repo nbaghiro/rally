@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { COLOR, FONT } from "@rally/brand/tokens";
 
 import { copy } from "./copy.ts";
-import { SPACE } from "./ui.ts";
+import { SPACE } from "./ui.tsx";
 
 export function NotFound() {
     return (

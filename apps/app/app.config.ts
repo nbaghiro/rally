@@ -107,6 +107,17 @@ const config: ExpoConfig = {
         ["expo-secure-store", { faceIDPermission: false }],
         "expo-localization",
         "expo-web-browser",
+        ["expo-notifications", { color: COLOR.signal }],
+        // Sounds only play; nothing records.
+        ["expo-audio", { microphonePermission: false, recordAudioAndroid: false }],
+        [
+            "expo-camera",
+            {
+                cameraPermission: "Rally uses the camera to scan a room's QR code.",
+                microphonePermission: false,
+                recordAudioAndroid: false,
+            },
+        ],
     ],
     experiments: { typedRoutes: true, baseUrl: "/play" },
 };

@@ -1,7 +1,8 @@
 // Writes the Rally mark's SVGs in packages/brand/svg and renders every PNG from them: the app's
 // iOS icons, Android adaptive layers, splash and web favicon, the site's favicons, touch icon and
 // 1200 by 630 social image, and the admin favicon. It also copies the fonts to the app and the
-// site. Run from anywhere: pnpm brand (needs rsvg-convert and ImageMagick's magick).
+// site, and writes the app's sounds. Run from anywhere: pnpm brand (needs rsvg-convert and
+// ImageMagick's magick).
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import opentype from "opentype.js";
 
 import { MARK, markSvg } from "./src/mark.ts";
+import { SOUND_NAMES, wav } from "./src/sounds.ts";
 import { COLOR, FONT, FONT_FILES } from "./src/tokens.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -220,5 +222,8 @@ ${text("Your first one needs no account.", { font: FONT.sans500, size: 24, x: 74
 const ogSource = join(work, "og.svg");
 writeFileSync(ogSource, og);
 render(ogSource, 1200, join(SITE, "og.png"), { opaque: true, height: 630, background: WHITE });
+
+mkdirSync(join(APP, "sounds"), { recursive: true });
+for (const name of SOUND_NAMES) writeFileSync(join(APP, "sounds", `${name}.wav`), wav(name));
 
 process.stdout.write(`Rendered the brand into ${SVG}, ${APP}, ${SITE} and ${ADMIN}\n`);

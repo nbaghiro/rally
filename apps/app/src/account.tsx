@@ -4,11 +4,9 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Me } from "@rally/contract/account";
 import { COLOR, FONT } from "@rally/brand/tokens";
 
-import { Button } from "./button.tsx";
 import { copy } from "./copy.ts";
-import { Page } from "./page.tsx";
 import { signOut } from "./session.ts";
-import { RADIUS, SPACE } from "./ui.ts";
+import { Button, Page, RADIUS, SPACE } from "./ui.tsx";
 
 /** The signed-in account: the username on the orange plate, the email, and Sign out. */
 export function Account({ me }: { me: Me }) {

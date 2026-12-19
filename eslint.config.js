@@ -100,7 +100,7 @@ export default tseslint.config(
         rules: {
             "@typescript-eslint/no-require-imports": [
                 "error",
-                { allow: ["\\.(png|jpe?g|webp|otf|ttf|woff2|json)$"] },
+                { allow: ["\\.(png|jpe?g|webp|otf|ttf|woff2|json|wav)$"] },
             ],
         },
     },

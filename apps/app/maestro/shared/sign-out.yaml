@@ -1,0 +1,10 @@
+# Signs out from the app's account settings: You, then Settings, then Account.
+appId: ${APP_ID}
+---
+- tapOn: { id: "tab-you" }
+- tapOn: { id: "you-settings" }
+- tapOn: { id: "settings-account" }
+- extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 10000 }
+- assertVisible: "@.*"
+- tapOn: { id: "account-sign-out" }
+- extendedWaitUntil: { visible: { id: "welcome-create" }, timeout: 20000 }

@@ -36,7 +36,7 @@ appId: ${APP_ID}
       - tapOn: "Connect"
 # The development build can open its developer menu over the app on a first launch.
 - extendedWaitUntil:
-    visible: { id: "(welcome-create|account-sign-out|sign-up-sign-out)" }
+    visible: { id: "(welcome-create|lobby-screen|sign-up-sign-out)" }
     timeout: 60000
     optional: true
 - runFlow:
@@ -49,10 +49,13 @@ appId: ${APP_ID}
           commands:
             - back
 - extendedWaitUntil:
-    visible: { id: "(welcome-create|account-sign-out|sign-up-sign-out)" }
+    visible: { id: "(welcome-create|lobby-screen|sign-up-sign-out)" }
     timeout: 60000
 - runFlow:
-    when: { visible: { id: "(account|sign-up)-sign-out" } }
+    when: { visible: { id: "sign-up-sign-out" } }
     commands:
-      - tapOn: { id: "(account|sign-up)-sign-out" }
+      - tapOn: { id: "sign-up-sign-out" }
       - extendedWaitUntil: { visible: { id: "welcome-create" }, timeout: 20000 }
+- runFlow:
+    when: { visible: { id: "lobby-screen" } }
+    commands: [{ runFlow: sign-out.yaml }]

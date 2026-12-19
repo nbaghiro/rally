@@ -3,14 +3,11 @@ import { useRef, useState } from "react";
 
 import { Email } from "@rally/contract/auth";
 
-import { Button } from "./button.tsx";
 import { copy } from "./copy.ts";
 import { goHome } from "./go-home.ts";
-import { Field } from "./field.tsx";
-import { Notice } from "./notice.tsx";
-import { Page } from "./page.tsx";
 import { needsNewCode, problemFor } from "./problems.ts";
 import { sendCode, verifyCode } from "./session.ts";
+import { Button, Field, Notice, Page } from "./ui.tsx";
 
 /**
  * Email sign-in in two steps on one screen: the address, then the six-digit code with "Change

@@ -4,10 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { COLOR, FONT } from "@rally/brand/tokens";
 
-import { Button } from "./button.tsx";
 import { copy } from "./copy.ts";
-import { Mark } from "./mark.tsx";
-import { SPACE } from "./ui.ts";
+import { Button, Mark, SPACE } from "./ui.tsx";
 
 export function Welcome() {
     const router = useRouter();

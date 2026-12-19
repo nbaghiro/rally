@@ -79,11 +79,42 @@ built.
   the icons and splash, and the not-found screen. Sign-in (product.md 1.4): `welcome.tsx`, the
   method sheet (`sign-in.tsx`: Apple on iPhone and the web, Google, email), email with the code
   and "Change email" (`sign-in-email.tsx`), the age gate and username (`sign-up.tsx`), the
-  landing for redirects and the email link (`auth-landing.tsx` at `/auth`) and the signed-in
-  account with Sign out (`account.tsx`). `api.ts` calls the Worker through the contract's routes
-  table; `session.ts` keeps Neon's session token in the secure store and the JWT in memory;
-  `social.ts` runs Google and Apple through `expo-web-browser` and the handoff. Maestro flows for
-  launch and each sign-in method sit in `maestro/`, with shared steps in `maestro/shared/`.
+  landing for redirects and the email link (`auth-landing.tsx` at `/auth`) and the web player's
+  signed-in account (`account.tsx`). The kit and shell:
+  - `ui.tsx`: tokens, type, haptics and sounds (`feedback`), and every primitive: buttons,
+    fields, notices, segmented controls, toggles, rows, cards, panels, banners, skeletons, tags,
+    the hatch and stripes (`Stripes`), the opponent labels (`OpponentTag`, `OpponentBadge`: live
+    on the hatch, ghost dashed, pace outlined), avatars, plates, the scoreboard, lanes, the time
+    bar, progress bars (theirs hatched), the combo pill, the answer box and the keypad (1-2-3 or
+    7-8-9 on top, right or left hand, standard or large, touch-down, hardware keys on the web).
+    `useYou()` gives the orange or blue palette. Screens build from these.
+  - `motion.tsx`: every animation in the design as a Reanimated CSS animation (`Motion`,
+    `useAnimation`, `useTransition`), with reduced motion from the system or the Settings override.
+  - `api.ts` (typed client, session token in the secure store or localStorage, JWT in memory,
+    guest JWT, server config and the forced update), `session.ts`, `prefs.ts` (settings, local
+    first, synced to `PATCH /v1/me`), `device.ts` (storage keys, the install id), `socket.ts`
+    (partysocket with the subprotocols, backoff, pings for the clock offset, close codes, the
+    latest message of each type; `connectLive` for `/v1/live`, `openDuel`, `openRoom`),
+    `analytics.ts` (batched first-party events, off with the privacy switch or the age block),
+    `push.ts` (asks only at the moments in product.md 4.2), `integrity.ts` (App Attest, Play
+    Integrity and `PUT /v1/devices/:id`), `purchase.ts` (RevenueCat, the dev stub through the
+    fakes, or unavailable; `usePro` reads `GET /v1/pro`).
+  - `root.tsx` (fonts, boot, the player socket while in the foreground with `activeMatch`
+    returning to the duel, push routes, device registration, the forced update and the web gate
+    in `web-player.ts`), `start.tsx`, `tabs.tsx` (the design's tab bar), `app-only.tsx`,
+    `update-required.tsx`, `pro-card.tsx`.
+  - `dev.tsx` and `dev-link.ts`: `rally:///dev?as=amara&open=/daily` and friends, in development
+    builds only (see "Dev links" below).
+  - One screen file per route, each owned by its screen's builder: `lobby`, `daily`, `league`,
+    `friends`, `profile` (the tabs), `save-rating`, `join-room`, `matchmaking`, `duel`,
+    `results`, `pace`, `practice`, `drill`, `five`, `daily-archive`, `history`, `ratings`,
+    `leaderboards`, `streak`, `level`, `player`, `friend-requests`, `add-friend`, `challenge`,
+    `rooms`, `room`, `report`, `fair-play`, `settings`, `settings-gameplay`, `settings-privacy`,
+    `blocked`, `settings-notifications`, `settings-account`, `export-data`, `delete-account`,
+    `subscription`, `help`. A mode's board or the rematch panel goes in its own file beside them
+    (`sprint.tsx`, `reach.tsx`, `recall.tsx`, `rematch.tsx`).
+  Maestro flows for launch and each sign-in method sit in `maestro/`, with shared steps in
+  `maestro/shared/` (`sign-out.yaml` goes You, Settings, Account).
 - `e2e/web/sign-in.e2e.ts`: each sign-in method in the web player against the test stack.
   `scripts/stack.ts` (`pnpm stack`) starts that stack: a fresh database, the fakes on 19509 and
   the Worker on 19501. `scripts/signin-e2e.ts` (`pnpm e2e:signin`) runs the sign-in suites on
@@ -108,7 +139,7 @@ Nothing is deployed, and no vendor is called. Everything else in `plan.md` is st
 | Path                   | What it holds                                                                                                                                 |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/app`             | The Expo app: SDK 58, Expo Router. Routes in `app/` only pick a screen from `src/`.                                                           |
-| `apps/app/src`         | Screens and concepts, one file each: `root.tsx`, `welcome.tsx`, `not-found.tsx`, `mark.tsx`, `ui.ts`, and `copy.ts` with every string.        |
+| `apps/app/src`         | Screens and concepts, one file each: the kit in `ui.tsx` and `motion.tsx`, the shell, one screen per route, and `copy.ts` with every string.  |
 | `apps/app/assets`      | The fonts, icons and splash, rendered by `pnpm brand`. Not edited by hand.                                                                    |
 | `apps/app/maestro`     | Maestro flows and `run.sh`, which runs them one platform at a time with output in `.tmp/maestro`.                                             |
 | `apps/worker`          | The Cloudflare Worker: `src/index.ts` (routes), `config.ts`, `env.ts`, `jobs.ts`, and `player.ts`, `queue.ts`, `duel.ts`, `room.ts`.          |
@@ -161,6 +192,27 @@ Workspace packages are imported by subpath, one per file (`@rally/brand/tokens`,
   `pnpm check:env` enforces it, and also checks `.docs/setup.md` once that file exists.
 - `pnpm check` runs Prettier, ESLint, the type checks, the unit tests, `check:ports`,
   `check:env` and `check:schema`, and must pass before anything is called done. The pre-commit hook runs it too.
+
+## Dev links
+
+Development builds open `rally:///dev` (on the web, `/dev` on the Expo server on 9504). The
+steps run in this order, then the screen in `open` opens and the status reads "Ready":
+
+- `as=amara` (any key of `DEMO_ACCOUNTS`): signs out, then in through the email flow with the
+  stand-in code `000000`. `as=guest` makes a new guest; `as=out` signs out.
+- `motion`, `palette`, `hand`, `layout`, `size`: reduced motion, the you colour and the keypad.
+- `clock=reset`, `clock=+1d` (or `+2h`, `+30m`), `clock=<iso time>`: the Worker's dev clock.
+- `job=hourly` (or `ghosts`, `nightly`, `monthly`): runs that cron job now.
+- `pro=trial` (or `buy`, `renew`, `cancel`, `billing`, `expire`, `refund`): sends that
+  RevenueCat event through the fakes for the signed-in player.
+- `bot=queue` (or `accept`, `challenge`, `room`, `idle`) with `mode`, `rated`, `rating`, `speed`,
+  `accuracy`, `behaviour`, `ghost`, `rematch`, `games`, `to`, `from`, `code`: starts a bot through
+  the bots control on 9511 (`EXPO_PUBLIC_BOTS_URL`).
+- `open=/daily`: the screen to finish on.
+
+For example `rally:///dev?as=amara&bot=queue&mode=sprint&open=/search` puts Amara in the Sprint
+queue with a bot already searching. Unknown keys are listed on the screen. Store builds have no
+`/dev` route.
 
 ## Scripts
 
