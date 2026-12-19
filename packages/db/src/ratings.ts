@@ -130,23 +130,29 @@ export function setRating(input: {
     volatility: number;
     reason: string;
     at: string;
+    /** More facts for the entry, such as `notice: true` when the player is told. */
+    data?: Record<string, unknown>;
+    /** The audit entry's id, when the caller refers to it, as a notice's email does. */
+    id?: string;
 }): Statement[] {
     return [
         {
-            text: `insert into audits (staff, action, target, reason, data, at)
-                values ($1, $2, $3, $4, $5, $6)`,
+            text: `insert into audits (id, staff, action, target, reason, data, at)
+                values (coalesce($7::uuid, gen_random_uuid()), $1, $2, $3, $4, $5, $6)`,
             values: [
                 input.staff,
                 input.action,
                 input.playerId,
                 input.reason,
                 JSON.stringify({
+                    ...input.data,
                     mode: input.mode,
                     rating: input.rating,
                     deviation: input.deviation,
                     volatility: input.volatility,
                 }),
                 input.at,
+                input.id ?? null,
             ],
         },
         ratingWrite(input, input.mode, input.at),

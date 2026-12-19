@@ -13,8 +13,10 @@
     "dependencies": {
         "@rally/brand": "workspace:*",
         "@rally/contract": "workspace:*",
+        "@rally/rules": "workspace:*",
         "react": "catalog:",
-        "react-dom": "catalog:"
+        "react-dom": "catalog:",
+        "zod": "catalog:"
     },
     "devDependencies": {
         "@types/react": "catalog:",

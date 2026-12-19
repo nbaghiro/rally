@@ -195,6 +195,16 @@ export function standInAppleTokens(playerId: string): string[] {
         .map((account) => account.refreshToken as string);
 }
 
+/** The address a stand-in user signed in with since the Worker started, if any. */
+export function standInEmail(playerId: string): string | null {
+    return gone.has(playerId) ? null : (emails.get(playerId) ?? null);
+}
+
+/** The id the stand-in gives an address, as its sign-in would. */
+export async function standInUserId(email: string): Promise<string> {
+    return userId(email);
+}
+
 /** The providers a stand-in user has signed in with. */
 export function standInMethods(playerId: string): string[] {
     return [...new Set((linked.get(playerId) ?? []).map((account) => account.provider))];

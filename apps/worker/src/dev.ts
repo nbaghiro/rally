@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Mode, Username } from "@rally/contract/primitives";
 import { playerByUsername, signUp } from "@rally/db/players";
 import { setRating } from "@rally/db/ratings";
+import { audit, saveStaff } from "@rally/db/safety";
 import { START } from "@rally/rules/glicko";
 
 import { ApiError } from "./api.ts";
@@ -112,4 +113,27 @@ dev.post("/jobs/:job", async (c) => {
     const db = database(c.env);
     const steps = await runJob(job, db, now(), jobHooks(c.env, db));
     return c.json({ job, steps });
+});
+
+const StaffInput = z.object({
+    email: z.email(),
+    role: z.enum(["support", "moderator", "reviewer", "admin"]),
+});
+
+/** Puts an address on the staff list, so the admin console can be tried with the stand-ins. */
+dev.post("/staff", async (c) => {
+    const input = await body(c.req.raw, StaffInput);
+    const email = input.email.toLowerCase();
+    await database(c.env).transaction([
+        saveStaff(email, input.role),
+        audit({
+            staff: DEV_STAFF,
+            action: "staff.save",
+            target: email,
+            reason: "Development staff",
+            data: { role: input.role },
+            at: iso(),
+        }),
+    ]);
+    return c.json({ email, role: input.role }, 201);
 });

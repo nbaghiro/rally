@@ -34,3 +34,15 @@ export function dropPartitions(answersBefore: string, eventsBefore: string): Sta
         { text: "select drop_partitions('events', $1::date)", values: [eventsBefore] },
     ];
 }
+
+/**
+ * An event the Worker records from a store webhook, written in the same batch before the
+ * purchase row and only if that purchase isn't stored yet, so a repeated delivery adds nothing.
+ */
+export function saveStoreEvent(purchaseId: string, event: Event): Statement {
+    return {
+        text: `insert into events (player_id, name, props, at)
+            select $1, $2, $3, $4 where not exists (select 1 from purchases where id = $5)`,
+        values: [event.playerId, event.name, JSON.stringify(event.props), event.at, purchaseId],
+    };
+}

@@ -11,6 +11,7 @@ import { MODES } from "@rally/rules/modes";
 
 import { api, useServerConfig } from "./api.ts";
 import { copy } from "./copy.ts";
+import { ProBanner } from "./pro-card.tsx";
 import { useSession } from "./session.ts";
 import {
     Banner,
@@ -184,6 +185,7 @@ export function Lobby() {
         >
             <View style={styles.banners}>
                 {stopped ? <Banner text={stopped} tone="wash" testID="lobby-stopped" /> : null}
+                <ProBanner />
                 {lobby && lobby.pendingChallenges > 0 ? (
                     <Pressable
                         accessibilityRole="button"

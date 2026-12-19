@@ -159,15 +159,23 @@ export async function freeUsernames(
     return rows.map((row) => text(row, "name"));
 }
 
-/** When the player may next change their username, or null if they may now. */
+/**
+ * When the player may next change their username, or null if they may now. A forced rename
+ * doesn't count, so the player can pick a name of their own straight away.
+ */
 export async function nextUsernameChange(
     db: Driver,
     playerId: string,
     now: string,
 ): Promise<string | null> {
     const { rows } = await db.query({
-        text: `select max(released_at) + make_interval(days => $3) as next from names
-            where player_id = $1 having max(released_at) + make_interval(days => $3) > $2`,
+        text: `select max(released_at) + make_interval(days => $3) as next from names n
+            where player_id = $1
+                and not exists (
+                    select 1 from sanctions s where s.player_id = n.player_id
+                        and s.type = 'rename' and s.starts_at = n.released_at
+                )
+            having max(released_at) + make_interval(days => $3) > $2`,
         values: [playerId, now, NAME_HOLD_DAYS],
     });
     return rows[0] ? time(rows[0], "next") : null;

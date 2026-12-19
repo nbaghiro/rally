@@ -1,6 +1,7 @@
 import { serve, type ServerType } from "@hono/node-server";
 import { Hono } from "hono";
 
+import { accessFake } from "./access.ts";
 import { mailFake } from "./mail.ts";
 import { oauthFakes, type Revocation } from "./oauth.ts";
 import { pushFake, type PushMessage } from "./push.ts";
@@ -17,17 +18,25 @@ export type Fakes = {
 };
 
 /**
- * Apple and Google sign-in pages, the sign-in codes from Mailpit, the RevenueCat webhook sender and the Expo push sink, on one
- * port. Never started in production.
+ * Apple and Google sign-in pages, the sign-in codes from Mailpit, the RevenueCat webhook sender,
+ * the Expo push sink and the Cloudflare Access issuer for the admin, on one port. Never started
+ * in production.
  */
 export async function startFakes(options: { port?: number } = {}): Promise<Fakes> {
     if (process.env.NODE_ENV === "production") {
         throw new Error("The fakes never run in production.");
     }
-    const root = new Hono();
+    // Hono builds its matcher on the first request and refuses routes after that, so requests
+    // that arrive while the routes are still being added get a 503 instead of the router.
+    let root: Hono | null = null;
     const server = await new Promise<ServerType>((resolve, reject) => {
         const started = serve(
-            { fetch: root.fetch, port: options.port ?? 0, hostname: "127.0.0.1" },
+            {
+                fetch: (request) =>
+                    root ? root.fetch(request) : new Response("Starting", { status: 503 }),
+                port: options.port ?? 0,
+                hostname: "127.0.0.1",
+            },
             () => resolve(started),
         );
         started.once("error", reject);
@@ -46,12 +55,15 @@ export async function startFakes(options: { port?: number } = {}): Promise<Fakes
         workerUrl: process.env.WORKER_URL ?? "http://localhost:9501",
         auth: process.env.REVENUECAT_WEBHOOK_AUTH ?? "rally-local-revenuecat",
     });
-    root.get("/health", (c) => c.json({ ok: true }));
+    const app = new Hono();
+    app.get("/health", (c) => c.json({ ok: true }));
     const revocations: Revocation[] = [];
-    root.route("/", await oauthFakes(url, revocations));
-    root.route("/", push.app);
-    root.route("/", mailFake(process.env.MAILPIT_URL ?? "http://localhost:9506"));
-    root.route("/", revenuecat.app);
+    app.route("/", await oauthFakes(url, revocations));
+    app.route("/", push.app);
+    app.route("/", mailFake(process.env.MAILPIT_URL ?? "http://localhost:9506"));
+    app.route("/", revenuecat.app);
+    app.route("/", await accessFake(url));
+    root = app;
     return {
         url,
         pushes: push.sent,

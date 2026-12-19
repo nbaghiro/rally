@@ -414,8 +414,15 @@ export class Player extends DurableObject<Env> {
             return this.error("in_duel");
         }
         const db = database(this.env);
-        const target = await playerById(db, to);
+        const [target, standing] = await Promise.all([
+            playerById(db, to),
+            standings(db, [state.playerId]),
+        ]);
         if (!target || target.deletedAt || isGuest(target)) return this.error("not_found");
+        const mine = standing.get(state.playerId);
+        if (mine?.banned || mine?.restricted) {
+            return this.error("forbidden", "Challenges are off for this account.");
+        }
         const at = now();
         if (rated) {
             const pairs = await pairHistory(db, state.playerId, iso(at - PAIR_PERIOD_MS));

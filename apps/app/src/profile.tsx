@@ -283,7 +283,7 @@ export function StreakCard({ streak, onPress }: { streak: StreakView; onPress?: 
 }
 
 /** One mode's tile (`.rt`): Sprint on your colour, Reach on the hatch, Recall outlined. */
-function RatingTile({ stats, index }: { stats: ModeStats; index: number }) {
+export function RatingTile({ stats, index }: { stats: ModeStats; index: number }) {
     const router = useRouter();
     const you = useYou();
     const mode = copy.game.modes[stats.mode];

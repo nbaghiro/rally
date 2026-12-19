@@ -11,6 +11,7 @@ import { XP } from "@rally/rules/xp";
 
 import { api } from "./api.ts";
 import { copy } from "./copy.ts";
+import { ReportActions } from "./report.tsx";
 import {
     Cancelled,
     kindOf,
@@ -75,6 +76,7 @@ type Summary = {
     you: number;
     them: number;
     themName: string;
+    themId: string | null;
     themKind: OpponentKind;
     ending: MatchRecord["ending"];
     seats: SeatResultView[];
@@ -96,6 +98,7 @@ function fromView(view: MatchView, record: MatchRecord | null): Summary | null {
         you: view.you,
         them,
         themName: seatName(plate),
+        themId: plate?.player?.id ?? null,
         themKind: kindOf(plate),
         ending: result.ending,
         seats: result.seats,
@@ -123,6 +126,7 @@ function fromRecord(record: MatchRecord): Summary | null {
             theirs?.player === null
                 ? copy.duel.pace
                 : (theirs?.player?.username ?? copy.duel.deleted),
+        themId: theirs?.player?.id ?? null,
         themKind: theirs?.player === null ? "pace" : theirs?.ghost ? "ghost" : "live",
         ending: record.ending,
         seats: record.seats.map((seat) => ({
@@ -329,6 +333,15 @@ export function Results() {
                 lobby={lobby}
                 score={score}
             />
+            {!guest && summary.themKind === "live" && summary.themId ? (
+                <View style={styles.report}>
+                    <ReportActions
+                        playerId={summary.themId}
+                        name={summary.themName}
+                        matchId={id ?? null}
+                    />
+                </View>
+            ) : null}
         </Screen>
     );
 }
@@ -786,6 +799,7 @@ function Below({
 
 const styles = StyleSheet.create({
     gap: { gap: SPACE.sm },
+    report: { marginHorizontal: 16, marginBottom: SPACE.xxl },
     body: { fontFamily: FONT.sans500, fontSize: 16, lineHeight: 24, color: COLOR.ink2 },
     note: { fontFamily: FONT.sans500, fontSize: 13, lineHeight: 19, color: COLOR.muted },
     cancelled: { gap: SPACE.lg, padding: SPACE.lg },

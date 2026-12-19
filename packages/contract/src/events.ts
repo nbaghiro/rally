@@ -41,6 +41,10 @@ export const EVENT_NAMES = [
 ] as const;
 
 export const EventName = z.enum(EVENT_NAMES);
+
+/** Events the Worker writes itself from the store webhooks, never sent by the app. */
+export const STORE_EVENT_NAMES = ["renewal", "cancellation", "refund"] as const;
+export type StoreEventName = (typeof STORE_EVENT_NAMES)[number];
 export type EventName = z.infer<typeof EventName>;
 
 /** Flat properties only: no nested objects, so nothing personal hides in a blob. */

@@ -21,9 +21,24 @@ import {
 import { now, realTime } from "./clock.ts";
 import { database } from "./database.ts";
 import type { Env } from "./env.ts";
-import { announce, startMatch } from "./matches.ts";
+import { announce, bandFor, startMatch } from "./matches.ts";
 
 export const TICK_MS = 500;
+
+/** Queue health looks back this far. */
+export const STATS_MS = 3_600_000;
+
+/** What the admin's queue health reads from one queue. */
+export type QueueStats = {
+    /** Players searching now, by band. */
+    searching: { band: number; players: number }[];
+    /** Waits from joining to a match or an accepted ghost over the last hour, by band. */
+    waits: { band: number; ms: number }[];
+    /** Pace lines offered over the last hour. */
+    paceOffers: number;
+};
+
+type Stats = { waits: { at: number; band: number; ms: number }[]; pace: number[] };
 
 type Entry = QueueTicket & {
     offer: { id: string; ghost: Ghost } | null;
@@ -69,6 +84,48 @@ export class Queue extends DurableObject<Env> {
         }
     }
 
+    private stats(at: number): Stats {
+        const stored = this.ctx.storage.kv.get<Stats>("stats") ?? { waits: [], pace: [] };
+        return {
+            waits: stored.waits.filter((w) => w.at > at - STATS_MS).slice(-5000),
+            pace: stored.pace.filter((t) => t > at - STATS_MS).slice(-5000),
+        };
+    }
+
+    private noteWait(entries: readonly Entry[], at: number): void {
+        const stats = this.stats(at);
+        for (const entry of entries) {
+            stats.waits.push({
+                at,
+                band: bandFor(entry.mode, [entry.rating]),
+                ms: Math.max(0, at - entry.joinedAt),
+            });
+        }
+        this.ctx.storage.kv.put("stats", stats);
+    }
+
+    private notePace(at: number): void {
+        const stats = this.stats(at);
+        stats.pace.push(at);
+        this.ctx.storage.kv.put("stats", stats);
+    }
+
+    /** Searching players by band, and the last hour's waits and pace offers. */
+    async health(): Promise<QueueStats> {
+        const at = now();
+        const stats = this.stats(at);
+        const bands = new Map<number, number>();
+        for (const entry of this.load()) {
+            const band = bandFor(entry.mode, [entry.rating]);
+            bands.set(band, (bands.get(band) ?? 0) + 1);
+        }
+        return {
+            searching: [...bands].map(([band, players]) => ({ band, players })),
+            waits: stats.waits.map(({ band, ms }) => ({ band, ms })),
+            paceOffers: stats.pace.length,
+        };
+    }
+
     private remove(playerId: string): Entry | null {
         const entries = this.load();
         const found = entries.find((e) => e.playerId === playerId) ?? null;
@@ -110,6 +167,7 @@ export class Queue extends DurableObject<Env> {
             ghost: entry.offer.ghost,
         }).catch(() => null);
         if (!started?.ok) return false;
+        this.noteWait([entry], now());
         await announce(this.env, started.started.setup);
         return true;
     }
@@ -177,6 +235,7 @@ export class Queue extends DurableObject<Env> {
                 players,
             });
             if (started.ok) {
+                this.noteWait([first, second], now());
                 await announce(this.env, started.started.setup);
                 return;
             }
@@ -225,6 +284,7 @@ export class Queue extends DurableObject<Env> {
                     })
                     .catch(() => undefined);
             } else if (entry.looked === 2) {
+                this.notePace(at);
                 await player
                     .queueEvent({ type: "paceOffer", mode: entry.mode, rating: entry.rating })
                     .catch(() => undefined);

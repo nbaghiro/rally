@@ -131,3 +131,22 @@ export async function trialsEnding(
         expiresAt: time(row, "expires_at"),
     }));
 }
+
+/** The product id of Pro given by staff as goodwill, stored like a store purchase. */
+export const GRANT_PRODUCT = "rally_pro_grant";
+
+/**
+ * Pro granted from the admin: a purchase event from the `rally` store that ends at `expiresAt`.
+ * Later store events for the player replace it, as any newer purchase event would.
+ */
+export function grantPro(input: { id: string; playerId: string; at: string; expiresAt: string }) {
+    return savePurchase({
+        id: `grant:${input.id}`,
+        playerId: input.playerId,
+        type: "initial_purchase",
+        product: GRANT_PRODUCT,
+        store: "rally",
+        expiresAt: input.expiresAt,
+        at: input.at,
+    });
+}

@@ -65,3 +65,18 @@ PLAY_INTEGRITY_PRIVATE_KEY=
 # push service, with this access token when the Expo project has enhanced push security on (a
 # secret; leave empty otherwise).
 EXPO_ACCESS_TOKEN=
+
+# RevenueCat's webhook: the Authorization value set on the webhook in RevenueCat (a secret).
+# Locally, with the stand-ins on, the Worker expects rally-local-revenuecat, which the fakes send;
+# deployed, it refuses to start without it.
+REVENUECAT_WEBHOOK_AUTH=rally-local-revenuecat
+
+# Cloudflare Access for the admin host: the team domain (https://<team>.cloudflareaccess.com) and
+# the Access application's audience (AUD) tag. Locally, with the stand-ins on, the Worker trusts
+# the fakes' Access issuer on 9509 instead and reads neither; deployed, it refuses to start
+# without both.
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+
+# Sentry's DSN for the Worker (a secret). Empty, or with the stand-ins on, errors aren't sent.
+SENTRY_DSN=

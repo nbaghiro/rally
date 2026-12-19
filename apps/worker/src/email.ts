@@ -288,3 +288,31 @@ export function fairPlayEmail(input: {
         idempotencyKey: `fair-play/${input.caseId}/${input.decision}`,
     });
 }
+
+/** The outcome of an appeal, after a reviewer who wasn't part of the first decision looked. */
+export function appealOutcomeEmail(input: {
+    to: string;
+    upheld: boolean;
+    siteUrl: string;
+    caseId: string;
+}): Email {
+    const rules = new URL("/fair-play", input.siteUrl).toString();
+    return noticeEmail({
+        to: input.to,
+        subject: input.upheld
+            ? `Your ${PRODUCT.name} appeal was accepted`
+            : `Your ${PRODUCT.name} appeal was reviewed`,
+        heading: input.upheld ? "Your appeal was accepted" : "We reviewed your appeal",
+        paragraphs: input.upheld
+            ? [
+                  "A second reviewer looked at your matches again and reversed the decision.",
+                  "Thanks for taking the time to write to us.",
+              ]
+            : [
+                  "A second reviewer looked at your matches again and the decision stands.",
+                  "This was the final review of this decision.",
+              ],
+        link: { label: "Read the fair-play rules", url: rules },
+        idempotencyKey: `appeal/${input.caseId}/${input.upheld ? "upheld" : "dismissed"}`,
+    });
+}

@@ -37,7 +37,7 @@ import { Leaderboard, LeaderboardQuery } from "./leaderboard.ts";
 import { League } from "./league.ts";
 import { Lobby, Profile } from "./profile.ts";
 import { ProView, RevenueCatWebhook } from "./purchases.ts";
-import { ReportAdd, ReportReply } from "./reports.ts";
+import { AppealAdd, FairPlay, ReportAdd, ReportReply } from "./reports.ts";
 import { RoomCreate, RoomCreated } from "./room.ts";
 
 /**
@@ -104,6 +104,8 @@ export const ROUTES = {
     "POST /v1/blocks": { auth: "account", body: BlockAdd, reply: null },
     "DELETE /v1/blocks/:playerId": { auth: "account", reply: null },
     "POST /v1/reports": { auth: "account", body: ReportAdd, reply: ReportReply },
+    "GET /v1/fair-play": { auth: "account", reply: FairPlay },
+    "POST /v1/fair-play/appeals": { auth: "account", body: AppealAdd, reply: ReportReply },
 
     "POST /v1/rooms": { auth: "account", body: RoomCreate, reply: RoomCreated },
     "POST /v1/drills": { auth: "player", body: DrillBatch, reply: DrillBatchReply },

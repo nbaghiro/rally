@@ -964,6 +964,7 @@ export class Duel extends DurableObject<Env> {
                 rtts: state.seats[seat]?.rtts ?? [],
                 awayMs: state.seats[seat]?.awayMs ?? 0,
                 violations: state.seats[seat]?.violations ?? 0,
+                attested: state.attested[seat] ?? false,
                 played: state.game ? this.game(state).played(state.game, seat) : [],
             })),
             events: state.log,

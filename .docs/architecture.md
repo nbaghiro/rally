@@ -43,7 +43,8 @@ built.
   idempotent match write, history, match records, head-to-head, pair limit, aborts),
   `ratings.ts` (reads, resets and the rebuild), `players.ts`, `accounts.ts` (guest merge and
   deletion), `ghosts.ts`, `boards.ts`, `friends.ts`, `daily.ts`, `progress.ts`, `leagues.ts`,
-  `money.ts`, `safety.ts` and `events.ts`. `rows.ts` reads driver rows the same way for both
+  `money.ts`, `safety.ts` (reports and their queue, sanctions, holds, notices, appeals, refunds,
+  staff and audits), `ops.ts` (queue health and player search for the admin) and `events.ts`. `rows.ts` reads driver rows the same way for both
   drivers, `demo.ts` lists the demo accounts and `fixtures.ts` makes throwaway test databases.
   The database seam (`driver.ts`: Hyperdrive with `pg`, or Neon's serverless driver over HTTP)
   and a local stand-in for Neon's HTTP endpoint (`neon-http-stand-in.ts`).
@@ -73,7 +74,13 @@ built.
   `boards.ts` (leaderboards through the Cache API), `friends.ts` (friends and blocks) and
   `profile.ts` (lobby and profiles). `push.ts` is the Expo push seam with the categories, the
   two-a-day cap and the hourly reminders; `email.ts` holds the sign-in, account and fair-play
-  emails; `cron.ts` gives the cron jobs their bindings.
+  emails; `cron.ts` gives the cron jobs their bindings. Safety and money: `safety.ts` (reports,
+  the fair-play notices and appeals, and the check that keeps restricted and banned players out
+  of friend requests, challenges and rooms), `purchases.ts` (RevenueCat's webhook, checked by its
+  Authorization header and stored once per event id), `access.ts` (Cloudflare Access tokens and
+  the staff row behind them), `admin.ts` (the admin API under `/v1/admin`, every action audited
+  with its reason), `inspector.ts` (a match rebuilt from the database and its R2 log) and
+  `sentry.ts` (error reports with personal data scrubbed, off locally).
   `matches.ts` starts a match from the queue, a challenge, a ghost or a room. `dev.ts` holds the
   routes refused unless stand-ins are on: test players with a token, the dev clock
   (`clock.ts`) and a trigger for each cron job in `jobs.ts`. The object tests
@@ -81,7 +88,9 @@ built.
   `vitest.objects.ts`, with the fakes on 19509 and Mailpit. The settings check refuses stand-ins,
   local addresses and missing email settings when deployed.
 - `apps/fakes`: the sign-in code reader over Mailpit (`mail.ts`), the Apple and Google stand-in pages (with Apple's token exchange and revoke
-  endpoints), the RevenueCat webhook sender and the Expo push sink on 9509.
+  endpoints), the RevenueCat webhook sender (purchase, trial, renewal, cancellation, refund and
+  billing issue), the Cloudflare Access issuer (`access.ts`: certs and tokens for any address)
+  and the Expo push sink on 9509.
 - `apps/app`: Expo Router on iOS, Android and the web player, phones only, the fonts embedded,
   the icons and splash, and the not-found screen. Sign-in (product.md 1.4): `welcome.tsx`, the
   method sheet (`sign-in.tsx`: Apple on iPhone and the web, Google, email), email with the code

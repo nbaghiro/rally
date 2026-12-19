@@ -173,12 +173,15 @@ export type HistoryRow = {
     kind: Kind;
     rated: boolean;
     ending: Ending;
+    startedAt: string;
     endedAt: string;
     seat: number;
     result: Result;
     rating: number | null;
     ratingAfter: number | null;
     score: number;
+    /** The fair-play score of the player's seat, for the admin's player file. */
+    suspicion: number | null;
     /** The other seat (the first one, in a room). Null when the player sat alone. */
     opponent: {
         /** The live player, or the recorded player behind a ghost; null once deleted. */
@@ -190,8 +193,9 @@ export type HistoryRow = {
 };
 
 const HISTORY = `
-    select m.id, m.mode, m.kind, m.rated, m.ending, m.ended_at,
+    select m.id, m.mode, m.kind, m.rated, m.ending, m.started_at, m.ended_at,
         me.seat, me.result::float8 as result, me.rating, me.rating_after, ms.score,
+        me.suspicion,
         op.seat as op_seat, (op.ghost_match is not null) as op_ghost,
         coalesce(op.player_id, src.player_id) as op_player, opp.username as op_username,
         os.score as op_score
@@ -213,12 +217,14 @@ function historyRow(row: Row): HistoryRow {
         kind: text(row, "kind") as Kind,
         rated: bool(row, "rated"),
         ending: text(row, "ending") as Ending,
+        startedAt: time(row, "started_at"),
         endedAt: time(row, "ended_at"),
         seat: num(row, "seat"),
         result: maybeNum(row, "result") as Result,
         rating: maybeNum(row, "rating"),
         ratingAfter: maybeNum(row, "rating_after"),
         score: num(row, "score"),
+        suspicion: maybeNum(row, "suspicion"),
         opponent:
             row.op_seat === null || row.op_seat === undefined
                 ? null
@@ -266,7 +272,7 @@ export async function duelCount(db: Driver, playerId: string): Promise<number> {
     return rows[0] ? num(rows[0], "n") : 0;
 }
 
-export type SeatRecord = Omit<SeatFact, "answers" | "ghost"> & {
+export type SeatRecord = Omit<SeatFact, "answers"> & {
     username: string | null;
     /** For a ghost seat, the recorded player. */
     ghostOf: { playerId: string | null; username: string | null } | null;
@@ -324,6 +330,10 @@ export async function matchRecord(db: Driver, matchId: string): Promise<MatchRec
             seat: num(row, "seat"),
             playerId: maybeText(row, "player_id"),
             username: maybeText(row, "username"),
+            ghost:
+                row.ghost_match === null
+                    ? null
+                    : { matchId: text(row, "ghost_match"), seat: num(row, "ghost_seat") },
             ghostOf:
                 row.ghost_match === null
                     ? null

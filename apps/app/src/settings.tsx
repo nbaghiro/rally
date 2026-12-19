@@ -57,6 +57,16 @@ export function Settings() {
                       href: "/settings/subscription" as const,
                       id: "subscription",
                   },
+                  {
+                      label: copy.settings.blocked,
+                      href: "/settings/blocked" as const,
+                      id: "blocked",
+                  },
+                  {
+                      label: copy.settings.fairPlayAccount,
+                      href: "/fair-play" as const,
+                      id: "fair-play-account",
+                  },
               ]
             : []),
     ];

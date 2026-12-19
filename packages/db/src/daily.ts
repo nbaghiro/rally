@@ -202,3 +202,17 @@ export async function friendsPlays(
         five: row.five === null ? [] : numbers(row, "five"),
     }));
 }
+
+/** Attempts per day from `from` for `days` days, for the admin's schedule. */
+export async function playsPerDay(
+    db: Driver,
+    from: string,
+    days: number,
+): Promise<Map<string, number>> {
+    const { rows } = await db.query({
+        text: `select day::text as day, count(*)::integer as plays from plays
+            where day >= $1::date and day < $1::date + $2::integer group by day`,
+        values: [from, days],
+    });
+    return new Map(rows.map((row) => [text(row, "day"), num(row, "plays")]));
+}

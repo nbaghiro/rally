@@ -20,6 +20,7 @@
         "./migrate": "./src/migrate.ts",
         "./money": "./src/money.ts",
         "./neon-http-stand-in": "./src/neon-http-stand-in.ts",
+        "./ops": "./src/ops.ts",
         "./players": "./src/players.ts",
         "./progress": "./src/progress.ts",
         "./ratings": "./src/ratings.ts",

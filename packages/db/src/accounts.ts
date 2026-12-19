@@ -274,3 +274,27 @@ export async function deleteNeonUser(db: Driver, playerId: string): Promise<bool
     });
     return true;
 }
+
+/** Email addresses from `neon_auth."user"` for some players; empty without Neon Auth's schema. */
+export async function neonEmails(
+    db: Driver,
+    playerIds: readonly string[],
+): Promise<Map<string, string>> {
+    if (playerIds.length === 0 || !(await hasNeonAuth(db))) return new Map();
+    const { rows } = await db.query({
+        text: `select id::text as id, email::text as email from neon_auth."user"
+            where id::text = any($1::text[]) and email is not null`,
+        values: [playerIds],
+    });
+    return new Map(rows.map((row) => [text(row, "id"), text(row, "email")]));
+}
+
+/** The player id for an email address in `neon_auth."user"`, if Neon Auth knows it. */
+export async function neonUserByEmail(db: Driver, email: string): Promise<string | null> {
+    if (!(await hasNeonAuth(db))) return null;
+    const { rows } = await db.query({
+        text: `select id::text as id from neon_auth."user" where lower(email) = lower($1) limit 1`,
+        values: [email],
+    });
+    return rows[0] ? text(rows[0], "id") : null;
+}

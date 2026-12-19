@@ -106,6 +106,12 @@ boards.get("/v1/leaderboards/:mode", async (c) => {
         country,
         rows: rows.map(rowOf),
         you: mine ? { rank: mine.rank, of: mine.of, rating: Math.round(mine.rating) } : null,
-        ineligible: mine ? null : await ineligible(db, mode.data, player.id),
+        ineligible: mine ? null : await shownReason(db, mode.data, player.id),
     });
 });
+
+/** Why you're missing from a board, except a fair-play hold, which is never told (product.md 5.4). */
+async function shownReason(db: Driver, mode: Mode, playerId: string) {
+    const reason = await ineligible(db, mode, playerId);
+    return reason === "held" ? null : reason;
+}

@@ -671,3 +671,73 @@ push and the account emails. None of them adds a table or a stored derived value
   cancel, both to the address on the session. `fairPlayEmail` covers a warning, a rating reset,
   a suspension, a ban and an appeal receipt, for the admin's review actions; holds are never
   emailed (product.md 5.4). Each carries an idempotency key for Resend.
+
+## 19 December 2026: safety, money and analytics on the server
+
+These are the choices made while building reports, sanctions, the admin API, RevenueCat and
+analytics in the Worker. None of them adds a table.
+
+- **Appeals are reports.** A player appeals a notice by filing a report about their own account
+  with the reason "other" and a note that starts `Appeal (<decision id>):`. Appeals don't count
+  toward the ten-a-day limit. Someone other than the staff member who made the decision has to
+  close it, and closing it as upheld ends the sanction if it's still running. The player gets an
+  email either way.
+- **Assignment is an audit entry.** Taking or releasing a report or a hold writes `assign` to
+  `audits` with `{ to }`; the newest entry wins.
+- **A decision on a held player closes the case.** A warning, a ban or a rating reset while the
+  player is on hold ends the hold, closes the cheating reports about them as upheld, tells the
+  reporters through the report push and sends the fair-play email. A rating reset always sends
+  it. A warning, suspension or ban outside a case shows on the player's fair-play screen without
+  an email.
+- **Refunds give back only what opponents lost.** Each opponent who lost points to the player
+  gets them back in one `rating.refund` audit per mode, listing the matches, so a second refund
+  skips them. Opponents see it as a notice on their fair-play screen; there's no push.
+- **A forced rename** gives the player a generated name like `player_48213` (product.md), rather
+  than clearing the username as the admin contract's comment says. It doesn't use up the
+  player's own 30-day change.
+- **Restrictions** are a new admin action (`restrict` and `unrestrict`, for moderators and
+  admins). A restricted or banned player can't send friend requests, challenge or create a room.
+- **Granted Pro** is a purchase row with the store `rally` and the product `rally_pro_grant`, so
+  `pro` computes it like any other.
+- **Store events in analytics.** Renewals, cancellations and refunds from the webhook go into
+  `events` once per webhook event, and only when the player has analytics on. Sandbox events are
+  ignored in production.
+- **Queue health** reads waits and pace offers from each Queue object's last hour. "Duels live"
+  is approximated by matches that ended in the last five minutes, by location.
+- **Feature flags** are `config.flag` audit entries; a flag's description is the reason given at
+  its latest change. `/v1/config` serves them as `flags`.
+- **The minimum app version** is served as the minimum protocol, which the admin already edits.
+  There's no separate app version setting.
+- **Staff** are added locally with `POST /v1/dev/staff` (stand-ins only) and in production with
+  an insert into `staff`, written to `audits` by hand.
+
+## 19 December 2026: Pro, reports, fair play and the admin console end to end
+
+- **Where Pro shows.** The inline Pro card (`pro-card.tsx`) appears only where a Pro feature the
+  player opened would be, so it never shows in onboarding, after a duel or unasked in the first
+  3 days. It offers the free week while the player hasn't used it, and "See Rally Pro" after.
+  The grace-period banner is the one Pro element outside a Pro feature: it shows on the lobby and
+  the subscription screen only while the store is retrying a payment.
+- **Subscription screen.** Status comes from `GET /v1/pro`; prices come from the store offering
+  (the stub shows $5.99 and $39.99). The trial terms name the charge date (today plus 7 days) and
+  the store before the buy button. The yearly tile shows a monthly figure only when the store's
+  price string parses cleanly. The Pro list names only what exists now: full results and trends,
+  the daily archive and rooms of 8.
+- **Reports and blocks.** Report is a sheet (`/report?player=&name=&match=`) opened from a
+  profile or a result against a live opponent, with an optional "also block". Block asks first,
+  inline, on the profile and the result. Blocked players are listed in Settings.
+- **Another player's profile** (`/u/:username`) is built here, because block and report from a
+  profile need it: head-to-head, Add friend or Accept, Challenge, ratings, streak length, level,
+  recent duels, Report and Block.
+- **Fair play.** The app shows decisions and their appeals and the reports the player sent
+  (`/fair-play`, also linked from Settings). A hold is never shown: the leaderboard reply no
+  longer gives `held` as the reason you're missing (product.md 5.4).
+- **Appeals in the console.** Appeals were stored as self-reports and showed in the report queue
+  as "Other" with the raw note. `AdminReport.appeal` now carries the appealed decision, the note
+  is the player's own words, and the console tags it "Appeal" and explains that someone else must
+  close it.
+- **Test flake fixed.** The fakes server listened before its routes were added, so the setup's
+  health poll could build Hono's router early; the next `route()` threw and the fakes died, which
+  showed up as "Network connection lost" in the workerd tests. It now answers 503 until ready.
+  A rarer flake remains: the local Hyperdrive proxy sometimes drops connections mid-query
+  ("Connection terminated unexpectedly"), about 1 run in 8 when the workerd files run in parallel.

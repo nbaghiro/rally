@@ -28,6 +28,7 @@ import { iso, now } from "./clock.ts";
 import { database } from "./database.ts";
 import type { Env } from "./env.ts";
 import { streakView } from "./progress.ts";
+import { expectSocial } from "./safety.ts";
 import { friendAcceptedPush, friendRequestPush, sendPush } from "./push.ts";
 
 /** Whether a player may be found by their exact username: their privacy setting allows it. */
@@ -88,6 +89,7 @@ friends.post("/v1/friends", async (c) => {
     const me = await identify(c, "POST /v1/friends");
     const input = await parsed<FriendAsk>(c, "POST /v1/friends");
     const db = database(c.env);
+    await expectSocial(db, me.playerId);
     const at = now();
     const byName = "username" in input;
     const found = byName

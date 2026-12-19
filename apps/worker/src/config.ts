@@ -31,6 +31,14 @@ export type ConfigVars = {
     /** The Google service account that decodes Play Integrity tokens. The key is a secret. */
     PLAY_INTEGRITY_CLIENT_EMAIL?: string;
     PLAY_INTEGRITY_PRIVATE_KEY?: string;
+    /** The Authorization value RevenueCat sends with its webhook. A secret. */
+    REVENUECAT_WEBHOOK_AUTH?: string;
+    /** Cloudflare Access: the team domain, such as `https://rally.cloudflareaccess.com`. */
+    ACCESS_TEAM_DOMAIN?: string;
+    /** The Access application's audience (AUD) tag for the admin host. */
+    ACCESS_AUD?: string;
+    /** Sentry's DSN for the Worker. Unset, errors are only logged by Cloudflare. */
+    SENTRY_DSN?: string;
 };
 
 export type Config = {
@@ -49,6 +57,8 @@ export type Config = {
 };
 
 const ENVIRONMENTS = ["development", "test", "staging", "production"] as const;
+
+const ACCESS_TEAM = /^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/;
 
 const LOCAL = /localhost|127\.0\.0\.1|\.localhost\b|10\.0\.2\.2/;
 
@@ -88,8 +98,19 @@ export function readConfig(vars: ConfigVars): Config {
                 throw new Error(`${name} must be a public https address in ${environment}.`);
             }
         }
-        for (const name of ["GUEST_JWT_KEY", "RESEND_API_KEY", "EMAIL_FROM"] as const) {
+        for (const name of [
+            "GUEST_JWT_KEY",
+            "RESEND_API_KEY",
+            "EMAIL_FROM",
+            "REVENUECAT_WEBHOOK_AUTH",
+            "ACCESS_AUD",
+        ] as const) {
             if (!vars[name]?.trim()) throw new Error(`${name} must be set in ${environment}.`);
+        }
+        if (!ACCESS_TEAM.test(vars.ACCESS_TEAM_DOMAIN?.trim() ?? "")) {
+            throw new Error(
+                `ACCESS_TEAM_DOMAIN must be https://<team>.cloudflareaccess.com in ${environment}.`,
+            );
         }
     }
     return { environment, standIns, siteUrl, appleSignIn, databaseDriver };

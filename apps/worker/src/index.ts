@@ -21,6 +21,7 @@ import { iso, now } from "./clock.ts";
 import { readConfig } from "./config.ts";
 import { database } from "./database.ts";
 import { account } from "./account.ts";
+import { admin } from "./admin.ts";
 import { boards } from "./boards.ts";
 import { jobHooks } from "./cron.ts";
 import { daily } from "./daily.ts";
@@ -32,6 +33,9 @@ import { devices } from "./devices.ts";
 import { events } from "./events.ts";
 import { matches } from "./history.ts";
 import { profile } from "./profile.ts";
+import { purchases } from "./purchases.ts";
+import { expectSocial, safety } from "./safety.ts";
+import { reportError } from "./sentry.ts";
 import type { Env } from "./env.ts";
 import { STAND_IN_PATH, standInNeon } from "./fakes.ts";
 import { jobFor, runJob } from "./jobs.ts";
@@ -46,6 +50,9 @@ const app = new Hono<App>();
 
 app.onError((error, c) => {
     if (error instanceof ApiError) return errorResponse(error.code, error.message, error.extra);
+    c.executionCtx.waitUntil(
+        reportError(c.env, { error, where: `${c.req.method} ${c.req.routePath}`, url: c.req.url }),
+    );
     const message = c.env.RALLY_ENV === "production" ? "Something went wrong." : error.message;
     return errorResponse("server_error", message);
 });
@@ -83,6 +90,7 @@ app.get("/v1/config", async (c) => {
     return c.json<ServerConfig>({
         minProtocol: Math.max(1, live.minProtocol ?? PROTOCOL_VERSION),
         maintenance: live.maintenance,
+        flags: Object.fromEntries(live.flags.map((flag) => [flag.name, flag.on])),
         launchDay: launch ?? utcDate(at),
         now: iso(at),
     });
@@ -125,6 +133,7 @@ app.post("/v1/rooms", async (c) => {
     const db = database(c.env);
     const [player, pro] = await Promise.all([playerById(db, me.playerId), proFor(db, me.playerId)]);
     if (!player) throw new ApiError("unauthorized");
+    await expectSocial(db, me.playerId);
     if (settings.mode === "sprint" && settings.templates && !pro.pro) {
         throw new ApiError("pro_required", "Custom question types are a Pro setting.");
     }
@@ -190,6 +199,9 @@ app.route("/", drills);
 app.route("/", leagues);
 app.route("/", boards);
 app.route("/", friends);
+app.route("/", safety);
+app.route("/", purchases);
+app.route("/", admin);
 app.route("/v1/dev", dev);
 
 app.all("/v1/*", () => errorResponse("not_found", "No such route."));
@@ -223,6 +235,12 @@ export default {
         readConfig(env);
         const job = jobFor(controller.cron);
         const db = database(env);
-        ctx.waitUntil(runJob(job, db, now(), jobHooks(env, db)));
+        ctx.waitUntil(
+            runJob(job, db, now(), jobHooks(env, db)).catch((error: unknown) =>
+                reportError(env, { error, where: `job ${job}` }).then(() => {
+                    throw error;
+                }),
+            ),
+        );
     },
 } satisfies ExportedHandler<Env>;
