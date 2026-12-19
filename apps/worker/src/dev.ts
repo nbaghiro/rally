@@ -8,6 +8,7 @@ import { playerByUsername, signUp } from "@rally/db/players";
 import { setRating } from "@rally/db/ratings";
 import { START } from "@rally/rules/glicko";
 
+import { finishDeletions } from "./account.ts";
 import { ApiError } from "./api.ts";
 import { clockOffset, iso, now, setClockOffset } from "./clock.ts";
 import { readConfig } from "./config.ts";
@@ -108,6 +109,9 @@ dev.post("/clock", async (c) => {
 dev.post("/jobs/:job", async (c) => {
     const job = c.req.param("job") as Job;
     if (!JOBS.includes(job)) throw new ApiError("not_found", `No job called ${job}.`);
-    const steps = await runJob(job, database(c.env), now());
+    const db = database(c.env);
+    const steps = await runJob(job, db, now(), {
+        deletions: (at) => finishDeletions(c.env, db, at),
+    });
     return c.json({ job, steps });
 });

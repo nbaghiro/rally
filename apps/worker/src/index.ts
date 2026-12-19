@@ -5,27 +5,28 @@ import type { GuestSession, GuestStart } from "@rally/contract/auth";
 import type { Health } from "@rally/contract/health";
 import { ROOM_ALPHABET, RoomCode } from "@rally/contract/primitives";
 import { PROTOCOL } from "@rally/contract/protocol";
-import { ROUTES, type RouteKey } from "@rally/contract/routes";
+import type { RouteKey } from "@rally/contract/routes";
 import { ROOM_SIZE_FREE, ROOM_SIZE_PRO, type RoomCreate } from "@rally/contract/room";
 import { proFor } from "@rally/db/money";
 import { createGuest, isGuest, playerById } from "@rally/db/players";
 
-import { ApiError, INTERNAL, errorResponse } from "./api.ts";
-import { signGuest, tokenFrom, verifyToken, type Identity } from "./auth.ts";
+import { ApiError, INTERNAL, errorResponse, identify, parsed, type App } from "./api.ts";
+import { signGuest, tokenFrom, verifyToken } from "./auth.ts";
 import { now } from "./clock.ts";
 import { readConfig } from "./config.ts";
 import { database } from "./database.ts";
+import { account, finishDeletions } from "./account.ts";
 import { dev } from "./dev.ts";
+import { devices } from "./devices.ts";
 import type { Env } from "./env.ts";
 import { STAND_IN_PATH, standInNeon } from "./fakes.ts";
 import { jobFor, runJob } from "./jobs.ts";
+import { signin } from "./signin.ts";
 
 export { Duel } from "./duel.ts";
 export { Player } from "./player.ts";
 export { Queue } from "./queue.ts";
 export { Room } from "./room.ts";
-
-type App = { Bindings: Env };
 
 const app = new Hono<App>();
 
@@ -34,26 +35,6 @@ app.onError((error, c) => {
     const message = c.env.RALLY_ENV === "production" ? "Something went wrong." : error.message;
     return errorResponse("server_error", message);
 });
-
-/** The caller's identity, checked against what the route allows. */
-async function identify(c: Context<App>, key: RouteKey): Promise<Identity | null> {
-    const auth = ROUTES[key].auth;
-    if (auth === "none" || auth === "webhook") return null;
-    const token = tokenFrom(c.req.raw);
-    const identity = token ? await verifyToken(c.env, token) : null;
-    if (!identity) throw new ApiError("unauthorized");
-    if (auth === "account" && identity.guest) throw new ApiError("account_required");
-    return identity;
-}
-
-async function parsed<T>(c: Context<App>, key: RouteKey): Promise<T> {
-    const schema = (ROUTES[key] as { body?: { safeParse(v: unknown): unknown } }).body;
-    const json: unknown = await c.req.json().catch(() => ({}));
-    if (!schema) return json as T;
-    const result = schema.safeParse(json) as { success: boolean; data?: T; error?: Error };
-    if (!result.success) throw new ApiError("bad_request", result.error?.message);
-    return result.data as T;
-}
 
 app.get("/v1/health", (c) => {
     const { standIns } = readConfig(c.env);
@@ -79,7 +60,7 @@ app.post("/v1/auth/guest", async (c) => {
 });
 
 app.post("/v1/rooms", async (c) => {
-    const me = (await identify(c, "POST /v1/rooms")) as Identity;
+    const me = await identify(c, "POST /v1/rooms");
     const { settings } = await parsed<z.infer<typeof RoomCreate>>(c, "POST /v1/rooms");
     const db = database(c.env);
     const [player, pro] = await Promise.all([playerById(db, me.playerId), proFor(db, me.playerId)]);
@@ -111,7 +92,7 @@ async function upgrade(
     if (c.req.header("upgrade")?.toLowerCase() !== "websocket") {
         throw new ApiError("bad_request", "Expected a WebSocket upgrade.");
     }
-    const me = (await identify(c, key)) as Identity;
+    const me = await identify(c, key);
     const cf = c.req.raw.cf as { colo?: string; continent?: string } | undefined;
     const headers = new Headers({ upgrade: "websocket" });
     headers.set(INTERNAL.player, me.playerId);
@@ -138,6 +119,9 @@ app.get("/v1/rooms/:code", (c) => {
     return upgrade(c, "GET /v1/rooms/:code", c.env.ROOM.getByName(code.data));
 });
 
+app.route("/", signin);
+app.route("/", account);
+app.route("/", devices);
 app.route("/v1/dev", dev);
 
 app.all("/v1/*", () => errorResponse("not_found", "No such route."));
@@ -170,6 +154,7 @@ export default {
     async scheduled(controller, env, ctx) {
         readConfig(env);
         const job = jobFor(controller.cron);
-        ctx.waitUntil(runJob(job, database(env), now()));
+        const db = database(env);
+        ctx.waitUntil(runJob(job, db, now(), { deletions: (at) => finishDeletions(env, db, at) }));
     },
 } satisfies ExportedHandler<Env>;

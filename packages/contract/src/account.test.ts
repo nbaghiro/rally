@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MePatch, Settings } from "./account.ts";
+import { MePatch, Settings, SignUp } from "./account.ts";
 
 describe("settings", () => {
     it("fills every default from an empty object, as a new guest's row has", () => {
@@ -29,10 +29,17 @@ describe("profile changes", () => {
         expect(patch).toEqual({ settings: { privacy: { findable: false } } });
     });
 
-    it("takes the birth month as year and month only", () => {
-        expect(MePatch.safeParse({ born: "2008-04" }).success).toBe(true);
-        expect(MePatch.safeParse({ born: "2008-04-12" }).success).toBe(false);
-        expect(MePatch.safeParse({ born: "2008-13" }).success).toBe(false);
+    it("takes the birth month at sign-up as year and month only", () => {
+        const base = {
+            session: "opaque-session-token",
+            username: "amara_o",
+            timezone: "Europe/London",
+        };
+        expect(SignUp.safeParse({ ...base, born: "2008-04" }).success).toBe(true);
+        expect(SignUp.parse({ ...base, born: "2008-04" }).country).toBeNull();
+        expect(SignUp.safeParse({ ...base, born: "2008-04-12" }).success).toBe(false);
+        expect(SignUp.safeParse({ ...base, born: "2008-13" }).success).toBe(false);
+        expect(MePatch.safeParse({ born: "2008-04" }).success).toBe(false);
     });
 
     it("refuses an empty change", () => {

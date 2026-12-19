@@ -337,6 +337,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@rally/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       '@rally/contract':
         specifier: workspace:*
         version: link:../../packages/contract

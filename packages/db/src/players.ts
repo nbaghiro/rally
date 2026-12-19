@@ -94,6 +94,22 @@ export function signUp(input: {
     };
 }
 
+/**
+ * Stops the batch when another player left this name in the last 30 days, or holds it now, so a
+ * sign-up or rename that races another still can't take it.
+ */
+export function expectNameFree(playerId: string, username: string, at: string): Statement {
+    return {
+        text: `select expect(not exists (
+                select 1 from names where username = $2 and player_id <> $1
+                    and released_at > $3::timestamptz - make_interval(days => $4)
+            ) and not exists (
+                select 1 from players where username = $2 and id <> $1
+            ), 'username held')`,
+        values: [playerId, username, at, NAME_HOLD_DAYS],
+    };
+}
+
 /** Whether a username can be taken: nobody has it, and nobody else left it in the last 30 days. */
 export async function usernameFree(
     db: Driver,
@@ -101,15 +117,46 @@ export async function usernameFree(
     playerId: string,
     now: string,
 ): Promise<boolean> {
-    const { rowCount } = await db.query({
-        text: `select 1 from players where username = $1 and id <> $2
+    return (await usernameState(db, username, playerId, now)) === "free";
+}
+
+/** Whether a name is free, taken by a player now, or held after someone left it. */
+export async function usernameState(
+    db: Driver,
+    username: string,
+    playerId: string,
+    now: string,
+): Promise<"free" | "taken" | "held"> {
+    const { rows } = await db.query({
+        text: `select 'taken' as state from players where username = $1 and id <> $2
             union all
-            select 1 from names where username = $1 and player_id <> $2
+            select 'held' from names where username = $1 and player_id <> $2
                 and released_at > $3::timestamptz - make_interval(days => $4)
             limit 1`,
         values: [username, playerId, now, NAME_HOLD_DAYS],
     });
-    return rowCount === 0;
+    return rows[0] ? (text(rows[0], "state") as "taken" | "held") : "free";
+}
+
+/** Which of these names nobody has or holds, in the order given. */
+export async function freeUsernames(
+    db: Driver,
+    names: readonly string[],
+    playerId: string,
+    now: string,
+): Promise<string[]> {
+    if (names.length === 0) return [];
+    const { rows } = await db.query({
+        text: `select n.name from unnest($1::citext[]) with ordinality as n(name, i)
+            where not exists (select 1 from players where username = n.name and id <> $2)
+                and not exists (
+                    select 1 from names where username = n.name and player_id <> $2
+                        and released_at > $3::timestamptz - make_interval(days => $4)
+                )
+            order by n.i`,
+        values: [names, playerId, now, NAME_HOLD_DAYS],
+    });
+    return rows.map((row) => text(row, "name"));
 }
 
 /** When the player may next change their username, or null if they may now. */
@@ -132,13 +179,7 @@ export async function nextUsernameChange(
  */
 export function rename(playerId: string, username: string, at: string): Statement[] {
     return [
-        {
-            text: `select expect(not exists (
-                    select 1 from names where username = $2 and player_id <> $1
-                        and released_at > $3::timestamptz - make_interval(days => $4)
-                ), 'username held')`,
-            values: [playerId, username, at, NAME_HOLD_DAYS],
-        },
+        expectNameFree(playerId, username, at),
         {
             text: `insert into names (username, player_id, released_at)
                 select username, id, $2::timestamptz from players where id = $1 and username is not null

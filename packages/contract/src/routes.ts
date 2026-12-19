@@ -6,6 +6,8 @@ import {
     ExportReply,
     Me,
     MePatch,
+    SignedUp,
+    SignUp,
     UsernameCheck,
     UsernameSuggestion,
 } from "./account.ts";
@@ -64,11 +66,14 @@ export const ROUTES = {
     "POST /v1/auth/email/verify": { auth: "none", body: EmailVerify, reply: Session },
     "GET /v1/auth/google/start": { auth: "none", query: SocialStart, reply: null },
     "GET /v1/auth/apple/start": { auth: "none", query: SocialStart, reply: null },
+    "GET /v1/auth/google/callback": { auth: "none", reply: null },
+    "GET /v1/auth/apple/callback": { auth: "none", reply: null },
     "POST /v1/auth/apple/native": { auth: "none", body: AppleNative, reply: Session },
     "POST /v1/auth/handoff": { auth: "none", body: Handoff, reply: Session },
     "POST /v1/auth/refresh": { auth: "none", body: Refresh, reply: Token },
     "POST /v1/auth/guest": { auth: "none", body: GuestStart, reply: GuestSession },
     "POST /v1/auth/sign-out": { auth: "none", body: SignOut, reply: null },
+    "POST /v1/auth/sign-up": { auth: "account", body: SignUp, reply: SignedUp },
     "POST /v1/auth/neon/webhook": { auth: "webhook", body: NeonOtpWebhook, reply: null },
 
     "GET /v1/me": { auth: "player", reply: Me },

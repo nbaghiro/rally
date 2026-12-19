@@ -37,8 +37,19 @@ function month(at: number, add: number): string {
         .slice(0, 10);
 }
 
+/** Steps that need the Worker's bindings, passed in so this file stays plain TypeScript. */
+export type JobHooks = {
+    /** Deletes accounts whose 30 days have passed, with their Apple tokens and Neon users. */
+    deletions?: (at: string) => Promise<{ deleted: number; failed: number }>;
+};
+
 /** Runs one job at `at` and lists the steps it took, for the logs and the dev route. */
-export async function runJob(job: Job, db: Driver, at: number): Promise<string[]> {
+export async function runJob(
+    job: Job,
+    db: Driver,
+    at: number,
+    hooks: JobHooks = {},
+): Promise<string[]> {
     const done: string[] = [];
     const now = new Date(at).toISOString();
     if (job === "ghosts") {
@@ -67,6 +78,12 @@ export async function runJob(job: Job, db: Driver, at: number): Promise<string[]
         done.push(`held ${due.length}`);
         await db.query(purgePushes(now));
         done.push("purged pushes");
+        if (hooks.deletions) {
+            const { deleted, failed } = await hooks.deletions(now);
+            done.push(
+                `deleted ${deleted} accounts${failed > 0 ? `, ${failed} vendor calls failed` : ""}`,
+            );
+        }
         await db.transaction(dropPartitions(month(at, -12), month(at, -13)));
         done.push("dropped old partitions");
     }

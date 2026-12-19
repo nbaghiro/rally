@@ -1,7 +1,7 @@
 import { serve, type ServerType } from "@hono/node-server";
 import { Hono } from "hono";
 
-import { oauthFakes } from "./oauth.ts";
+import { oauthFakes, type Revocation } from "./oauth.ts";
 import { pushFake, type PushMessage } from "./push.ts";
 import { revenuecatFake, type WebhookEvent } from "./revenuecat.ts";
 
@@ -11,6 +11,7 @@ export type Fakes = {
     url: string;
     pushes: PushMessage[];
     purchases: WebhookEvent[];
+    revocations: Revocation[];
     close: () => Promise<void>;
 };
 
@@ -39,13 +40,15 @@ export async function startFakes(options: { port?: number } = {}): Promise<Fakes
         auth: process.env.REVENUECAT_WEBHOOK_AUTH ?? "rally-local-revenuecat",
     });
     root.get("/health", (c) => c.json({ ok: true }));
-    root.route("/", await oauthFakes(url));
+    const revocations: Revocation[] = [];
+    root.route("/", await oauthFakes(url, revocations));
     root.route("/", push.app);
     root.route("/", revenuecat.app);
     return {
         url,
         pushes: push.sent,
         purchases: revenuecat.sent,
+        revocations,
         close: () =>
             new Promise<void>((resolve, reject) =>
                 server.close((error) => (error ? reject(error) : resolve())),

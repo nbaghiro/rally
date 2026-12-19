@@ -1,5 +1,10 @@
 // Global setup for the workerd tests: a throwaway, migrated database on the TEST_DATABASE_URL
-// server (Docker Postgres on 9502), with a ghost pool, handed to the Worker's Hyperdrive binding.
+// server (Docker Postgres on 9502), with a ghost pool, handed to the Worker's Hyperdrive binding,
+// and the fakes server (the Apple and Google stand-in pages) on the test port 19509. Sign-in
+// emails go to Mailpit on 9506, from `pnpm services:up`.
+import { spawn, type ChildProcess } from "node:child_process";
+import { join } from "node:path";
+
 import type { TestProject } from "vitest/node";
 
 import { addPlayer, addRatedGames, testDatabase } from "@rally/db/fixtures";
@@ -10,6 +15,34 @@ declare module "vitest" {
         databaseUrl: string;
         ghostPlayer: string;
     }
+}
+
+export const TEST_FAKES_PORT = 19509;
+
+async function startFakes(): Promise<ChildProcess> {
+    const url = `http://127.0.0.1:${TEST_FAKES_PORT}/health`;
+    if (
+        await fetch(url)
+            .then((r) => r.ok)
+            .catch(() => false)
+    ) {
+        throw new Error(`Port ${TEST_FAKES_PORT} is taken; stop whatever holds it first.`);
+    }
+    const child = spawn(process.execPath, [join(import.meta.dirname, "../fakes/src/server.ts")], {
+        env: { ...process.env, FAKES_PORT: String(TEST_FAKES_PORT), NODE_ENV: "test" },
+        stdio: "ignore",
+    });
+    for (let tries = 0; tries < 100; tries++) {
+        if (
+            await fetch(url)
+                .then((r) => r.ok)
+                .catch(() => false)
+        )
+            return child;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    child.kill();
+    throw new Error("The fakes server didn't start for the object tests.");
 }
 
 export default async function setup(project: TestProject) {
@@ -32,7 +65,9 @@ export default async function setup(project: TestProject) {
     await database.db.query(refreshGhosts);
     project.provide("databaseUrl", database.url);
     project.provide("ghostPlayer", ghost);
+    const fakes = await startFakes();
     return async () => {
+        fakes.kill();
         await database.db.close();
         await database.drop();
     };

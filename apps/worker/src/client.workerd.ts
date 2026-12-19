@@ -23,6 +23,55 @@ export async function post(path: string, body: unknown, jwt?: string): Promise<R
     });
 }
 
+/** Any request to the Worker, with a JSON body and a bearer JWT when given. */
+export async function call(
+    method: string,
+    path: string,
+    options: { body?: unknown; jwt?: string; headers?: Record<string, string> } = {},
+): Promise<Response> {
+    return SELF.fetch(`${BASE}${path}`, {
+        method,
+        redirect: "manual",
+        headers: {
+            ...(options.body === undefined ? {} : { "content-type": "application/json" }),
+            ...(options.jwt ? { authorization: `Bearer ${options.jwt}` } : {}),
+            ...options.headers,
+        },
+        body: options.body === undefined ? null : JSON.stringify(options.body),
+    });
+}
+
+/** A fresh address for each test, so Mailpit searches and stand-in users never collide. */
+export function freshEmail(label: string): string {
+    return `${label}-${crypto.randomUUID().slice(0, 8)}@rally.localhost`;
+}
+
+export const MAILPIT = "http://localhost:9506";
+export const FAKES = "http://localhost:19509";
+
+/** The text of the newest email Mailpit caught for an address, waiting up to `ms`. */
+export async function mailTo(
+    email: string,
+    ms = 5_000,
+): Promise<{ subject: string; text: string }> {
+    const until = Date.now() + ms;
+    while (Date.now() < until) {
+        const search = await fetch(
+            `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`,
+        );
+        const found = (await search.json()) as { messages?: { ID: string; Subject: string }[] };
+        const first = found.messages?.[0];
+        if (first) {
+            const message = (await (
+                await fetch(`${MAILPIT}/api/v1/message/${first.ID}`)
+            ).json()) as { Text: string };
+            return { subject: first.Subject, text: message.Text };
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error(`No email to ${email} within ${ms} ms.`);
+}
+
 export type TestPlayer = { playerId: string; username: string; jwt: string };
 
 export async function makePlayer(ratings: Record<string, number> = {}): Promise<TestPlayer> {

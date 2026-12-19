@@ -23,7 +23,8 @@ built.
   latency rule (`latency.ts`), results from places and endings (`outcome.ts`), the daily and five
   a day (`daily.ts`), Glicko-2 (`glicko.ts`), provisional and overall ratings (`ratings.ts`),
   divisions, matchmaking windows, pairing and ghosts, aborts, local dates (`calendar.ts`),
-  streaks, XP and levels, leagues, Pro state from purchases and suspicion scoring.
+  streaks, XP and levels, leagues, Pro state from purchases, suspicion scoring, the age gate
+  (`age.ts`) and the username rules with the word filter (`usernames.ts`).
   `smoke.ts` runs the rules over fixed seeds, and `smoke.json` is its committed output; the same
   comparison runs on Node (`smoke.test.ts`), in workerd (`apps/worker/src/rules.workerd.test.ts`)
   and under the app's Jest preset (`apps/app/src/rules.jest.test.ts`).
@@ -50,10 +51,19 @@ built.
   bundle id, site address and the settings that override them), the fonts and the renderer.
 - `apps/worker`: Hono routes under `/v1` (`index.ts`): health, `POST /v1/auth/guest`,
   `POST /v1/rooms`, and the socket upgrades `/v1/live`, `/v1/duels/:id` and `/v1/rooms/:code`
-  with the token in the `bearer.` subprotocol. `auth.ts` verifies Neon-issued tokens against the
-  JWKS (the stand-in in `fakes.ts` when stand-ins are on) and signs guest tokens. The objects use
-  the Hibernation API: `player.ts` (presence, the one live duel, challenges, the queue relay),
-  `queue.ts` (tickets and the 500 ms pairing alarm, ghost and pace-line offers), `duel.ts` (the
+  with the token in the `bearer.` subprotocol. `api.ts` checks callers and bodies against the
+  contract's routes table. Accounts: `signin.ts` (the Neon Auth proxy: email codes, Google and
+  Apple by redirect with the one-time handoff, native Apple behind `APPLE_SIGN_IN`, refresh,
+  sign-out and the signed `send.otp` webhook), `neon.ts` (Neon Auth's endpoints over fetch and
+  the webhook signature check), `email.ts` (Resend deployed, Mailpit locally, and the sign-in
+  email), `account.ts` (sign-up with the age gate, the guest merge and the first rated duel,
+  `/v1/me`, usernames, deletion and the nightly part of it), `apple.ts` (code exchange and token
+  revocation), `devices.ts` and `integrity.ts` (App Attest and Play Integrity verdicts).
+  `auth.ts` verifies Neon-issued tokens against the JWKS and signs guest tokens; `fakes.ts` is the
+  Neon Auth stand-in, serving the same endpoints when stand-ins are on. The objects use
+  the Hibernation API: `player.ts` (presence, the one live duel, challenges, the queue relay, and
+  the player's short-lived sign-in secrets), `queue.ts` (tickets and the 500 ms pairing alarm,
+  ghost and pace-line offers), `duel.ts` (the
   match: clock sync, answer checks, disconnects, the checkpoint, the outbox and the idempotent
   result write, R2 logs, rematch) with one engine per mode in `sprint.ts`, `reach.ts` and
   `recall.ts` behind `game.ts`, and `room.ts` (codes, host, ready flags, starting matches).
@@ -61,9 +71,10 @@ built.
   routes refused unless stand-ins are on: test players with a token, the dev clock
   (`clock.ts`) and a trigger for each cron job in `jobs.ts`. The object tests
   (`*.workerd.test.ts`) run in workerd against a throwaway database made by
-  `vitest.objects.ts`. The settings check refuses stand-ins and local addresses when deployed.
-- `apps/fakes`: the Apple and Google stand-in pages, the RevenueCat webhook sender and the Expo
-  push sink on 9509.
+  `vitest.objects.ts`, with the fakes on 19509 and Mailpit. The settings check refuses stand-ins,
+  local addresses and missing email settings when deployed.
+- `apps/fakes`: the Apple and Google stand-in pages (with Apple's token exchange and revoke
+  endpoints), the RevenueCat webhook sender and the Expo push sink on 9509.
 - `apps/app`: Expo Router on iOS, Android and the web player, phones only, the fonts embedded,
   the icons and splash, a welcome screen and the not-found screen, and a Maestro launch flow.
 - `apps/site`: Astro on 9500 with the hero and the 404 page.
@@ -75,7 +86,8 @@ built.
 - `apps/spike`: a throwaway Worker for the spikes recorded in `decisions.md` (bot duels with and
   without an end alarm, the match write from an object over both drivers, the Neon Auth SDK under
   workerd, jose key rotation, a Neon Auth stand-in), and `scripts/spike-hibernation.ts`,
-  `spike-latency.ts`, `neon-smoke.ts`, `spike-bots.ts` and `cloudflare-analytics.ts`, each with a
+  `spike-latency.ts`, `neon-smoke.ts` (every sign-in method against the `dev` branch, and through a
+  Worker set up against it), `spike-bots.ts` and `cloudflare-analytics.ts`, each with a
   `--dry-run` against the stand-ins.
 
 Nothing is deployed, and no vendor is called. Everything else in `plan.md` is still to come.

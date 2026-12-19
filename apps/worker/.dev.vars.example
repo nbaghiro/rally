@@ -35,3 +35,28 @@ NEON_HTTP_URL=
 # The Worker's Ed25519 key for guest tokens, as base64 PKCS #8. A secret when set. Leave it empty
 # locally: with the stand-ins on, the Worker signs guest tokens with a fixed development key.
 GUEST_JWT_KEY=
+
+# Email. Locally the sign-in emails go to Mailpit; deployed they go through Resend, and the Worker
+# refuses to start without both of these. RESEND_API_KEY is a secret.
+RESEND_API_KEY=
+EMAIL_FROM=Rally <signin@rally.localhost>
+
+# The bundle id and Android package, pending the name check (open decision 9). It is also the
+# client id for native Apple sign-in and the package Play Integrity checks.
+RALLY_APP_ID=app.rally.duels
+
+# Sign in with Apple: the team id, the Sign in with Apple key's id and its PEM (a secret), and the
+# Services ID that Neon Auth's web redirect uses. Needed to exchange the native button's code and
+# to revoke tokens when an account is deleted. Locally the fakes on 9509 answer instead.
+APPLE_TEAM_ID=
+APPLE_KEY_ID=
+APPLE_PRIVATE_KEY=
+APPLE_SERVICES_ID=
+
+# Device integrity: the App Attest environment the build is signed for (development for
+# development builds, production for TestFlight and the store), and the Google service account
+# that decodes Play Integrity tokens (its key is a secret). With the stand-ins on every device
+# gets the same verdict and none of these are read.
+APP_ATTEST_ENVIRONMENT=development
+PLAY_INTEGRITY_CLIENT_EMAIL=
+PLAY_INTEGRITY_PRIVATE_KEY=

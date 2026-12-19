@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { html } from "hono/html";
 import { exportJWK, generateKeyPair, SignJWT, type CryptoKey, type JWK } from "jose";
 
@@ -37,9 +37,13 @@ export function fakeSubject(provider: Provider, email: string): string {
         : hash.slice(0, 21);
 }
 
-export async function oauthFakes(baseUrl: string): Promise<Hono> {
+/** A revocation the Apple stand-in received, for tests to check. */
+export type Revocation = { token: string; clientId: string; hint: string };
+
+export async function oauthFakes(baseUrl: string, revoked: Revocation[] = []): Promise<Hono> {
     const keys: Record<Provider, Key> = { apple: await makeKey(), google: await makeKey() };
     const grants = new Map<string, Grant>();
+    const refreshTokens = new Set<string>();
     const app = new Hono();
 
     async function issue(provider: Provider, grant: Grant): Promise<string> {
@@ -73,7 +77,11 @@ export async function oauthFakes(baseUrl: string): Promise<Hono> {
             const audience =
                 typeof body.audience === "string" ? body.audience : DEFAULT_AUDIENCE[provider];
             const nonce = typeof body.nonce === "string" ? body.nonce : null;
-            return c.json({ id_token: await issue(provider, { email, audience, nonce }) });
+            const grant = { email, audience, nonce };
+            // The authorization code the native button also returns, for the token exchange.
+            const code = randomBytes(16).toString("hex");
+            grants.set(code, grant);
+            return c.json({ id_token: await issue(provider, grant), code });
         });
 
         app.get(`/${provider}/authorize`, (c) => {
@@ -135,20 +143,43 @@ export async function oauthFakes(baseUrl: string): Promise<Hono> {
             return c.redirect(target.toString(), 302);
         });
 
-        app.post(`/${provider}/token`, async (c) => {
+        const token = async (c: Context) => {
             const form = await c.req.parseBody();
             const code = typeof form.code === "string" ? form.code : "";
             const grant = grants.get(code);
             if (!grant) return c.json({ error: "invalid_grant" }, 400);
             grants.delete(code);
+            const refresh = randomBytes(16).toString("hex");
+            refreshTokens.add(refresh);
             return c.json({
                 access_token: randomBytes(16).toString("hex"),
                 token_type: "Bearer",
                 expires_in: 3600,
+                refresh_token: refresh,
                 id_token: await issue(provider, grant),
             });
-        });
+        };
+        app.post(`/${provider}/token`, token);
+        if (provider === "apple") app.post("/apple/auth/token", token);
     }
+
+    // Apple's revoke endpoint answers 200 for any token, as Apple's does.
+    app.post("/apple/auth/revoke", async (c) => {
+        const form = await c.req.parseBody();
+        const field = (name: string) => (typeof form[name] === "string" ? form[name] : "");
+        if (!field("token") || !field("client_id") || !field("client_secret")) {
+            return c.json({ error: "invalid_request" }, 400);
+        }
+        revoked.push({
+            token: field("token"),
+            clientId: field("client_id"),
+            hint: field("token_type_hint"),
+        });
+        refreshTokens.delete(field("token"));
+        return c.body(null, 200);
+    });
+
+    app.get("/apple/test/revocations", (c) => c.json(revoked));
 
     return app;
 }

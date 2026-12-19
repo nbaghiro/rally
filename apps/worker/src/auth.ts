@@ -21,7 +21,12 @@ import { readConfig } from "./config.ts";
 import type { Env } from "./env.ts";
 import { standInNeon } from "./fakes.ts";
 
-export type Identity = { playerId: string; guest: boolean };
+export type Identity = {
+    playerId: string;
+    guest: boolean;
+    /** The account's email from the Neon JWT, when it carries one. */
+    email?: string | null;
+};
 
 export const GUEST_DAYS = 30;
 const GUEST_KID = "guest-1";
@@ -92,7 +97,7 @@ const remoteSets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
  * a key set at the Worker's own `/fake/neon` path is answered in the isolate, so the verification
  * code is the same as in production without a request to itself.
  */
-function neonKeys(env: Env, base: string) {
+export function neonKeys(env: Env, base: string) {
     const standIns = readConfig(env).standIns;
     const key = `${standIns ? "stand-in" : "live"} ${base}`;
     let set = remoteSets.get(key);
@@ -143,7 +148,9 @@ export async function verifyToken(env: Env, token: string): Promise<Identity | n
             currentDate: at,
         });
         const claims = Claims.safeParse(payload);
-        return claims.success ? { playerId: claims.data.sub, guest: false } : null;
+        if (!claims.success) return null;
+        const email = typeof payload.email === "string" ? payload.email : null;
+        return { playerId: claims.data.sub, guest: false, email };
     } catch {
         return null;
     }

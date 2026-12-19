@@ -51,8 +51,25 @@ describe("readConfig", () => {
             NEON_AUTH_BASE_URL: "https://ep-example.neonauth.us-east-2.aws.neon.tech/neondb/auth",
             SITE_URL: "https://rally.app",
             GUEST_JWT_KEY: "a2V5",
+            RESEND_API_KEY: "re_example",
+            EMAIL_FROM: "Rally <signin@rally.app>",
         });
         expect(config.standIns).toBe(false);
+    });
+
+    it("refuses to start without email when deployed", () => {
+        const base = {
+            RALLY_ENV: "production",
+            NEON_AUTH_BASE_URL: "https://ep-example.neonauth.us-east-2.aws.neon.tech/neondb/auth",
+            SITE_URL: "https://rally.app",
+            GUEST_JWT_KEY: "a2V5",
+        };
+        expect(() => readConfig(base)).toThrow(/RESEND_API_KEY/);
+        expect(() => readConfig({ ...base, RESEND_API_KEY: "re_example" })).toThrow(/EMAIL_FROM/);
+    });
+
+    it("refuses an unknown App Attest environment", () => {
+        expect(() => readConfig({ APP_ATTEST_ENVIRONMENT: "sandbox" })).toThrow(/APP_ATTEST/);
     });
 
     it("refuses to sign guest tokens without a key when deployed", () => {

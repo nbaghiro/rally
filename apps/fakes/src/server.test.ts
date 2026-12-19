@@ -83,4 +83,47 @@ describe("fakes server", () => {
             await fakes.close();
         }
     });
+
+    it("exchanges the native Apple code for a refresh token and records its revocation", async () => {
+        const fakes = await startFakes();
+        try {
+            const issued = (await (
+                await fetch(`${fakes.url}/apple/test/token`, {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ email: "player@example.com" }),
+                })
+            ).json()) as { code: string };
+            const form = (fields: Record<string, string>) => ({
+                method: "POST",
+                headers: { "content-type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams(fields).toString(),
+            });
+            const exchanged = await fetch(
+                `${fakes.url}/apple/auth/token`,
+                form({ code: issued.code, grant_type: "authorization_code" }),
+            );
+            const { refresh_token: refresh } = (await exchanged.json()) as {
+                refresh_token: string;
+            };
+            expect(refresh).toMatch(/^[0-9a-f]{32}$/);
+            const again = await fetch(`${fakes.url}/apple/auth/token`, form({ code: issued.code }));
+            expect(again.status).toBe(400);
+            const revoke = await fetch(
+                `${fakes.url}/apple/auth/revoke`,
+                form({
+                    token: refresh,
+                    client_id: "app.rally.duels",
+                    client_secret: "secret",
+                    token_type_hint: "refresh_token",
+                }),
+            );
+            expect(revoke.status).toBe(200);
+            expect(fakes.revocations).toEqual([
+                { token: refresh, clientId: "app.rally.duels", hint: "refresh_token" },
+            ]);
+        } finally {
+            await fakes.close();
+        }
+    });
 });

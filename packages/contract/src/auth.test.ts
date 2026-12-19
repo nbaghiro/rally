@@ -29,10 +29,22 @@ describe("auth", () => {
 
     it("keeps unknown fields in the Neon webhook", () => {
         const body = {
+            event_id: "550e8400-e29b-41d4-a716-446655440000",
             event_type: "send.otp",
-            event_id: "evt_1",
-            data: { email: "a@b.co", otp: "123456", type: "sign-in", extra: 1 },
+            timestamp: "2026-12-18T12:00:00.000Z",
+            context: { endpoint_id: "ep-example", project_name: "Rally" },
+            user: { email: "a@b.co" },
+            event_data: {
+                otp_code: "123456",
+                otp_type: "sign-in",
+                delivery_preference: "email",
+                user_exists: false,
+                expires_at: "2026-12-18T12:05:00.000Z",
+                extra: 1,
+            },
         };
         expect(NeonOtpWebhook.parse(body)).toEqual(body);
+        const sms = { ...body, event_data: { otp_code: "12345", otp_type: "sign-in" } };
+        expect(NeonOtpWebhook.safeParse(sms).success).toBe(false);
     });
 });

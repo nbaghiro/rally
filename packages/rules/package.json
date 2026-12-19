@@ -5,6 +5,7 @@
     "type": "module",
     "exports": {
         "./aborts": "./src/aborts.ts",
+        "./age": "./src/age.ts",
         "./calendar": "./src/calendar.ts",
         "./daily": "./src/daily.ts",
         "./divisions": "./src/divisions.ts",
@@ -25,6 +26,7 @@
         "./sprint": "./src/sprint.ts",
         "./streaks": "./src/streaks.ts",
         "./suspicion": "./src/suspicion.ts",
+        "./usernames": "./src/usernames.ts",
         "./xp": "./src/xp.ts"
     },
     "scripts": {

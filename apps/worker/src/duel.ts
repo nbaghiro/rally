@@ -298,7 +298,7 @@ export class Duel extends DurableObject<Env> {
                     ? true
                     : optional(async () => {
                           const devices = await devicesFor(db, seat.playerId as string);
-                          return devices.some((d) => d.integrity === "valid");
+                          return devices.some((d) => d.integrity === "passed");
                       }, false),
             ),
         );

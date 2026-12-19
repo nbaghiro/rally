@@ -115,14 +115,10 @@ export const Me = z.object({
 });
 export type Me = z.infer<typeof Me>;
 
-/** `PATCH /v1/me`. `born` is accepted once, at sign-up. */
+/** `PATCH /v1/me`. The birth month is set once, at sign-up. */
 export const MePatch = z
     .object({
         username: Username.optional(),
-        born: z
-            .string()
-            .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
-            .optional(),
         country: Country.optional(),
         timezone: TimeZone.optional(),
         settings: SettingsPatch.optional(),
@@ -144,9 +140,32 @@ export type UsernameCheck = z.infer<typeof UsernameCheck>;
 /** `GET /v1/usernames/suggest`: a free name to prefill at sign-up. */
 export const UsernameSuggestion = z.object({ username: Username });
 
-/** `DELETE /v1/me`: deactivates at once, deletes after 30 days. */
+/**
+ * `POST /v1/auth/sign-up`: the age gate and the username after a new account's first sign-in. The
+ * session token lets the Worker remove the identity again when the age gate refuses it, and the
+ * guest JWT, when the device holds one, moves the guest's rows into the account.
+ */
+export const SignUp = z.object({
+    session: z.string().min(16),
+    /** Year and month only, `YYYY-MM`. */
+    born: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    username: Username,
+    timezone: TimeZone,
+    country: Country.nullable().default(null),
+    guest: z.string().min(20).optional(),
+});
+export type SignUp = z.infer<typeof SignUp>;
+
+export const SignedUp = z.object({ me: Me, merged: z.boolean() });
+export type SignedUp = z.infer<typeof SignedUp>;
+
+/**
+ * `DELETE /v1/me`: deactivates at once and deletes after 30 days. The session token signs the
+ * account out on every device.
+ */
 export const DeleteAccount = z.object({
     confirm: z.literal(true),
+    session: z.string().min(16),
 });
 export const DeleteAccountReply = z.object({ deletesAt: IsoTime });
 

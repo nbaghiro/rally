@@ -9,6 +9,7 @@
         "test": "vitest run"
     },
     "dependencies": {
+        "@rally/brand": "workspace:*",
         "@rally/contract": "workspace:*",
         "@rally/db": "workspace:*",
         "@rally/rules": "workspace:*",

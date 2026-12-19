@@ -1,7 +1,7 @@
 // Guest to account merge and account deletion (product.md 1.4 and 5.1, plan.md "Guests" and
 // "Sign-out and deletion").
 import type { Driver, Statement } from "./driver.ts";
-import { text } from "./rows.ts";
+import { maybeNum, num, text, time } from "./rows.ts";
 
 /** Days between asking for deletion and the rows going. Signing back in cancels it. */
 export const DELETION_DAYS = 30;
@@ -18,6 +18,47 @@ export type FirstDuel = {
     /** When the duel ended, which becomes the rating's `played_at`. */
     endedAt: string;
 };
+
+/** The guest's first Sprint ghost duel, with what's needed to rate it, or null if there is none. */
+export type GuestDuel = {
+    matchId: string;
+    seat: number;
+    /** 1, 0.5 or 0 for the guest. */
+    result: number;
+    /** The recorded player's rating and deviation when the ghost run was played. */
+    ghostRating: number;
+    ghostDeviation: number;
+    endedAt: string;
+};
+
+export async function guestFirstDuel(db: Driver, guestId: string): Promise<GuestDuel | null> {
+    const { rows } = await db.query({
+        text: `select s.match_id, s.seat, s.result::float8 as result, m.ended_at,
+                coalesce(g.rating, src.rating, src.rating_after) as ghost_rating,
+                coalesce(g.deviation, src.deviation, src.deviation_after) as ghost_deviation
+            from seats s
+            join matches m on m.id = s.match_id
+            join seats g on g.match_id = s.match_id and g.seat <> s.seat and g.ghost_match is not null
+            join seats src on src.match_id = g.ghost_match and src.seat = g.ghost_seat
+            where s.player_id = $1 and m.kind = 'ghost' and m.mode = 'sprint' and not m.rated
+                and m.ending <> 'void' and s.result is not null and s.rating_after is null
+            order by s.match_id
+            limit 1`,
+        values: [guestId],
+    });
+    const row = rows[0];
+    if (!row) return null;
+    const rating = maybeNum(row, "ghost_rating");
+    if (rating === null) return null;
+    return {
+        matchId: text(row, "match_id"),
+        seat: num(row, "seat"),
+        result: num(row, "result"),
+        ghostRating: rating,
+        ghostDeviation: maybeNum(row, "ghost_deviation") ?? 350,
+        endedAt: time(row, "ended_at"),
+    };
+}
 
 /**
  * Moves a guest's rows to an account and deletes the guest, in one transaction. The account's
@@ -155,4 +196,81 @@ export function deletePlayers(ids: readonly string[]): Statement[] {
         },
         { text: "delete from players where id = any($1::uuid[])", values: [ids] },
     ];
+}
+
+// Neon Auth keeps its users and linked accounts in the `neon_auth` schema of the same database.
+// Local Postgres and the test databases don't have it, so every query here checks first.
+
+/** Whether this database holds Neon Auth's schema, which only a Neon branch does. */
+export async function hasNeonAuth(db: Driver): Promise<boolean> {
+    const { rows } = await db.query({
+        text: `select to_regclass('neon_auth."user"') is not null as present`,
+    });
+    return rows[0]?.present === true;
+}
+
+/**
+ * The columns of `neon_auth.account` Rally reads. Neon doesn't document the table, and Better
+ * Auth's adapters name columns either in camel case or in snake case, so the names are read from
+ * the catalogue rather than assumed. `pnpm spike:neon` reports which the branch uses.
+ */
+export type NeonAccountColumns = { user: string; provider: string; refresh: string };
+
+const COLUMN_CHOICES = {
+    user: ["userId", "user_id"],
+    provider: ["providerId", "provider_id"],
+    refresh: ["refreshToken", "refresh_token"],
+} as const;
+
+export async function neonAccountColumns(db: Driver): Promise<NeonAccountColumns | null> {
+    const { rows } = await db.query({
+        text: `select column_name from information_schema.columns
+            where table_schema = 'neon_auth' and table_name = 'account'`,
+    });
+    const present = new Set(rows.map((row) => text(row, "column_name")));
+    const pick = (choices: readonly string[]) => choices.find((name) => present.has(name));
+    const user = pick(COLUMN_CHOICES.user);
+    const provider = pick(COLUMN_CHOICES.provider);
+    const refresh = pick(COLUMN_CHOICES.refresh);
+    return user && provider && refresh ? { user, provider, refresh } : null;
+}
+
+/**
+ * Apple refresh tokens Neon Auth stored when the player signed in with Apple by redirect, for
+ * revoking at deletion. Empty where there is no Neon Auth schema.
+ */
+export async function neonAppleTokens(db: Driver, playerId: string): Promise<string[]> {
+    const c = await neonAccountColumns(db);
+    if (!c) return [];
+    const { rows } = await db.query({
+        text: `select "${c.refresh}" as token from neon_auth.account
+            where "${c.user}"::text = $1 and "${c.provider}" = 'apple' and "${c.refresh}" is not null`,
+        values: [playerId],
+    });
+    return rows.map((row) => text(row, "token"));
+}
+
+/** Neon Auth's sign-in methods for a player, from its account rows. Empty without the schema. */
+export async function neonMethods(db: Driver, playerId: string): Promise<string[]> {
+    const c = await neonAccountColumns(db);
+    if (!c) return [];
+    const { rows } = await db.query({
+        text: `select distinct "${c.provider}" as provider from neon_auth.account
+            where "${c.user}"::text = $1`,
+        values: [playerId],
+    });
+    return rows.map((row) => text(row, "provider"));
+}
+
+/**
+ * Removes a Neon Auth user directly, which the nightly deletion uses because it has no fresh
+ * session for Neon's delete-user. Returns false where there is no Neon Auth schema.
+ */
+export async function deleteNeonUser(db: Driver, playerId: string): Promise<boolean> {
+    if (!(await hasNeonAuth(db))) return false;
+    await db.query({
+        text: `delete from neon_auth."user" where id::text = $1`,
+        values: [playerId],
+    });
+    return true;
 }

@@ -366,3 +366,74 @@ Choices made while writing `packages/db`. None of them adds a table or a stored 
   Hyperdrive binding. `pg` reaches its Workers socket through an alias, because the test
   runner's module fallback skips the `workerd` export condition.
 
+
+## 18 December 2026: accounts
+
+Choices made while building sign-in, sign-up, deletion and devices. None of them adds a table or
+a stored derived value.
+
+- **The `send.otp` webhook follows Neon's reference, not the earlier guess.** The body is an
+  envelope (`event_id`, `event_type`, `timestamp`, `user`) with the code in
+  `event_data.otp_code`, and the signature is a detached Ed25519 JWS in
+  `Neon-Better-Auth-Signature` over `timestamp.base64url(body)`, with the key named by
+  `Neon-Better-Auth-Signature-Kid` in the same JWKS as the session JWTs. The Worker refuses
+  deliveries older than 5 minutes, answers 500 when the email can't be sent so Neon retries, and
+  passes the event id to Resend as the idempotency key so a retry sends one email. The contract
+  in `auth.ts` changed to match. A real delivery still hasn't been seen; `pnpm spike:neon` with
+  `NEON_SMOKE_WORKER_URL` checks it end to end.
+- **The sign-in email states Neon's expiry.** It reads the minutes from `event_data.expires_at`
+  instead of repeating `product.md`'s "15 minutes, five attempts", which follows build default
+  12. The stand-in uses Better Auth's defaults: 5 minutes and five attempts.
+- **The profile comes after the first sign-in.** Email, Google and Apple each end with a Neon
+  session. If the account has no profile yet, the reply says `needsProfile`, and
+  `POST /v1/auth/sign-up` takes the birth month, the username, the timezone and the guest JWT.
+  The guest merge happens there, in the same transaction as the player row, so an under-13 who
+  is refused never takes the guest's rows. Signing in to an account that already has a profile
+  merges the guest at sign-in, without touching that account's rating.
+- **An under-13 sign-up removes the identity it made.** The Worker calls Neon's `delete-user`
+  with the brand-new session (fresh enough for Better Auth), falling back to
+  `delete from neon_auth."user"`, and answers `age_blocked`. The device flag that stops an
+  immediate retry belongs to the app.
+- **Age counts from the end of the birth month.** Only year and month are asked, so a player
+  born in December 2013 counts as 13 from January 2027. This never lets a 12-year-old in; at
+  most it delays a 13-year-old by a month. The rule is in `packages/rules/src/age.ts`.
+- **Teen defaults are written at sign-up.** 13 to 17-year-olds get challenges from friends only
+  and aren't findable by username. Under 16, `PATCH /v1/me` refuses changes to those two
+  settings; from 16 they are theirs to change.
+- **Usernames.** `packages/rules/src/usernames.ts` holds the shape, the reserved words and the
+  word filter, so the app can check as the player types. Blocked words are matched after reading
+  digits as letters, dropping dots and underscores and collapsing repeated letters; a short list
+  of words common inside ordinary names only counts as a whole name or a whole part. A blocked
+  name answers `username_invalid`, a reserved one `username_reserved`, and a taken or held one
+  `username_taken` with three free suggestions. The hold and the change limit come from `names`.
+- **Short-lived secrets live in the `Player` object.** The 60-second handoff code
+  (`<player id>.<random>`), App Attest challenges (5 minutes) and Apple refresh tokens from
+  native sign-in are kept in that player's object storage, which needs no table. The handoff is
+  taken once.
+- **Apple tokens for revocation.** Native sign-in sends Apple's authorization code with the
+  idToken, and the Worker swaps it for a refresh token (client id: the bundle id) and keeps it in
+  the `Player` object. Redirect sign-ins leave the token with Neon in `neon_auth.account`
+  (client id: the Services ID), which the deletion job reads. Neon doesn't document that table's
+  columns, so the query reads their names from the catalogue and accepts camel or snake case;
+  the smoke run reports which the branch uses.
+- **Deletion.** `DELETE /v1/me` sets `deleted_at`, signs the account out everywhere through
+  Neon's `revoke-sessions` and closes its socket. Signing back in within 30 days clears it. The
+  nightly job then deletes our rows, revokes each Apple refresh token, removes the Neon user and
+  clears the `Player` object. It removes the Neon user with
+  `delete from neon_auth."user"` rather than `delete-user`, because a job has no fresh session.
+  Failed vendor calls are counted in the job's steps.
+- **Integrity verdicts are `passed` or `failed`.** `devices.integrity` stores the contract's
+  verdict, and `Duel` treats `passed` as attested. A vendor error answers `unavailable` and
+  leaves the stored verdict as it was. App Attest is checked in the Worker (CBOR, the chain to
+  Apple's App Attestation root, the nonce, the key id, the app id hash, the counter and the
+  environment from `APP_ATTEST_ENVIRONMENT`); Play Integrity is decoded by Google's API with a
+  service account. Neither has run against a real device yet, and the Play check doesn't yet bind
+  the token to a server nonce.
+- **Country changes aren't limited yet.** `product.md` allows one change every 30 days, but no
+  fact records when the country changed, so `countryChangeAt` is always null for now. Adding an
+  audit entry on each change would give the fact without a new column.
+- **The stand-in auth is closer to Neon.** It serves the same endpoints the proxy calls, signs
+  session tokens instead of storing them (so local sessions outlive a restart), gives demo
+  addresses their fixed ids and other addresses an id derived from the address, delivers a
+  signed `send.otp` webhook to the Worker's own handler, and runs Google and Apple through the
+  pages on the fakes server. The object tests start the fakes on 19509.

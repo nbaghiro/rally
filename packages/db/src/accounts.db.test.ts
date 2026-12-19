@@ -2,9 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
     cancelDeletion,
+    deleteNeonUser,
     deletePlayers,
     dueDeletions,
+    guestFirstDuel,
+    hasNeonAuth,
     mergeGuest,
+    neonAppleTokens,
+    neonMethods,
     requestDeletion,
 } from "./accounts.ts";
 import { saveEvents } from "./events.ts";
@@ -63,6 +68,34 @@ async function guestWithDuel(): Promise<{ guest: string; match: string }> {
     );
     return { guest, match };
 }
+
+describe("a guest's first duel", () => {
+    it("is found with the recorded player's rating, and not once it is rated", async () => {
+        const { guest, match } = await guestWithDuel();
+        const duel = await guestFirstDuel(t.db, guest);
+        expect(duel).toMatchObject({ matchId: match, seat: 0, result: 1, ghostRating: 1080 });
+        const account = randomUUID();
+        await t.db.transaction(
+            mergeGuest(guest, account, {
+                matchId: match,
+                seat: 0,
+                rating: 1200,
+                deviation: 350,
+                ratingAfter: 1260,
+                deviationAfter: 300,
+                volatilityAfter: 0.06,
+                endedAt: duel?.endedAt ?? iso(now),
+            }),
+        );
+        expect(await guestFirstDuel(t.db, account)).toBeNull();
+    });
+
+    it("is null for a guest who hasn't played", async () => {
+        const guest = randomUUID();
+        await t.db.query(createGuest({ id: guest, timezone: "UTC" }));
+        expect(await guestFirstDuel(t.db, guest)).toBeNull();
+    });
+});
 
 describe("merging a guest into an account", () => {
     it("makes the first duel the new account's first rated Sprint game", async () => {
@@ -198,5 +231,43 @@ describe("deleting an account", () => {
         });
         expect(rows[0]).toEqual({ ratings: 0, events: 0, answers: 2 });
         expect(await ratingMismatches(t.db)).toEqual([]);
+    });
+});
+
+describe("Neon Auth's schema", () => {
+    it("is skipped where it doesn't exist, as locally", async () => {
+        expect(await hasNeonAuth(t.db)).toBe(false);
+        expect(await neonAppleTokens(t.db, randomUUID())).toEqual([]);
+        expect(await neonMethods(t.db, randomUUID())).toEqual([]);
+        expect(await deleteNeonUser(t.db, randomUUID())).toBe(false);
+    });
+
+    it("reads Apple tokens and methods and deletes the user, in either column style", async () => {
+        for (const [user, provider, refresh] of [
+            ['"userId"', '"providerId"', '"refreshToken"'],
+            ["user_id", "provider_id", "refresh_token"],
+        ]) {
+            await t.db.query({ text: "drop schema if exists neon_auth cascade" });
+            await t.db.query({ text: "create schema neon_auth" });
+            await t.db.query({ text: 'create table neon_auth."user" (id uuid primary key)' });
+            await t.db.query({
+                text: `create table neon_auth.account (id text primary key,
+                    ${user} uuid references neon_auth."user" on delete cascade,
+                    ${provider} text, ${refresh} text)`,
+            });
+            const id = randomUUID();
+            await t.db.query({ text: 'insert into neon_auth."user" values ($1)', values: [id] });
+            await t.db.query({
+                text: `insert into neon_auth.account values
+                    ('a1', $1, 'apple', 'apple-refresh'), ('a2', $1, 'google', 'g-refresh')`,
+                values: [id],
+            });
+            expect(await hasNeonAuth(t.db)).toBe(true);
+            expect(await neonAppleTokens(t.db, id)).toEqual(["apple-refresh"]);
+            expect((await neonMethods(t.db, id)).sort()).toEqual(["apple", "google"]);
+            expect(await deleteNeonUser(t.db, id)).toBe(true);
+            expect(await neonAppleTokens(t.db, id)).toEqual([]);
+        }
+        await t.db.query({ text: "drop schema neon_auth cascade" });
     });
 });

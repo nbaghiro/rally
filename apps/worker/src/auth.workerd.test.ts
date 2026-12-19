@@ -12,6 +12,7 @@ describe("tokens", () => {
         expect(await verifyToken(env, neon.jwt)).toEqual({
             playerId: "6b8f0c1e-6a4e-4f6c-9a43-6b2b7c1d2e3f",
             guest: false,
+            email: null,
         });
         const guest = await signGuest(env, "0f1e2d3c-4b5a-4968-8776-655443322110");
         expect(await verifyToken(env, guest.jwt)).toMatchObject({ guest: true });

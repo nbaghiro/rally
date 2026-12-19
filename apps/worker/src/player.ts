@@ -25,6 +25,7 @@ import { PAIR_LIMIT, PAIR_PERIOD_MS, pairGames } from "@rally/rules/matchmaking"
 import { isProvisional } from "@rally/rules/ratings";
 
 import { INTERNAL, errorResponse } from "./api.ts";
+import type { AppleGrant } from "./apple.ts";
 import { iso, now, realTime } from "./clock.ts";
 import { database } from "./database.ts";
 import type { Env } from "./env.ts";
@@ -522,5 +523,44 @@ export class Player extends DurableObject<Env> {
     /** For tests and the admin: the object's state. */
     async inspect(): Promise<State | null> {
         return this.load();
+    }
+
+    // Short-lived secrets for this player's sign-in: the Google and Apple handoff, App Attest
+    // challenges. Each is taken once and is gone after `until`.
+
+    async keep(key: string, value: string, until: number): Promise<void> {
+        this.ctx.storage.kv.put(`secret:${key}`, { value, until });
+    }
+
+    async take(key: string): Promise<string | null> {
+        const found = this.ctx.storage.kv.get<{ value: string; until: number }>(`secret:${key}`);
+        this.ctx.storage.kv.delete(`secret:${key}`);
+        return found && found.until > now() ? found.value : null;
+    }
+
+    /** Apple refresh tokens from native sign-in, kept to revoke when the account is deleted. */
+    async keepApple(grant: AppleGrant): Promise<void> {
+        const grants = this.ctx.storage.kv.get<AppleGrant[]>("apple") ?? [];
+        if (grants.some((g) => g.refreshToken === grant.refreshToken)) return;
+        this.ctx.storage.kv.put("apple", [...grants, grant]);
+    }
+
+    async appleGrants(): Promise<AppleGrant[]> {
+        return this.ctx.storage.kv.get<AppleGrant[]>("apple") ?? [];
+    }
+
+    /** Ends the socket for a deactivated account. */
+    async deactivate(): Promise<void> {
+        for (const ws of this.ctx.getWebSockets()) {
+            ws.close(CLOSE_CODES.unauthorized, "Account deactivated.");
+        }
+    }
+
+    /** Forgets everything about the player once the account is deleted. */
+    async forget(): Promise<void> {
+        for (const ws of this.ctx.getWebSockets()) ws.close(CLOSE_CODES.ended, "Account deleted.");
+        await this.ctx.storage.deleteAlarm();
+        await this.ctx.storage.deleteAll();
+        this.state = undefined;
     }
 }

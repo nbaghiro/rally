@@ -6,6 +6,8 @@ import { addPlayer, DAY, iso, testDatabase, type TestDatabase } from "./fixtures
 import {
     createGuest,
     devicesFor,
+    expectNameFree,
+    freeUsernames,
     isGuest,
     nextUsernameChange,
     playerById,
@@ -14,6 +16,7 @@ import {
     saveDevice,
     signUp,
     usernameFree,
+    usernameState,
 } from "./players.ts";
 
 let t: TestDatabase;
@@ -60,6 +63,26 @@ describe("players", () => {
         );
     });
 
+    it("say whether a name is taken or held, and list the free ones in order", async () => {
+        const p = await addPlayer(t.db, "kept.name");
+        const other = await addPlayer(t.db, "watcher");
+        await t.db.transaction(rename(p, "new.name", iso(now - DAY)));
+        expect(await usernameState(t.db, "new.name", other, iso(now))).toBe("taken");
+        expect(await usernameState(t.db, "kept.name", other, iso(now))).toBe("held");
+        expect(await usernameState(t.db, "open.name", other, iso(now))).toBe("free");
+        expect(
+            await freeUsernames(
+                t.db,
+                ["new.name", "open.b", "kept.name", "open.a"],
+                other,
+                iso(now),
+            ),
+        ).toEqual(["open.b", "open.a"]);
+        await expect(
+            t.db.transaction([expectNameFree(other, "NEW.NAME", iso(now))]),
+        ).rejects.toThrow(/username held/);
+    });
+
     it("register devices and move an install to whoever signs in on it", async () => {
         const a = await addPlayer(t.db, "device_a");
         const b = await addPlayer(t.db, "device_b");
@@ -70,11 +93,11 @@ describe("players", () => {
             platform: "ios" as const,
             pushToken: "ExponentPushToken[local]",
             version: "1.0.0",
-            integrity: "valid",
+            integrity: "passed",
         };
         await t.db.query(saveDevice(device));
         await t.db.query(saveDevice({ ...device, playerId: b, integrity: null }));
         expect(await devicesFor(t.db, a)).toEqual([]);
-        expect((await devicesFor(t.db, b))[0]).toMatchObject({ id, integrity: "valid" });
+        expect((await devicesFor(t.db, b))[0]).toMatchObject({ id, integrity: "passed" });
     });
 });

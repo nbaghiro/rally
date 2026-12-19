@@ -995,7 +995,7 @@ export async function seed(db: Driver, options: SeedOptions): Promise<Counts> {
                 platform: p.id === DEMO_ACCOUNTS.review.id ? "android" : "ios",
                 pushToken: `ExponentPushToken[seed-${p.username}]`,
                 version: "1.0.0",
-                integrity: "valid",
+                integrity: "passed",
                 seenAt: new Date(now - HOUR).toISOString(),
             }),
             recordPush(p.id, "daily_ready", new Date(now - 5 * HOUR).toISOString()),

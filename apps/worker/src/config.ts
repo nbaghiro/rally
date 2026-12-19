@@ -13,6 +13,22 @@ export type ConfigVars = {
     NEON_HTTP_URL?: string;
     /** The Worker's Ed25519 key for guest tokens, base64 PKCS #8. A secret. */
     GUEST_JWT_KEY?: string;
+    /** Resend's API key for the sign-in and account emails. A secret. */
+    RESEND_API_KEY?: string;
+    /** The sender, such as `Rally <signin@rally.app>`. */
+    EMAIL_FROM?: string;
+    /** The bundle id and Android package, pending the name check. */
+    RALLY_APP_ID?: string;
+    /** Sign in with Apple: the team, the key and its id, and the Services ID Neon redirects with. */
+    APPLE_TEAM_ID?: string;
+    APPLE_KEY_ID?: string;
+    APPLE_PRIVATE_KEY?: string;
+    APPLE_SERVICES_ID?: string;
+    /** `production` or `development`, the App Attest environment the build was signed for. */
+    APP_ATTEST_ENVIRONMENT?: string;
+    /** The Google service account that decodes Play Integrity tokens. The key is a secret. */
+    PLAY_INTEGRITY_CLIENT_EMAIL?: string;
+    PLAY_INTEGRITY_PRIVATE_KEY?: string;
 };
 
 export type Config = {
@@ -51,6 +67,10 @@ export function readConfig(vars: ConfigVars): Config {
     if (appleSignIn !== "redirect" && appleSignIn !== "native") {
         throw new Error("APPLE_SIGN_IN must be redirect or native.");
     }
+    const attest = vars.APP_ATTEST_ENVIRONMENT?.trim() || "production";
+    if (attest !== "production" && attest !== "development") {
+        throw new Error("APP_ATTEST_ENVIRONMENT must be production or development.");
+    }
     const databaseDriver = driverName(vars.DATABASE_DRIVER);
     if (databaseDriver === "http" && !vars.NEON_HTTP_URL?.startsWith("postgres")) {
         throw new Error(
@@ -66,8 +86,8 @@ export function readConfig(vars: ConfigVars): Config {
                 throw new Error(`${name} must be a public https address in ${environment}.`);
             }
         }
-        if (!vars.GUEST_JWT_KEY?.trim()) {
-            throw new Error(`GUEST_JWT_KEY must be set in ${environment}.`);
+        for (const name of ["GUEST_JWT_KEY", "RESEND_API_KEY", "EMAIL_FROM"] as const) {
+            if (!vars[name]?.trim()) throw new Error(`${name} must be set in ${environment}.`);
         }
     }
     return { environment, standIns, siteUrl, appleSignIn, databaseDriver };
