@@ -1,0 +1,27 @@
+# Finishes a Google or Apple sign-in in the browser sheet. With the stand-ins it continues on the
+# local page as EMAIL; against Neon the person running the check signs in on the provider's page.
+appId: ${APP_ID}
+---
+# iOS asks before the browser sheet opens.
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - extendedWaitUntil: { visible: "Continue", timeout: 20000 }
+      - tapOn: "Continue"
+- runFlow:
+    when: { true: "${STAND_INS == '1'}" }
+    commands:
+      - extendedWaitUntil: { visible: "Test sign-in with ${PROVIDER}", timeout: 30000 }
+      - runFlow:
+          when: { platform: iOS }
+          commands: [{ tapOn: { text: "Email.*", index: 0 } }]
+      # On Android a tap on the label leaves the caret at the start, so the field itself is tapped.
+      - runFlow:
+          when: { platform: Android }
+          commands: [{ tapOn: "player@example.com" }]
+      - eraseText: 60
+      - inputText: ${EMAIL}
+      - pressKey: Enter
+- extendedWaitUntil:
+    visible: { id: "(sign-up-submit|account-sign-out)" }
+    timeout: 300000

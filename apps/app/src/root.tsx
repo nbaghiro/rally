@@ -9,6 +9,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { COLOR, FONT } from "@rally/brand/tokens";
 
+import { startSession } from "./session.ts";
+
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 // iOS and Android embed the fonts at build time (app.config.ts); the web player loads them here.
@@ -31,6 +33,10 @@ const WEB_FONTS =
 export function Root() {
     const [loaded, failed] = useFonts(WEB_FONTS);
     const ready = loaded || failed !== null;
+
+    useEffect(() => {
+        startSession().catch(() => undefined);
+    }, []);
 
     useEffect(() => {
         if (ready) SplashScreen.hideAsync().catch(() => undefined);

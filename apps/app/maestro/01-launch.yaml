@@ -1,8 +1,11 @@
-# The development build opens on the welcome screen with the name and the product line.
+# The development build opens on the welcome screen with the name, the line and both ways in.
 appId: ${APP_ID}
 name: 01-launch
+tags: [s1.3]
 ---
-- launchApp: { stopApp: true }
-- extendedWaitUntil: { visible: "RALLY", timeout: 60000 }
-- assertVisible: "Live mental-maths duels.*"
+- runFlow: shared/open.yaml
+- assertVisible: "RALLY"
+- assertVisible: "Race a real player through the same sums."
+- assertVisible: { id: "welcome-create" }
+- assertVisible: { id: "welcome-sign-in" }
 - takeScreenshot: welcome

@@ -6,10 +6,15 @@
 # reaches this Mac's ports through adb reverse. The development build must be installed first
 # (`pnpm --filter app ios` or `android`). Output goes to .tmp/maestro/<platform>, never
 # ~/.maestro/tests.
+# The sign-in flows read their codes from CODE_URL (the fakes' Mailpit reader by default) and
+# make addresses from EMAIL_BASE; STAND_INS=0 tells them a person finishes the provider pages.
+# `pnpm e2e:signin` sets all three for a run against Neon.
 set -eu
 cd "$(dirname "$0")"
 PLATFORM="${1:?ios or android}"
 shift
+FLOWS_GIVEN=0
+[ "$#" -gt 0 ] && FLOWS_GIVEN=1
 ROOT="$(cd ../../.. && pwd)"
 OUT="$ROOT/.tmp/maestro/$PLATFORM"
 SDK="$HOME/Library/Android/sdk"
@@ -33,7 +38,7 @@ case "$PLATFORM" in
             echo "Linework_Pixel isn't running. Start it with $SDK/emulator/emulator -avd Linework_Pixel." >&2
             exit 1
         fi
-        for port in 9501 9503 9506 9509 9511; do "$ADB" -s "$DEVICE" reverse "tcp:$port" "tcp:$port"; done
+        for port in 9501 9503 9506 9509 9511 9514; do "$ADB" -s "$DEVICE" reverse "tcp:$port" "tcp:$port"; done
         ;;
     *)
         echo "Say ios or android." >&2
@@ -62,10 +67,14 @@ mkdir -p "$OUT/shots"
 before="$(ls "$HOME/.maestro/tests" 2>/dev/null || true)"
 status=0
 APP_ID="${RALLY_APP_ID:-app.rally.duels}"
-if [ "$#" -gt 0 ]; then
-    maestro --device "$DEVICE" test --test-output-dir "$OUT/run" -e APP_ID="$APP_ID" "$@" || status=$?
+set -- --device "$DEVICE" test --test-output-dir "$OUT/run" -e APP_ID="$APP_ID" \
+    -e CODE_URL="${CODE_URL:-http://localhost:9509/mail}" \
+    -e EMAIL_BASE="${EMAIL_BASE:-rally-e2e@example.com}" \
+    -e STAND_INS="${STAND_INS:-1}" "$@"
+if [ "$FLOWS_GIVEN" = 1 ]; then
+    maestro "$@" || status=$?
 else
-    maestro --device "$DEVICE" test --test-output-dir "$OUT/run" -e APP_ID="$APP_ID" [0-9]*.yaml || status=$?
+    maestro "$@" [0-9]*.yaml || status=$?
 fi
 # Maestro also writes its log under ~/.maestro/tests; remove only the folders this run made.
 for dir in $(ls "$HOME/.maestro/tests" 2>/dev/null); do

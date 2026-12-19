@@ -208,9 +208,9 @@ describe("Google and Apple by redirect", () => {
         );
     });
 
-    it("sends the web player its handoff on the site", async () => {
+    it("sends the web player its handoff on the Worker's own /play", async () => {
         const landing = await redirectSignIn("apple", freshEmail("apple-web"), "web");
-        expect(landing).toMatch(/^http:\/\/rally\.localhost\/play\/auth\?handoff=/);
+        expect(landing).toMatch(/^http:\/\/localhost:9501\/play\/auth\?handoff=/);
     });
 
     it("signs the same address in as the same account by email and by Google", async () => {

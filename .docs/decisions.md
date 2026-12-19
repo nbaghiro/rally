@@ -437,3 +437,43 @@ a stored derived value.
   addresses their fixed ids and other addresses an id derived from the address, delivers a
   signed `send.otp` webhook to the Worker's own handler, and runs Google and Apple through the
   pages on the fakes server. The object tests start the fakes on 19509.
+
+## 18 December 2026: sign-in on the phones and the web player
+
+Choices made while building the sign-in screens and the checks that run them. None of them adds a
+table or a stored derived value.
+
+- **A web redirect sign-in lands on the Worker's own origin.** `to=web` used to send the handoff
+  to `SITE_URL/play/auth`. The web player is served by the Worker under `/play`, so the callback
+  now lands on `/play/auth` on the origin the sign-in started from. That is the same address in
+  production and also works on the test stack.
+- **The web player calls its own origin; the phones call `EXPO_PUBLIC_API_URL`.** Expo web
+  under Metro on 9504 therefore can't sign in; the sign-in suite uses the exported player served
+  by the Worker.
+- **Apple is offered on iPhone and the web only**, as `product.md` 1.4 says. Android shows
+  Google and email; the Android run of the Apple flow checks the button isn't there.
+- **The app signs in with Apple by redirect.** That follows build default 10 and the spike
+  result. The Worker's native route stays behind `APPLE_SIGN_IN=native`; the app doesn't call it
+  yet, because that needs `expo-apple-authentication` and the Apple team, and waits on the Neon
+  check of `signIn.social` with an `idToken`.
+- **Until M4 the signed-in home is the account screen**: the username, the email and Sign out.
+  The welcome screen offers "Create an account" and "I have an account" until the guest duel
+  exists to put behind "Play a duel".
+- **A failed age gate holds this device for 24 hours**, through a flag in the secure store.
+  `product.md` 1.4 asks for a flag that stops an immediate retry without giving a length.
+- **The profile step has "Sign in with another account"**, so a player who signed in with the
+  wrong method isn't stuck before choosing a username.
+- **`pnpm e2e:signin`** runs `02-sign-in-email`, `03-sign-in-google` and `04-sign-in-apple` on
+  "Shared iPhone 17 Pro" and `Linework_Pixel`, then `e2e/web/sign-in.e2e.ts` in Chrome.
+  `--dry-run` uses the stand-ins: it starts the dev Worker, the fakes and Metro if they aren't
+  running, rebuilds `/play`, starts the test stack (`pnpm stack`: a fresh database, the fakes on
+  19509, the Worker on 19501), reads codes from Mailpit through the fakes' `/mail/code`, and
+  stops only what it started. Without `--dry-run` it expects Workers set up against the Neon
+  `dev` branch with stand-ins off, makes addresses from `SIGNIN_EMAIL`, asks for each emailed
+  code at the terminal (served to the flows on 9514), and waits up to five minutes for a person
+  to finish Google's and Apple's own pages. That run hasn't happened; it needs the branch.
+- **Development builds and Maestro.** The flows open the development build on Metro with the
+  `exp+rally://expo-development-client` link, connect by hand if the launcher ignores it (seen
+  on Android), and close the developer menu it can show on a first launch. A session left in the
+  iOS keychain from an earlier run is signed out first, because clearing app state doesn't clear
+  the keychain and the shared simulator's keychain is never reset.

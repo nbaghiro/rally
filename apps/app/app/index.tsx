@@ -1,1 +1,1 @@
-export { Welcome as default } from "@/welcome.tsx";
+export { Start as default } from "@/start.tsx";

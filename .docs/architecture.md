@@ -73,10 +73,21 @@ built.
   (`*.workerd.test.ts`) run in workerd against a throwaway database made by
   `vitest.objects.ts`, with the fakes on 19509 and Mailpit. The settings check refuses stand-ins,
   local addresses and missing email settings when deployed.
-- `apps/fakes`: the Apple and Google stand-in pages (with Apple's token exchange and revoke
+- `apps/fakes`: the sign-in code reader over Mailpit (`mail.ts`), the Apple and Google stand-in pages (with Apple's token exchange and revoke
   endpoints), the RevenueCat webhook sender and the Expo push sink on 9509.
 - `apps/app`: Expo Router on iOS, Android and the web player, phones only, the fonts embedded,
-  the icons and splash, a welcome screen and the not-found screen, and a Maestro launch flow.
+  the icons and splash, and the not-found screen. Sign-in (product.md 1.4): `welcome.tsx`, the
+  method sheet (`sign-in.tsx`: Apple on iPhone and the web, Google, email), email with the code
+  and "Change email" (`sign-in-email.tsx`), the age gate and username (`sign-up.tsx`), the
+  landing for redirects and the email link (`auth-landing.tsx` at `/auth`) and the signed-in
+  account with Sign out (`account.tsx`). `api.ts` calls the Worker through the contract's routes
+  table; `session.ts` keeps Neon's session token in the secure store and the JWT in memory;
+  `social.ts` runs Google and Apple through `expo-web-browser` and the handoff. Maestro flows for
+  launch and each sign-in method sit in `maestro/`, with shared steps in `maestro/shared/`.
+- `e2e/web/sign-in.e2e.ts`: each sign-in method in the web player against the test stack.
+  `scripts/stack.ts` (`pnpm stack`) starts that stack: a fresh database, the fakes on 19509 and
+  the Worker on 19501. `scripts/signin-e2e.ts` (`pnpm e2e:signin`) runs the sign-in suites on
+  iOS, Android and the web, with `--dry-run` against the stand-ins or, without it, against Neon.
 - `apps/site`: Astro on 9500 with the hero and the 404 page.
 - `apps/admin`: Vite and React on 9505 with the API status.
 - `scripts/`: `ports.ts`, `env-check.ts`, `schema-check.ts`, `dev.ts`, `bot.ts` (one scripted

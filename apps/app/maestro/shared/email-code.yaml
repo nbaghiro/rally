@@ -1,0 +1,13 @@
+# Reads the code for EMAIL from the runner, waiting up to five minutes for it to arrive.
+appId: ${APP_ID}
+---
+- evalScript: ${output.code = ""}
+- repeat:
+    while: { true: "${output.code == ''}" }
+    times: 100
+    commands:
+      - runScript: { file: code.js, env: { EMAIL: "${EMAIL}", CODE_URL: "${CODE_URL}" } }
+      - runFlow:
+          when: { true: "${output.code == ''}" }
+          commands: [{ waitForAnimationToEnd: { timeout: 3000 } }]
+- assertTrue: ${output.code.length == 6}

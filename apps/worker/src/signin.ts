@@ -136,10 +136,13 @@ function secure(c: Context<App>): boolean {
     return new URL(c.req.url).protocol === "https:";
 }
 
-/** Where a redirect sign-in ends: the app's scheme, or the web player. */
-function landing(env: Env, to: string | undefined, params: Record<string, string>): string {
+/**
+ * Where a redirect sign-in ends: the app's scheme, or the web player, which this Worker serves
+ * under /play on the same origin the sign-in started from.
+ */
+function landing(c: Context<App>, to: string | undefined, params: Record<string, string>): string {
     const query = new URLSearchParams(params).toString();
-    if (to === "web") return `${readConfig(env).siteUrl}/play/auth?${query}`;
+    if (to === "web") return `${new URL("/play/auth", c.req.url).toString()}?${query}`;
     return `${PRODUCT.scheme}://auth?${query}`;
 }
 
@@ -185,21 +188,21 @@ async function finishSocial(c: Context<App>) {
     deleteCookie(c, STATE_COOKIE, { path: COOKIE_PATH });
     deleteCookie(c, CHALLENGE_COOKIE, { path: COOKIE_PATH });
     if (!state || !expected || !sameText(state, expected)) {
-        return c.redirect(landing(c.env, to, { error: "failed" }), 302);
+        return c.redirect(landing(c, to, { error: "failed" }), 302);
     }
     if (c.req.query("error")) {
-        return c.redirect(landing(c.env, to, { error: "cancelled" }), 302);
+        return c.redirect(landing(c, to, { error: "cancelled" }), 302);
     }
     const verifier = c.req.query(VERIFIER_PARAM);
     const signed = verifier ? await neonFor(c.env).finishSocial(verifier, challenge) : null;
-    if (!signed) return c.redirect(landing(c.env, to, { error: "failed" }), 302);
+    if (!signed) return c.redirect(landing(c, to, { error: "failed" }), 302);
     const code = `${signed.user.id}.${random()}`;
     await c.env.PLAYER.getByName(signed.user.id).keep(
         `handoff:${code}`,
         signed.token,
         now() + HANDOFF_MS,
     );
-    return c.redirect(landing(c.env, to, { handoff: code }), 302);
+    return c.redirect(landing(c, to, { handoff: code }), 302);
 }
 
 signin.get("/v1/auth/google/start", (c) => startSocial(c, "google"));

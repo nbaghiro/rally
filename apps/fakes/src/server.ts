@@ -1,6 +1,7 @@
 import { serve, type ServerType } from "@hono/node-server";
 import { Hono } from "hono";
 
+import { mailFake } from "./mail.ts";
 import { oauthFakes, type Revocation } from "./oauth.ts";
 import { pushFake, type PushMessage } from "./push.ts";
 import { revenuecatFake, type WebhookEvent } from "./revenuecat.ts";
@@ -16,7 +17,7 @@ export type Fakes = {
 };
 
 /**
- * Apple and Google sign-in pages, the RevenueCat webhook sender and the Expo push sink, on one
+ * Apple and Google sign-in pages, the sign-in codes from Mailpit, the RevenueCat webhook sender and the Expo push sink, on one
  * port. Never started in production.
  */
 export async function startFakes(options: { port?: number } = {}): Promise<Fakes> {
@@ -43,6 +44,7 @@ export async function startFakes(options: { port?: number } = {}): Promise<Fakes
     const revocations: Revocation[] = [];
     root.route("/", await oauthFakes(url, revocations));
     root.route("/", push.app);
+    root.route("/", mailFake(process.env.MAILPIT_URL ?? "http://localhost:9506"));
     root.route("/", revenuecat.app);
     return {
         url,

@@ -1,0 +1,41 @@
+# Starts the development build fresh on Metro (9503) and waits for the welcome screen. A session
+# left in the secure store from an earlier run is signed out first.
+appId: ${APP_ID}
+---
+- launchApp: { clearState: true, stopApp: true }
+- openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1
+# iOS asks before a link opens the app; the question can take a moment to show.
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - extendedWaitUntil: { visible: "Open", timeout: 8000, optional: true }
+      - tapOn: { text: "Open", optional: true }
+# If the link didn't reach the development launcher (seen on Android), connect to Metro by hand.
+- runFlow:
+    when: { visible: "Connect" }
+    commands:
+      - tapOn: "http://"
+      - inputText: "http://localhost:9503"
+      - tapOn: "Connect"
+# The development build can open its developer menu over the app on a first launch.
+- extendedWaitUntil:
+    visible: { id: "(welcome-create|account-sign-out|sign-up-sign-out)" }
+    timeout: 60000
+    optional: true
+- runFlow:
+    when: { visible: "Runtime version.*" }
+    commands:
+      - tapOn: { text: "Continue", optional: true }
+      - tapOn: { text: "Close", optional: true }
+      - runFlow:
+          when: { platform: Android, visible: "Runtime version.*" }
+          commands:
+            - back
+- extendedWaitUntil:
+    visible: { id: "(welcome-create|account-sign-out|sign-up-sign-out)" }
+    timeout: 60000
+- runFlow:
+    when: { visible: { id: "(account|sign-up)-sign-out" } }
+    commands:
+      - tapOn: { id: "(account|sign-up)-sign-out" }
+      - extendedWaitUntil: { visible: { id: "welcome-create" }, timeout: 20000 }

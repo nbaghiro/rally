@@ -1,0 +1,33 @@
+# Continue with email: the address, the six-digit code from the email, the age gate and a
+# username, ending signed in; then sign out and sign back in to the same account.
+appId: ${APP_ID}
+name: 02-sign-in-email
+tags: [s1.4]
+---
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "email-" + maestro.platform + "-" + Date.now() + "@")}
+- runFlow: shared/open.yaml
+- tapOn: { id: "welcome-create" }
+- extendedWaitUntil: { visible: { id: "sign-in-google" }, timeout: 10000 }
+- takeScreenshot: sign-in-methods
+- tapOn: { id: "sign-in-email" }
+- tapOn: { id: "sign-in-email-field" }
+- inputText: ${output.email}
+- tapOn: { id: "sign-in-send" }
+- extendedWaitUntil: { visible: { id: "sign-in-code" }, timeout: 20000 }
+- runFlow: { file: shared/email-code.yaml, env: { EMAIL: "${output.email}" } }
+- tapOn: { id: "sign-in-code" }
+- inputText: ${output.code}
+- runFlow: { file: shared/profile.yaml, env: { SHOT: "email" } }
+- takeScreenshot: email-signed-in
+- tapOn: { id: "account-sign-out" }
+- extendedWaitUntil: { visible: { id: "welcome-create" }, timeout: 20000 }
+- tapOn: { id: "welcome-sign-in" }
+- tapOn: { id: "sign-in-email" }
+- tapOn: { id: "sign-in-email-field" }
+- inputText: ${output.email}
+- tapOn: { id: "sign-in-send" }
+- extendedWaitUntil: { visible: { id: "sign-in-code" }, timeout: 20000 }
+- runFlow: { file: shared/email-code.yaml, env: { EMAIL: "${output.email}" } }
+- tapOn: { id: "sign-in-code" }
+- inputText: ${output.code}
+- extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 30000 }

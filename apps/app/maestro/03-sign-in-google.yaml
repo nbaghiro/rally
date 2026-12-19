@@ -1,0 +1,17 @@
+# Sign in with Google through the Worker's redirect and the one-time handoff back to rally://auth,
+# then the age gate and a username, ending signed in.
+appId: ${APP_ID}
+name: 03-sign-in-google
+tags: [s1.4]
+---
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "google-" + maestro.platform + "-" + Date.now() + "@")}
+- runFlow: shared/open.yaml
+- tapOn: { id: "welcome-create" }
+- tapOn: { id: "sign-in-google" }
+- runFlow:
+    { file: shared/browser-sign-in.yaml, env: { PROVIDER: "Google", EMAIL: "${output.email}" } }
+- runFlow:
+    when: { visible: { id: "sign-up-submit" } }
+    commands: [{ runFlow: { file: shared/profile.yaml, env: { SHOT: "google" } } }]
+- extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 30000 }
+- takeScreenshot: google-signed-in
