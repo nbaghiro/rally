@@ -10,12 +10,29 @@ appId: ${APP_ID}
     commands:
       - extendedWaitUntil: { visible: "Open", timeout: 8000, optional: true }
       - tapOn: { text: "Open", optional: true }
-# If the link didn't reach the development launcher (seen on Android), connect to Metro by hand.
+# On Android a link that arrives while the cleared app is still starting can be dropped, leaving
+# the development launcher's home. Send it again once the launcher is up, and if that fails too,
+# enter Metro's address by hand.
+- extendedWaitUntil:
+    visible: "DEVELOPMENT SERVERS|Development servers"
+    timeout: 4000
+    optional: true
 - runFlow:
-    when: { visible: "Connect" }
+    when: { visible: "DEVELOPMENT SERVERS|Development servers" }
     commands:
-      - tapOn: "http://"
+      - openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1
+      - extendedWaitUntil:
+          notVisible: "DEVELOPMENT SERVERS|Development servers"
+          timeout: 8000
+          optional: true
+- runFlow:
+    when: { visible: "New development server" }
+    commands:
+      - tapOn: "New development server"
+      - tapOn: "http://.*"
+      - eraseText
       - inputText: "http://localhost:9503"
+      - hideKeyboard
       - tapOn: "Connect"
 # The development build can open its developer menu over the app on a first launch.
 - extendedWaitUntil:

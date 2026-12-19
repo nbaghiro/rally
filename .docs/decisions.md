@@ -421,6 +421,9 @@ a stored derived value.
   nightly job then deletes our rows, revokes each Apple refresh token, removes the Neon user and
   clears the `Player` object. It removes the Neon user with
   `delete from neon_auth."user"` rather than `delete-user`, because a job has no fresh session.
+  With the stand-ins on there is no such table, so the stand-in hands the job a fresh session and
+  the job calls the stand-in's `delete-user`; the address then signs in as a new user, as it
+  would on Neon (18 Dec 2026).
   Failed vendor calls are counted in the job's steps.
 - **Integrity verdicts are `passed` or `failed`.** `devices.integrity` stores the contract's
   verdict, and `Duel` treats `passed` as attested. A vendor error answers `unavailable` and

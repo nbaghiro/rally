@@ -54,7 +54,7 @@ import { iso, now } from "./clock.ts";
 import { readConfig } from "./config.ts";
 import { database } from "./database.ts";
 import type { Env } from "./env.ts";
-import { standInAppleTokens, standInForget, standInMethods } from "./fakes.ts";
+import { standInAppleTokens, standInMethods, standInSessionFor } from "./fakes.ts";
 import { guestFrom, neonFor } from "./signin.ts";
 
 const SUGGESTIONS = 3;
@@ -184,6 +184,20 @@ async function removeIdentity(env: Env, db: Driver, session: string, playerId: s
         .deleteUser(session)
         .catch(() => false);
     if (!deleted) await deleteNeonUser(db, playerId);
+}
+
+/**
+ * Removes the Neon user once our rows are gone. Neon's delete-user needs a fresh session, which a
+ * job doesn't have, so production deletes the row from `neon_auth."user"`; the stand-in has no
+ * such table and hands the job a session for its own delete-user instead.
+ */
+async function removeNeonUser(env: Env, db: Driver, id: string, standIns: boolean) {
+    if (!standIns) return deleteNeonUser(db, id).catch(() => false);
+    const session = await standInSessionFor(id);
+    if (!session) return false;
+    return neonFor(env)
+        .deleteUser(session)
+        .catch(() => false);
 }
 
 function cfCountry(c: Context<App>): string | null {
@@ -386,8 +400,7 @@ export async function finishDeletions(
                 failed += 1;
             });
         }
-        if (standIns) await standInForget(null, id);
-        else if (!(await deleteNeonUser(db, id).catch(() => false))) failed += 1;
+        if (!(await removeNeonUser(env, db, id, standIns))) failed += 1;
         await stub.forget();
     }
     return { deleted: ids.length, failed };

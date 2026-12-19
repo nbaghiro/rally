@@ -355,6 +355,10 @@ describe("deleting an account", () => {
             body: { session: session.session },
         });
         expect(refresh.status).toBe(401);
+        const fresh = await signIn(email);
+        expect(fresh.jwt).toBeTruthy();
+        expect(fresh.playerId).not.toBe(session.playerId);
+        expect(fresh.needsProfile).toBe(true);
     });
 });
 

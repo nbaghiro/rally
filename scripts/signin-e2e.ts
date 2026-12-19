@@ -83,15 +83,21 @@ async function devServices(): Promise<() => void> {
         [`http://localhost:${DEV.fakes}/health`, "pnpm", ["fakes"]],
         [`http://localhost:${DEV.metro}/status`, "pnpm", ["app"]],
     ];
-    for (const [health, command, args] of wanted) {
-        if (await answers(health)) continue;
-        process.stdout.write(`Starting ${args.join(" ")}\n`);
-        started.push(spawn(command, args, { cwd: ROOT, stdio: "ignore", detached: false }));
-        await waitFor(health, 120_000);
-    }
-    return () => {
+    const stop = () => {
         for (const child of started) if (child.exitCode === null) child.kill("SIGTERM");
     };
+    try {
+        for (const [health, command, args] of wanted) {
+            if (await answers(health)) continue;
+            process.stdout.write(`Starting ${args.join(" ")}\n`);
+            started.push(spawn(command, args, { cwd: ROOT, stdio: "ignore", detached: false }));
+            await waitFor(health, 120_000);
+        }
+    } catch (error) {
+        stop();
+        throw error;
+    }
+    return stop;
 }
 
 /** Serves codes typed at the terminal to the flows and the browser suite, for Neon runs. */

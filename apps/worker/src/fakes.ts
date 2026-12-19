@@ -39,7 +39,8 @@ const pending = new Map<string, Pending>();
 const verifiers = new Map<string, Verifier>();
 const revoked = new Set<string>();
 const revokedBefore = new Map<string, number>();
-const generations = new Map<string, number>();
+const gone = new Set<string>();
+const emails = new Map<string, string>();
 const attempts = new Map<string, number>();
 const linked = new Map<string, Linked[]>();
 const firstSeen = new Map<string, number>();
@@ -85,12 +86,18 @@ function random(bytes = 24): string {
  */
 async function userId(email: string): Promise<string> {
     const address = email.toLowerCase();
-    const generation = generations.get(address) ?? 0;
     const demo = Object.values(DEMO_ACCOUNTS).find((account) => account.email === address);
-    if (demo && generation === 0) return demo.id;
-    const digest = new Uint8Array(
-        await crypto.subtle.digest("SHA-256", encoder.encode(`${address}#${generation}`)),
-    );
+    for (let generation = 0; ; generation += 1) {
+        const id = demo && generation === 0 ? demo.id : await derivedId(`${address}#${generation}`);
+        if (!gone.has(id)) {
+            emails.set(id, address);
+            return id;
+        }
+    }
+}
+
+async function derivedId(seed: string): Promise<string> {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(seed)));
     const bytes = digest.slice(0, 16);
     bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
     bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
@@ -193,16 +200,22 @@ export function standInMethods(playerId: string): string[] {
     return [...new Set((linked.get(playerId) ?? []).map((account) => account.provider))];
 }
 
-/** Removes a stand-in user, as the nightly deletion removes a Neon user. */
-export async function standInForget(email: string | null, playerId: string): Promise<void> {
+/** Removes a stand-in user, as Neon's delete-user does: its address signs in as a new user. */
+function forget(playerId: string): void {
     linked.delete(playerId);
-    revokedBefore.set(playerId, now());
-    if (email) {
-        const address = email.toLowerCase();
-        if ((await userId(address)) === playerId) {
-            generations.set(address, (generations.get(address) ?? 0) + 1);
-        }
-    }
+    firstSeen.delete(playerId);
+    revokedBefore.delete(playerId);
+    gone.add(playerId);
+}
+
+/**
+ * A fresh session for a stand-in user, which the nightly deletion presents to the stand-in's
+ * delete-user. Null when the stand-in has never seen the user since it started.
+ */
+export async function standInSessionFor(playerId: string): Promise<string | null> {
+    const email = emails.get(playerId);
+    if (!email || gone.has(playerId)) return null;
+    return (await issueToken(email)).token;
 }
 
 const fail = (status: number, code: string, message: string) =>
@@ -490,7 +503,7 @@ export async function standInNeon(
         if (path === "/revoke-sessions") {
             revokedBefore.set(session.uid, now());
         }
-        if (path === "/delete-user") await standInForget(session.email, session.uid);
+        if (path === "/delete-user") forget(session.uid);
         return Response.json({ success: true });
     }
     return fail(404, "NOT_FOUND", "No such stand-in route.");
