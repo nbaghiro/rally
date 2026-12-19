@@ -15,7 +15,7 @@
         "e2e:ios": "maestro/run.sh ios",
         "e2e:android": "maestro/run.sh android",
         "typecheck": "tsc",
-        "test": "vitest run"
+        "test": "vitest run && jest"
     },
     "dependencies": {
         "@expo/metro-runtime": "~58.0.19",
@@ -49,8 +49,18 @@
         "zod": "catalog:"
     },
     "devDependencies": {
+        "@jest/globals": "^30.5.2",
+        "@react-native/jest-preset": "^0.88.2",
         "@types/react": "catalog:",
+        "jest": "^30.5.2",
+        "jest-expo": "~58.0.17",
         "typescript": "catalog:",
         "vitest": "catalog:"
+    },
+    "jest": {
+        "preset": "jest-expo",
+        "testMatch": [
+            "<rootDir>/src/**/*.jest.test.ts"
+        ]
     }
 }

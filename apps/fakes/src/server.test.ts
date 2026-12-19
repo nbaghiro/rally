@@ -66,4 +66,21 @@ describe("fakes server", () => {
             await fakes.close();
         }
     });
+
+    it("sends a refund as RevenueCat does, a cancellation by customer support", async () => {
+        process.env.WORKER_URL = "http://127.0.0.1:1";
+        const fakes = await startFakes();
+        try {
+            await fetch(`${fakes.url}/revenuecat/send`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ type: "REFUND", app_user_id: "p1" }),
+            });
+            expect(fakes.purchases[0]?.type).toBe("CANCELLATION");
+            expect(fakes.purchases[0]?.cancel_reason).toBe("CUSTOMER_SUPPORT");
+        } finally {
+            delete process.env.WORKER_URL;
+            await fakes.close();
+        }
+    });
 });

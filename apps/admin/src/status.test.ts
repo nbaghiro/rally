@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PROTOCOL } from "@rally/contract/health";
+import { PROTOCOL } from "@rally/contract/protocol";
 
 import { readStatus } from "./status.ts";
 

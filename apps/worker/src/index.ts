@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 
-import { PROTOCOL, type Health } from "@rally/contract/health";
+import type { Health } from "@rally/contract/health";
+import { PROTOCOL } from "@rally/contract/protocol";
 
 import { readConfig } from "./config.ts";
 import type { Env } from "./env.ts";

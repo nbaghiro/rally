@@ -202,3 +202,75 @@ service, and none use another project's keys.
 5. **Latency from India:** on a machine in India,
    `pnpm spike:latency --url "$SPIKE_URL" --duels 50`. It writes the round trips and colos to
    `.tmp/spike/` for this file.
+
+## 18 December 2026: rating and progress rules
+
+These are choices made while writing `packages/rules`. Each is a build default until Naib
+confirms or changes it.
+
+- **League tier names** (default, pending confirmation). Club, County, Regional, National,
+  Masters and Champions, lowest first. Six tiers line up with the six rating divisions, so a new
+  player's first tier is their Sprint division's place on the ladder. The names live in
+  `leagues.ts`, so renaming them is one change.
+- **Timezone bands.** Nine bands of 3 hours from UTC−12 to UTC+14. Each band's week runs on a
+  fixed reference offset (UTC−11, −8, −5, −2, +1, +4, +7, +10, +13), so daylight saving never
+  moves the settlement time.
+- **Small league groups.** When a group is too small for both the top 7 and the bottom 5,
+  promotion wins, and only the places below 7th go down. A group of 10 sends 7 up and 3 down.
+- **Travel and streaks.** A date skipped only by moving east doesn't count as missed. The rule
+  compares the real time between the end of one played date and the start of the next, which
+  needs the timezone each day was played in. `days` doesn't store it yet, so without it the
+  player's current timezone is used and only the outage and freeze rules apply.
+- **Aborts.** The third abort in 24 hours and every one after it counts as a loss and holds the
+  player out of the queue for 5 minutes from that abort.
+- **Ghost volatility.** A ghost duel halves the change in volatility as well as in rating and
+  deviation.
+- **Purchase types.** The RevenueCat webhook stores events as `trial`, `initial_purchase`,
+  `renewal`, `product_change`, `uncancellation`, `cancellation`, `billing_issue` (with the end of
+  the grace period as `expires_at`), `expiration` and `refund`, which is what `pro.ts` reads.
+
+## 18 December 2026: contract and the cross-runtime smoke test
+
+Choices made while writing `packages/contract` and the shared rules smoke test. They don't
+change the plan.
+
+- **Matchmaking travels on the Player socket.** Clients never open a socket to `Queue`. They send
+  `search`, `cancel` and `acceptGhost` to their `Player` object, which holds the ticket in the
+  queue and relays the queue's answers (`searching`, `ghostOffer`, `paceOffer`, `searchStopped`,
+  `matched`). `queue.ts` holds those messages and the calls between the two objects.
+- **Times.** Socket messages use server-clock epoch milliseconds, because clients sync to the
+  server and schedule against those numbers. HTTP bodies use ISO 8601 times.
+- **One routes table.** `routes.ts` lists every `/v1` route with its query, body and reply
+  schemas and who may call it (`none`, any `player` including guests, an `account`, or a
+  `webhook`). The Worker validates against it and the API tests can walk it. The paths follow
+  `plan.md`'s Worker section and `product.md`; a few names are mine, such as `GET /v1/lobby`
+  (everything the lobby draws in one request), `GET /v1/config` (minimum protocol and
+  maintenance) and `PUT /v1/devices/:id`.
+- **The Neon `send.otp` webhook body** (`event_type`, and `data` with `email`, `otp` and `type`)
+  is written from Neon's description of the event and hasn't been checked against a real
+  delivery. The schema keeps unknown fields so a difference shows up in the logs; the Neon smoke
+  run in M3 should confirm it.
+- **RevenueCat refunds.** RevenueCat has no refund event: a refund arrives as `CANCELLATION` with
+  `cancel_reason: "CUSTOMER_SUPPORT"`. The webhook schema accepts any event type so unknown ones
+  can be acknowledged, and the fake on 9509 now sends refunds that way. The Worker stores them as
+  `refund` for `pro.ts`.
+- **The Workers test integration is `@cloudflare/vitest-plugin`.** `@cloudflare/vitest-pool-workers`
+  was renamed, and its last release (0.23.0) needs Vitest 4. `@cloudflare/vitest-plugin` 1.13
+  works with the catalogue's Vitest 5, so the Worker keeps one Vitest version. Its tests run in
+  two projects: `node` for plain TypeScript and `workerd` for `*.workerd.test.ts`, which load the
+  Worker's own `wrangler.jsonc`. The `Duel`, `Queue` and `Room` object tests can use the same
+  project.
+- **The app's smoke test runs under `jest-expo` on Node.** It checks that the rules package
+  resolves and transforms through the app's Babel preset and module resolution, and gives the
+  same output. It doesn't run on Hermes; a check on the device would need a test screen in a
+  development build.
+- **Timezone data differs between runtimes.** The first workerd run disagreed with Node about
+  `America/Vancouver` on 18 December 2026: workerd (`@cloudflare/vitest-plugin` 1.13, Miniflare
+  5.20261216) puts it at UTC−7 all winter, and Node 26.10 (tzdata 2026a) at UTC−8. Node's database
+  still has standard time for British Columbia this winter, so workerd's must be a newer release
+  with a rule change there; I haven't confirmed which tzdata release workerd ships. Local
+  dates for streaks, leagues and the daily come from these databases, so the server's answer
+  is the one that counts: the `days` row and league bands are computed in the Worker, and the
+  app should show what the server returns rather than recomputing local dates for those. The
+  smoke test now uses zones whose rules weren't changing, so it tests the rules rather than
+  tzdata versions.

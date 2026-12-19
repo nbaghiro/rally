@@ -4,10 +4,32 @@
     "private": true,
     "type": "module",
     "exports": {
-        "./health": "./src/health.ts"
+        "./account": "./src/account.ts",
+        "./auth": "./src/auth.ts",
+        "./config": "./src/config.ts",
+        "./daily": "./src/daily.ts",
+        "./devices": "./src/devices.ts",
+        "./drills": "./src/drills.ts",
+        "./duel": "./src/duel.ts",
+        "./errors": "./src/errors.ts",
+        "./events": "./src/events.ts",
+        "./friends": "./src/friends.ts",
+        "./health": "./src/health.ts",
+        "./history": "./src/history.ts",
+        "./leaderboard": "./src/leaderboard.ts",
+        "./league": "./src/league.ts",
+        "./player": "./src/player.ts",
+        "./primitives": "./src/primitives.ts",
+        "./profile": "./src/profile.ts",
+        "./protocol": "./src/protocol.ts",
+        "./purchases": "./src/purchases.ts",
+        "./queue": "./src/queue.ts",
+        "./reports": "./src/reports.ts",
+        "./room": "./src/room.ts",
+        "./routes": "./src/routes.ts"
     },
     "scripts": {
-        "typecheck": "tsc",
+        "typecheck": "tsc && tsc -p tsconfig.test.json",
         "test": "vitest run"
     },
     "dependencies": {

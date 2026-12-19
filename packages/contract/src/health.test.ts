@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { Health, PROTOCOL } from "./health.ts";
+import { Health } from "./health.ts";
+import { PROTOCOL } from "./protocol.ts";
 
 describe("health", () => {
     it("accepts the Worker's reply", () => {

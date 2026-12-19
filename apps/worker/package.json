@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "node --env-file-if-exists=../../.env scripts/dev.ts",
-        "typecheck": "tsc && tsc -p tsconfig.node.json",
+        "typecheck": "tsc && tsc -p tsconfig.node.json && tsc -p tsconfig.workerd.json",
         "test": "vitest run"
     },
     "dependencies": {
@@ -15,6 +15,7 @@
         "hono": "^4.13.27"
     },
     "devDependencies": {
+        "@cloudflare/vitest-plugin": "^1.13.0",
         "@cloudflare/workers-types": "^5.20261217.1",
         "@types/node": "^26.0.0",
         "typescript": "catalog:",

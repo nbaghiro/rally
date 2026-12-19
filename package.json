@@ -36,6 +36,7 @@
         "spike:neon": "node scripts/neon-smoke.ts",
         "brand": "pnpm --filter @rally/brand render",
         "test:db": "pnpm --filter @rally/db test:db",
+        "rules:smoke": "node scripts/rules-smoke.ts",
         "e2e:site": "pnpm --filter e2e site",
         "e2e:web": "pnpm --filter e2e web",
         "e2e:admin": "pnpm --filter e2e admin",

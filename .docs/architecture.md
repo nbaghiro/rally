@@ -17,8 +17,23 @@ built.
   and Linework; Prettier, ESLint and TypeScript configs; Docker Compose for Postgres 18 and
   Mailpit; CI; the pre-commit hook; the dev-proxy names in `local.yaml`; `check:ports` and
   `check:env` in `pnpm check`.
-- `packages/rules`: `modes.ts` (the three v1 modes).
-- `packages/contract`: `health.ts` (the protocol name and the health reply).
+- `packages/rules`: the three modes (`modes.ts`), seeded randomness (`random.ts`), the Sprint,
+  Reach and Recall generators with version 1 frozen and golden hashes committed (`sprint.ts`,
+  `reach.ts` with the solver, `recall.ts`), the keypad and answer checker (`keypad.ts`), the
+  latency rule (`latency.ts`), results from places and endings (`outcome.ts`), the daily and five
+  a day (`daily.ts`), Glicko-2 (`glicko.ts`), provisional and overall ratings (`ratings.ts`),
+  divisions, matchmaking windows, pairing and ghosts, aborts, local dates (`calendar.ts`),
+  streaks, XP and levels, leagues, Pro state from purchases and suspicion scoring.
+  `smoke.ts` runs the rules over fixed seeds, and `smoke.json` is its committed output; the same
+  comparison runs on Node (`smoke.test.ts`), in workerd (`apps/worker/src/rules.workerd.test.ts`)
+  and under the app's Jest preset (`apps/app/src/rules.jest.test.ts`).
+- `packages/contract`: the protocol (`rally.v1`, the bearer subprotocol, socket frame parsing,
+  ping and pong), error codes with their HTTP statuses and socket close codes, shared fields
+  (`primitives.ts`), the HTTP bodies (`auth`, `account`, `profile`, `history`, `daily`, `league`,
+  `leaderboard`, `friends`, `reports`, `devices`, `drills`, `events`, `purchases`, `config`,
+  `health`), the socket messages for `Player` (`player.ts`), `Queue` (`queue.ts`), `Duel`
+  (`duel.ts`) and `Room` (`room.ts`), and `routes.ts`, which lists every `/v1` route with its
+  query, body, reply and who may call it.
 - `packages/db`: the connection string rule, the `citext` column type, the migrator and the first
   migration, which adds the `citext` extension. No tables yet.
   The database seam (`driver.ts`: Hyperdrive with `pg`, or Neon's serverless driver over HTTP)
@@ -72,7 +87,7 @@ Nothing is deployed, and no vendor is called. Everything else in `plan.md` is st
 | `.tmp/`                | Local scratch output (exports, Maestro and Playwright results). Ignored by git.                                                               |
 
 Workspace packages are imported by subpath, one per file (`@rally/brand/tokens`,
-`@rally/contract/health`). Each package's `exports` lists them.
+`@rally/contract/duel`). Each package's `exports` lists them.
 
 ## Rules
 
@@ -84,7 +99,11 @@ Workspace packages are imported by subpath, one per file (`@rally/brand/tokens`,
 - One file per concept, longer files rather than many small ones. No `utils`, `helpers`, `types`
   or `components` folders, no barrel files. Routes only pick a screen.
 - Tests sit beside the code they test. Database tests are `*.db.test.ts` and run with
-  `pnpm test:db` against Docker Postgres.
+  `pnpm test:db` against Docker Postgres. In the Worker, `*.workerd.test.ts` runs inside workerd
+  through `@cloudflare/vitest-plugin` with the Worker's own `wrangler.jsonc`; the rest run on
+  Node. In the app, `*.jest.test.ts` runs under `jest-expo` and the rest under Vitest.
+- Live messages carry server-clock times as epoch milliseconds; HTTP bodies carry ISO 8601
+  times. Every socket offers `rally.v1` and the JWT as `bearer.<jwt>`.
 - 4 spaces, double quotes, semicolons, width 100. No `any`, no `console` in app code, no `void`
   on floating promises. Comments only for a non-obvious reason, and no phase or milestone numbers
   in code.
@@ -109,6 +128,7 @@ Workspace packages are imported by subpath, one per file (`@rally/brand/tokens`,
 | `pnpm db:migrate`    | Applies the migrations in `packages/db/migrations` to `DATABASE_URL` (Docker by default)      |
 | `pnpm db:studio`     | Drizzle Studio on 9508                                                                         |
 | `pnpm test:db`       | The database tests, each in a throwaway database on the `rally_test` server                   |
+| `pnpm rules:smoke`   | Rewrites `packages/rules/src/smoke.json` after a deliberate rules change; review the diff     |
 | `pnpm dev`           | The Worker on 9501 (inspector 9510), the site on 9500, the admin on 9505 and the fakes on 9509 |
 | `pnpm worker`        | Only the Worker. Copies `.dev.vars.example` to `.dev.vars` on the first run                   |
 | `pnpm build:assets`  | Builds the site, the admin console and the web player into `apps/worker/public`               |
@@ -128,7 +148,8 @@ Kanit-*.ttf>` with fontTools installed, then `pnpm brand`.
 Pinned in `pnpm-workspace.yaml`, copied from `../basilday` and kept in step with `../linework`:
 Expo SDK 58, React Native 0.88, React 19.3, Reanimated 4.7, TypeScript 6.0, zod 4, Vitest 5,
 Node 26, pnpm 10.33. The Worker uses Hono 4 and Wrangler 4 with `nodejs_compat` and compatibility
-date 2026-12-01; the fakes Hono 4 and jose 6; the site Astro 7; the admin Vite 8 and React 19.3;
+date 2026-12-01, and `@cloudflare/vitest-plugin` 1.13 for tests in workerd; the app's Jest tests
+use Jest 30 with `jest-expo` 58; the fakes Hono 4 and jose 6; the site Astro 7; the admin Vite 8 and React 19.3;
 the database Drizzle ORM 0.45, Drizzle Kit 0.31 and `pg` 8 on Postgres 18. iOS 26.0 minimum on
 iPhone, Android API 29 minimum.
 

@@ -12,5 +12,8 @@
         "typescript": "catalog:",
         "vitest": "catalog:",
         "jose": "^6.3.1"
+    },
+    "dependencies": {
+        "@rally/rules": "workspace:*"
     }
 }

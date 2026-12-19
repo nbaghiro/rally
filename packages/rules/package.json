@@ -4,10 +4,31 @@
     "private": true,
     "type": "module",
     "exports": {
-        "./modes": "./src/modes.ts"
+        "./aborts": "./src/aborts.ts",
+        "./calendar": "./src/calendar.ts",
+        "./daily": "./src/daily.ts",
+        "./divisions": "./src/divisions.ts",
+        "./glicko": "./src/glicko.ts",
+        "./keypad": "./src/keypad.ts",
+        "./latency": "./src/latency.ts",
+        "./leagues": "./src/leagues.ts",
+        "./matchmaking": "./src/matchmaking.ts",
+        "./modes": "./src/modes.ts",
+        "./outcome": "./src/outcome.ts",
+        "./pro": "./src/pro.ts",
+        "./random": "./src/random.ts",
+        "./ratings": "./src/ratings.ts",
+        "./reach": "./src/reach.ts",
+        "./recall": "./src/recall.ts",
+        "./smoke": "./src/smoke.ts",
+        "./smoke.json": "./src/smoke.json",
+        "./sprint": "./src/sprint.ts",
+        "./streaks": "./src/streaks.ts",
+        "./suspicion": "./src/suspicion.ts",
+        "./xp": "./src/xp.ts"
     },
     "scripts": {
-        "typecheck": "tsc",
+        "typecheck": "tsc && tsc -p tsconfig.test.json",
         "test": "vitest run"
     },
     "devDependencies": {
