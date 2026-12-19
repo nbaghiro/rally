@@ -49,6 +49,12 @@ export const Ping = z.object({
     id: z.number().int().nonnegative(),
     /** The client's clock when it sent the ping. */
     t: z.number(),
+    /**
+     * The client's latest round trip, measured from its own pongs. Only the client can time a
+     * round trip on a socket, so the server takes this, capped, for the latency rule and the
+     * fair-play clock check.
+     */
+    rtt: z.number().nonnegative().max(60_000).optional(),
 });
 export type Ping = z.infer<typeof Ping>;
 

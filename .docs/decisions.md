@@ -336,3 +336,33 @@ Choices made while writing `packages/db`. None of them adds a table or a stored 
   single lowercase word, a column whose name says it holds a derived value, or a disagreement
   between Drizzle and the SQL. The four kept values are the `ratings` cache, `seats.result` with
   the rating facts at match time, `answers.template` and `members.move`.
+
+## 18 December 2026: the Worker and the live layer
+
+- **Every match stores its band in `settings.band`.** Sprint, Reach and Recall streams depend on
+  the difficulty band as well as the seed, so a ghost or a replay rebuilds the same questions
+  from the stored band. Seeded matches without one fall back to the mean of the seat ratings.
+- **Clients report their round trip in `Ping.rtt`.** Only the client can time it, and the
+  server uses it, capped at 1 second, as slack when it checks a client's elapsed time against
+  its own view and in the latency rule for close finishes.
+- **The dev clock is an offset in the Worker's module.** `POST /v1/dev/clock` moves it, and
+  objects convert their timer times back to real time when they set an alarm. Locally the
+  Worker and its objects share one isolate, so one offset covers both. Like the job trigger, it
+  is refused unless stand-ins are on.
+- **Ratings are read before the write, not locked inside it.** This follows the batch decision
+  above: `Duel` reads both rating cards, computes Glicko-2 and sends one idempotent batch.
+  While Postgres is unreachable the result goes out without the rating figures, the write is
+  retried after 1, 5 and 30 seconds and then every 5 minutes for 24 hours, and `saved` follows
+  once it lands.
+- **A third abort in 24 hours is a rated loss.** The aborting seat is rated as a loss against
+  the opponent, and the opponent's rating doesn't change. Earlier aborts store only the aborting
+  seat, as before.
+- **A ghost seat plays from its recorded answers.** A recorded miss is played back 4 seconds
+  after its question appeared, and a Reach round without a recorded time at 60% of the round.
+  The ghost is rated at its recorded rating and deviation with half weight, and the recorded
+  player's rating is never touched.
+- **Object tests run in workerd against a throwaway database.** `vitest.objects.ts` makes a
+  migrated database with a ghost pool on the `TEST_DATABASE_URL` server and hands it to the
+  Hyperdrive binding. `pg` reaches its Workers socket through an alias, because the test
+  runner's module fallback skips the `workerd` export condition.
+

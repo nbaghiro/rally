@@ -1,3 +1,10 @@
+import type { Driver } from "@rally/db/driver";
+import { dropPartitions, makePartitions } from "@rally/db/events";
+import { refreshFloors, refreshGhosts } from "@rally/db/ghosts";
+import { purgePushes } from "@rally/db/money";
+import { addSanction, recentSuspicion } from "@rally/db/safety";
+import { holdDue } from "@rally/rules/suspicion";
+
 /** The cron schedules in wrangler.jsonc, by job. Times are UTC. */
 export const CRONS = {
     /** Settle leagues whose week ended this hour, and send scheduled pushes. */
@@ -12,8 +19,60 @@ export const CRONS = {
 
 export type Job = keyof typeof CRONS;
 
+export const JOBS = Object.keys(CRONS) as Job[];
+
 export function jobFor(cron: string): Job {
-    const job = (Object.keys(CRONS) as Job[]).find((name) => CRONS[name] === cron);
+    const job = JOBS.find((name) => CRONS[name] === cron);
     if (!job) throw new Error(`No job runs on "${cron}".`);
     return job;
+}
+
+/** Suspicion over this many days is summed for the nightly hold check. */
+export const HOLD_WINDOW_DAYS = 30;
+
+function month(at: number, add: number): string {
+    const date = new Date(at);
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + add, 1))
+        .toISOString()
+        .slice(0, 10);
+}
+
+/** Runs one job at `at` and lists the steps it took, for the logs and the dev route. */
+export async function runJob(job: Job, db: Driver, at: number): Promise<string[]> {
+    const done: string[] = [];
+    const now = new Date(at).toISOString();
+    if (job === "ghosts") {
+        await db.query(refreshGhosts);
+        done.push("refreshed ghosts");
+    }
+    if (job === "nightly") {
+        await db.query(refreshFloors);
+        done.push("refreshed floors");
+        const since = new Date(at - HOLD_WINDOW_DAYS * 86_400_000).toISOString();
+        const due = (await recentSuspicion(db, since)).filter((p) => holdDue(p.scores));
+        if (due.length > 0) {
+            await db.transaction(
+                due.map((p) =>
+                    addSanction({
+                        playerId: p.playerId,
+                        type: "hold",
+                        startsAt: now,
+                        endsAt: null,
+                        reason: "Fair-play score over the hold threshold",
+                        staff: null,
+                    }),
+                ),
+            );
+        }
+        done.push(`held ${due.length}`);
+        await db.query(purgePushes(now));
+        done.push("purged pushes");
+        await db.transaction(dropPartitions(month(at, -12), month(at, -13)));
+        done.push("dropped old partitions");
+    }
+    if (job === "monthly") {
+        await db.query(makePartitions(month(at, 2)));
+        done.push(`made partitions for ${month(at, 2)}`);
+    }
+    return done;
 }

@@ -372,6 +372,33 @@ export async function pairTimes(
     return rows.map((row) => time(row, "ended_at"));
 }
 
+/**
+ * End times of a player's rated matches since `since`, by opponent, for the queue ticket's pair
+ * limit. Ghost seats and rooms of three or more have no single live opponent and are left out.
+ */
+export async function pairHistory(
+    db: Driver,
+    playerId: string,
+    since: string,
+): Promise<Record<string, string[]>> {
+    const { rows } = await db.query({
+        text: `select y.player_id as opponent, m.ended_at from seats x
+            join seats y on y.match_id = x.match_id and y.seat <> x.seat
+            join matches m on m.id = x.match_id
+            where x.player_id = $1 and y.player_id is not null and m.rated
+                and x.match_id >= uuidv7_floor($2::timestamptz - interval '1 hour')
+                and m.ended_at >= $2
+            order by m.ended_at`,
+        values: [playerId, since],
+    });
+    const pairs: Record<string, string[]> = {};
+    for (const row of rows) {
+        const opponent = text(row, "opponent");
+        (pairs[opponent] ??= []).push(time(row, "ended_at"));
+    }
+    return pairs;
+}
+
 /** When the player's aborts in the last 24 hours happened, for the rules' abort cooldown. */
 export async function abortTimes(db: Driver, playerId: string): Promise<string[]> {
     const { rows } = await db.query({

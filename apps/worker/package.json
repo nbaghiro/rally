@@ -12,7 +12,9 @@
         "@rally/contract": "workspace:*",
         "@rally/db": "workspace:*",
         "@rally/rules": "workspace:*",
-        "hono": "^4.13.27"
+        "hono": "^4.13.27",
+        "jose": "^6.3.1",
+        "zod": "catalog:"
     },
     "devDependencies": {
         "@cloudflare/vitest-plugin": "^1.13.0",

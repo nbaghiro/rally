@@ -1,7 +1,7 @@
 // The ghost pool, human floors and pace statistics: the matchmaking reads over recorded play.
 import type { Driver, Statement } from "./driver.ts";
 import type { Mode } from "./matches.ts";
-import { json, maybeText, num, text, time } from "./rows.ts";
+import { json, maybeText, num, numbers, text, time } from "./rows.ts";
 
 export const GHOST_RANGE = 100;
 export const GHOST_MAX_USES = 50;
@@ -15,8 +15,11 @@ export type Ghost = {
     generator: number;
     seed: number;
     settings: Record<string, unknown>;
-    /** The recorded player's rating at the time of the run. */
+    /** The recorded player's rating and deviation at the time of the run. */
     rating: number;
+    deviation: number;
+    /** Every seat's rating going into the recorded match, by seat, for the question band. */
+    seatRatings: (number | null)[];
     recordedAt: string;
 };
 
@@ -31,9 +34,13 @@ export async function pickGhost(
 ): Promise<Ghost | null> {
     const { rows } = await db.query({
         text: `select g.match_id, g.seat, g.player_id, p.username::text as username, g.mode,
-                g.generator, g.seed::float8 as seed, g.settings, g.rating, g.recorded_at
+                g.generator, g.seed::float8 as seed, g.settings, g.rating, g.recorded_at,
+                coalesce(rs.deviation, 350) as deviation,
+                (select array_agg(o.rating order by o.seat) from seats o
+                    where o.match_id = g.match_id) as seat_ratings
             from ghosts g
             join players p on p.id = g.player_id
+            join seats rs on rs.match_id = g.match_id and rs.seat = g.seat
             where g.mode = $1 and abs(g.rating - $2) <= $3
                 and g.player_id <> $4
                 and p.deleted_at is null
@@ -79,6 +86,8 @@ export async function pickGhost(
         seed: num(row, "seed"),
         settings: json<Record<string, unknown>>(row, "settings"),
         rating: num(row, "rating"),
+        deviation: num(row, "deviation"),
+        seatRatings: numbers(row, "seat_ratings"),
         recordedAt: time(row, "recorded_at"),
     };
 }

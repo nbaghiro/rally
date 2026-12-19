@@ -108,6 +108,26 @@ export function addSanction(
     };
 }
 
+/**
+ * Adds a system hold for a match unless that match already added one, so a retried result write
+ * never holds a player twice for the same match.
+ */
+export function holdForMatch(
+    playerId: string,
+    matchId: string,
+    reason: string,
+    at: string,
+): Statement {
+    return {
+        text: `insert into sanctions (player_id, type, starts_at, ends_at, reason, staff)
+            select $1, 'hold', $2, null, $3, null
+            where not exists (
+                select 1 from sanctions where player_id = $1 and type = 'hold' and reason = $3
+            )`,
+        values: [playerId, at, `${reason} (match ${matchId})`],
+    };
+}
+
 /** Ends a sanction that is still running, such as clearing a hold. */
 export function endSanction(id: string, at: string): Statement {
     return {

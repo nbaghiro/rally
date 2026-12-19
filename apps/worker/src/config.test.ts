@@ -40,6 +40,7 @@ describe("readConfig", () => {
                 RALLY_ENV: "production",
                 NEON_AUTH_BASE_URL: "http://localhost:9501/fake/neon",
                 SITE_URL: "https://rally.app",
+                GUEST_JWT_KEY: "a2V5",
             }),
         ).toThrow(/NEON_AUTH_BASE_URL/);
     });
@@ -49,8 +50,20 @@ describe("readConfig", () => {
             RALLY_ENV: "production",
             NEON_AUTH_BASE_URL: "https://ep-example.neonauth.us-east-2.aws.neon.tech/neondb/auth",
             SITE_URL: "https://rally.app",
+            GUEST_JWT_KEY: "a2V5",
         });
         expect(config.standIns).toBe(false);
+    });
+
+    it("refuses to sign guest tokens without a key when deployed", () => {
+        expect(() =>
+            readConfig({
+                RALLY_ENV: "production",
+                NEON_AUTH_BASE_URL:
+                    "https://ep-example.neonauth.us-east-2.aws.neon.tech/neondb/auth",
+                SITE_URL: "https://rally.app",
+            }),
+        ).toThrow(/GUEST_JWT_KEY/);
     });
 
     it("refuses an unknown environment", () => {

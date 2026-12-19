@@ -1,0 +1,113 @@
+// Development routes, refused unless the stand-ins are on: players with a token for the bots and
+// the dev links, the dev clock and a trigger for each cron job.
+import { Hono } from "hono";
+import { z } from "zod";
+
+import { Mode, Username } from "@rally/contract/primitives";
+import { playerByUsername, signUp } from "@rally/db/players";
+import { setRating } from "@rally/db/ratings";
+import { START } from "@rally/rules/glicko";
+
+import { ApiError } from "./api.ts";
+import { clockOffset, iso, now, setClockOffset } from "./clock.ts";
+import { readConfig } from "./config.ts";
+import { database } from "./database.ts";
+import type { Env } from "./env.ts";
+import { signStandIn } from "./fakes.ts";
+import { JOBS, runJob, type Job } from "./jobs.ts";
+
+const DEV_STAFF = "dev@rally.localhost";
+
+const NewPlayer = z.object({
+    username: Username.optional(),
+    timezone: z.string().min(1).max(64).default("UTC"),
+    country: z
+        .string()
+        .regex(/^[A-Z]{2}$/)
+        .nullable()
+        .default(null),
+    ratings: z.partialRecord(Mode, z.number().min(100).max(3000)).default({}),
+});
+
+const SignIn = z.object({ username: Username });
+
+const Clock = z.union([
+    z.object({ offsetMs: z.number().int() }),
+    z.object({ advanceMs: z.number().int() }),
+    z.object({ at: z.iso.datetime({ offset: true }) }),
+]);
+
+async function body<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+    const parsed = schema.safeParse(await request.json().catch(() => ({})));
+    if (!parsed.success) throw new ApiError("bad_request", parsed.error.message);
+    return parsed.data;
+}
+
+async function token(env: Env, playerId: string, username: string | null) {
+    const { jwt, exp } = await signStandIn(env, playerId, { email: `${username}@rally.test` });
+    return { playerId, username, jwt, expiresAt: new Date(exp * 1000).toISOString() };
+}
+
+export const dev = new Hono<{ Bindings: Env }>();
+
+dev.use("*", async (c, next) => {
+    if (!readConfig(c.env).standIns) throw new ApiError("not_found", "No such route.");
+    await next();
+});
+
+dev.post("/players", async (c) => {
+    const input = await body(c.req.raw, NewPlayer);
+    const db = database(c.env);
+    const id = crypto.randomUUID();
+    const username = input.username ?? `bot_${id.slice(0, 8)}`;
+    const at = iso();
+    const statements = [
+        signUp({
+            id,
+            username,
+            born: "2000-01-01",
+            country: input.country,
+            timezone: input.timezone,
+            at,
+        }),
+        ...Object.entries(input.ratings).flatMap(([mode, rating]) =>
+            setRating({
+                staff: DEV_STAFF,
+                action: "rating.reset",
+                playerId: id,
+                mode: mode as Mode,
+                rating,
+                deviation: 60,
+                volatility: START.volatility,
+                reason: "Development player",
+                at,
+            }),
+        ),
+    ];
+    await db.transaction(statements);
+    return c.json(await token(c.env, id, username), 201);
+});
+
+dev.post("/sign-in", async (c) => {
+    const { username } = await body(c.req.raw, SignIn);
+    const player = await playerByUsername(database(c.env), username);
+    if (!player) throw new ApiError("not_found", "No player with that username.");
+    return c.json(await token(c.env, player.id, player.username));
+});
+
+dev.get("/clock", (c) => c.json({ now: iso(), offsetMs: clockOffset() }));
+
+dev.post("/clock", async (c) => {
+    const input = await body(c.req.raw, Clock);
+    if ("offsetMs" in input) setClockOffset(input.offsetMs);
+    else if ("advanceMs" in input) setClockOffset(clockOffset() + input.advanceMs);
+    else setClockOffset(Date.parse(input.at) - Date.now());
+    return c.json({ now: iso(), offsetMs: clockOffset() });
+});
+
+dev.post("/jobs/:job", async (c) => {
+    const job = c.req.param("job") as Job;
+    if (!JOBS.includes(job)) throw new ApiError("not_found", `No job called ${job}.`);
+    const steps = await runJob(job, database(c.env), now());
+    return c.json({ job, steps });
+});

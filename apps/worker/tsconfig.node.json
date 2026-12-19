@@ -5,6 +5,13 @@
         "moduleResolution": "NodeNext",
         "types": ["node"]
     },
-    "include": ["scripts", "src/**/*.test.ts", "src/config.ts", "src/jobs.ts", "vitest.config.ts"],
+    "include": [
+        "scripts",
+        "src/**/*.test.ts",
+        "src/config.ts",
+        "src/jobs.ts",
+        "vitest.config.ts",
+        "vitest.objects.ts"
+    ],
     "exclude": ["src/**/*.workerd.test.ts"]
 }

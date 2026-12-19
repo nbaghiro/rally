@@ -1,0 +1,141 @@
+// A test client for the object tests: players made through the development route, sockets
+// opened through the Worker, and the dev clock moved forward with the due alarm run at once.
+import { SELF, env as testEnv, runDurableObjectAlarm } from "cloudflare:test";
+
+import { setClockOffset } from "./clock.ts";
+import type { Env } from "./env.ts";
+
+/** The Worker's bindings, as the test runner provides them from wrangler.jsonc. */
+export const env = testEnv as unknown as Env;
+
+export type Message = Record<string, unknown> & { type: string };
+
+const BASE = "http://localhost:9501";
+
+export async function post(path: string, body: unknown, jwt?: string): Promise<Response> {
+    return SELF.fetch(`${BASE}${path}`, {
+        method: "POST",
+        headers: {
+            "content-type": "application/json",
+            ...(jwt ? { authorization: `Bearer ${jwt}` } : {}),
+        },
+        body: JSON.stringify(body),
+    });
+}
+
+export type TestPlayer = { playerId: string; username: string; jwt: string };
+
+export async function makePlayer(ratings: Record<string, number> = {}): Promise<TestPlayer> {
+    const response = await post("/v1/dev/players", { ratings });
+    if (response.status !== 201) throw new Error(`dev players: ${await response.text()}`);
+    return (await response.json()) as TestPlayer;
+}
+
+/** Moves the dev clock in the Worker and in this test module, which may be separate copies. */
+async function clock(body: unknown): Promise<void> {
+    const response = await post("/v1/dev/clock", body);
+    const { offsetMs } = (await response.json()) as { offsetMs: number };
+    setClockOffset(offsetMs);
+}
+
+export async function advance(ms: number): Promise<void> {
+    await clock({ advanceMs: ms });
+}
+
+export async function resetClock(): Promise<void> {
+    await clock({ offsetMs: 0 });
+}
+
+export async function serverNow(): Promise<number> {
+    const response = await SELF.fetch(`${BASE}/v1/dev/clock`);
+    return Date.parse(((await response.json()) as { now: string }).now);
+}
+
+/** Runs a Duel's alarm now, after moving the clock forward so its timer is due. */
+export async function fireDuel(matchId: string, ms = 0): Promise<void> {
+    if (ms) await advance(ms);
+    await runDurableObjectAlarm(env.DUEL.getByName(matchId));
+}
+
+export class Client {
+    readonly ws: WebSocket;
+    readonly received: Message[] = [];
+    /** Every message, kept after `next` takes one. */
+    readonly all: Message[] = [];
+    private waiters: { test: (m: Message) => boolean; done: (m: Message) => void }[] = [];
+    closed: { code: number } | null = null;
+
+    private constructor(ws: WebSocket) {
+        this.ws = ws;
+        ws.addEventListener("message", (event) => {
+            const message = JSON.parse(String(event.data)) as Message;
+            this.received.push(message);
+            this.all.push(message);
+            for (const waiter of [...this.waiters]) {
+                if (waiter.test(message)) {
+                    this.waiters = this.waiters.filter((w) => w !== waiter);
+                    waiter.done(message);
+                }
+            }
+        });
+        ws.addEventListener("close", (event) => {
+            this.closed = { code: event.code };
+        });
+    }
+
+    static async open(path: string, jwt: string): Promise<Client> {
+        const response = await SELF.fetch(`${BASE}${path}`, {
+            headers: { upgrade: "websocket", "sec-websocket-protocol": `rally.v1, bearer.${jwt}` },
+        });
+        const ws = response.webSocket;
+        if (!ws)
+            throw new Error(`No socket for ${path}: ${response.status} ${await response.text()}`);
+        ws.accept();
+        return new Client(ws);
+    }
+
+    static async refused(path: string, jwt: string): Promise<number> {
+        const response = await SELF.fetch(`${BASE}${path}`, {
+            headers: { upgrade: "websocket", "sec-websocket-protocol": `rally.v1, bearer.${jwt}` },
+        });
+        return response.status;
+    }
+
+    send(message: Message): void {
+        this.ws.send(JSON.stringify(message));
+    }
+
+    /** The first message of a type already received or still to come, matching `test`. */
+    next(type: string, test: (m: Message) => boolean = () => true, ms = 8_000): Promise<Message> {
+        const match = (m: Message) => m.type === type && test(m);
+        const seen = this.received.find(match);
+        if (seen) {
+            this.received.splice(this.received.indexOf(seen), 1);
+            return Promise.resolve(seen);
+        }
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                this.waiters = this.waiters.filter((w) => w.done !== done);
+                reject(
+                    new Error(
+                        `No ${type} within ${ms} ms; got ${this.received.map((r) => r.type).join(", ")}`,
+                    ),
+                );
+            }, ms);
+            const done = (m: Message) => {
+                clearTimeout(timer);
+                this.received.splice(this.received.indexOf(m), 1);
+                resolve(m);
+            };
+            this.waiters.push({ test: match, done });
+        });
+    }
+
+    close(): void {
+        if (this.ws.readyState === WebSocket.OPEN) this.ws.close(1000);
+    }
+}
+
+export function wait(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}

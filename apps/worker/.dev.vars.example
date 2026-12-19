@@ -31,3 +31,7 @@ DATABASE_DRIVER=pg
 
 # Neon's pooled connection string, needed only when DATABASE_DRIVER is http. A secret when set.
 NEON_HTTP_URL=
+
+# The Worker's Ed25519 key for guest tokens, as base64 PKCS #8. A secret when set. Leave it empty
+# locally: with the stand-ins on, the Worker signs guest tokens with a fixed development key.
+GUEST_JWT_KEY=

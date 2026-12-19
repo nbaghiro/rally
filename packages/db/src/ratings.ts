@@ -42,6 +42,29 @@ export async function ratingsFor(
     return rows.map(current);
 }
 
+export type RatingCard = CurrentRating & { games: number };
+
+/**
+ * Each player's stored state in a mode with their rated game count, for matchmaking tickets,
+ * plates and the result write. Players with no row yet are left out; callers start them at the
+ * rules' starting rating.
+ */
+export async function ratingCards(
+    db: Driver,
+    playerIds: readonly string[],
+    mode: Mode,
+): Promise<RatingCard[]> {
+    const { rows } = await db.query({
+        text: `select r.player_id, r.mode, r.rating, r.deviation, r.volatility, r.played_at,
+                coalesce(g.games, 0) as games
+            from ratings r
+            left join games g on g.player_id = r.player_id and g.mode = r.mode
+            where r.player_id = any($1::uuid[]) and r.mode = $2`,
+        values: [playerIds, mode],
+    });
+    return rows.map((row) => ({ ...current(row), games: num(row, "games") }));
+}
+
 export type ModeFacts = {
     mode: Mode;
     rating: number;

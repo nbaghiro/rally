@@ -11,6 +11,8 @@ export type ConfigVars = {
     APPLE_SIGN_IN?: string;
     DATABASE_DRIVER?: string;
     NEON_HTTP_URL?: string;
+    /** The Worker's Ed25519 key for guest tokens, base64 PKCS #8. A secret. */
+    GUEST_JWT_KEY?: string;
 };
 
 export type Config = {
@@ -63,6 +65,9 @@ export function readConfig(vars: ConfigVars): Config {
             if (!value || !value.startsWith("https://") || LOCAL.test(value)) {
                 throw new Error(`${name} must be a public https address in ${environment}.`);
             }
+        }
+        if (!vars.GUEST_JWT_KEY?.trim()) {
+            throw new Error(`GUEST_JWT_KEY must be set in ${environment}.`);
         }
     }
     return { environment, standIns, siteUrl, appleSignIn, databaseDriver };

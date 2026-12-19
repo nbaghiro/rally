@@ -48,18 +48,30 @@ built.
   and a local stand-in for Neon's HTTP endpoint (`neon-http-stand-in.ts`).
 - `packages/brand`: the colour and type tokens, the mark, the product identity (name, scheme,
   bundle id, site address and the settings that override them), the fonts and the renderer.
-- `apps/worker`: Hono with `/v1/health`, the four Durable Object classes and their migration, the
-  Hyperdrive, R2 and assets bindings, the cron schedules, and the static routing for the site,
-  `/play` and the admin host. The settings check refuses stand-ins and local addresses when
-  deployed.
+- `apps/worker`: Hono routes under `/v1` (`index.ts`): health, `POST /v1/auth/guest`,
+  `POST /v1/rooms`, and the socket upgrades `/v1/live`, `/v1/duels/:id` and `/v1/rooms/:code`
+  with the token in the `bearer.` subprotocol. `auth.ts` verifies Neon-issued tokens against the
+  JWKS (the stand-in in `fakes.ts` when stand-ins are on) and signs guest tokens. The objects use
+  the Hibernation API: `player.ts` (presence, the one live duel, challenges, the queue relay),
+  `queue.ts` (tickets and the 500 ms pairing alarm, ghost and pace-line offers), `duel.ts` (the
+  match: clock sync, answer checks, disconnects, the checkpoint, the outbox and the idempotent
+  result write, R2 logs, rematch) with one engine per mode in `sprint.ts`, `reach.ts` and
+  `recall.ts` behind `game.ts`, and `room.ts` (codes, host, ready flags, starting matches).
+  `matches.ts` starts a match from the queue, a challenge, a ghost or a room. `dev.ts` holds the
+  routes refused unless stand-ins are on: test players with a token, the dev clock
+  (`clock.ts`) and a trigger for each cron job in `jobs.ts`. The object tests
+  (`*.workerd.test.ts`) run in workerd against a throwaway database made by
+  `vitest.objects.ts`. The settings check refuses stand-ins and local addresses when deployed.
 - `apps/fakes`: the Apple and Google stand-in pages, the RevenueCat webhook sender and the Expo
   push sink on 9509.
 - `apps/app`: Expo Router on iOS, Android and the web player, phones only, the fonts embedded,
   the icons and splash, a welcome screen and the not-found screen, and a Maestro launch flow.
 - `apps/site`: Astro on 9500 with the hero and the 404 page.
 - `apps/admin`: Vite and React on 9505 with the API status.
-- `scripts/`: `ports.ts`, `env-check.ts`, `schema-check.ts`, `dev.ts`, `bots.ts` (the control
-  server's health and list routes), `assemble.ts`, `seed.ts` and `rebuild-ratings.ts`.
+- `scripts/`: `ports.ts`, `env-check.ts`, `schema-check.ts`, `dev.ts`, `bot.ts` (one scripted
+  player over the real sockets: rating, speed, accuracy, and the cheater, disconnector and
+  resigner behaviours), `bots.ts` (the control server on 9511, and `pnpm bots duel` for a quick
+  bot match), `assemble.ts`, `seed.ts` and `rebuild-ratings.ts`.
 - `apps/spike`: a throwaway Worker for the spikes recorded in `decisions.md` (bot duels with and
   without an end alarm, the match write from an object over both drivers, the Neon Auth SDK under
   workerd, jose key rotation, a Neon Auth stand-in), and `scripts/spike-hibernation.ts`,

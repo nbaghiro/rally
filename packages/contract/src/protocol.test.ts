@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
     MAX_MESSAGE_LENGTH,
     PROTOCOL,
+    Ping,
     bearerFromProtocols,
     parseMessage,
     socketProtocols,
@@ -48,5 +49,13 @@ describe("parseMessage", () => {
             ok: false,
             reason: "too_large",
         });
+    });
+});
+
+describe("ping", () => {
+    it("takes the client's latest round trip when it has one", () => {
+        expect(Ping.parse({ type: "ping", id: 1, t: 5 })).toEqual({ type: "ping", id: 1, t: 5 });
+        expect(Ping.parse({ type: "ping", id: 2, t: 5, rtt: 80 }).rtt).toBe(80);
+        expect(Ping.safeParse({ type: "ping", id: 3, t: 5, rtt: -1 }).success).toBe(false);
     });
 });

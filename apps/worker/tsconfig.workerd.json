@@ -3,6 +3,6 @@
     "compilerOptions": {
         "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
     },
-    "include": ["src/**/*.workerd.test.ts"],
+    "include": ["src/**/*.workerd.test.ts", "src/**/*.workerd.ts"],
     "exclude": []
 }
