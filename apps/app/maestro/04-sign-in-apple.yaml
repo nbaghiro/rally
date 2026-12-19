@@ -2,7 +2,7 @@
 # so on Android the flow checks the button isn't there.
 appId: ${APP_ID}
 name: 04-sign-in-apple
-tags: [s1.4]
+tags: [s1.4, ios, android]
 ---
 - evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "apple-" + maestro.platform + "-" + Date.now() + "@")}
 - runFlow: shared/open.yaml

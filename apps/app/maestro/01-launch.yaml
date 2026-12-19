@@ -1,7 +1,7 @@
 # The development build opens on the welcome screen with the name, the line and both ways in.
 appId: ${APP_ID}
 name: 01-launch
-tags: [s1.3]
+tags: [s1.3, ios, android]
 ---
 - runFlow: shared/open.yaml
 - assertVisible: "RALLY"

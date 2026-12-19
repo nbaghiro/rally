@@ -3,7 +3,7 @@
 # notification permission is asked for on the way.
 appId: ${APP_ID}
 name: 05-first-duel
-tags: [s1.3, s1.4, s2.8]
+tags: [s1.3, s1.4, s2.8, ios, android]
 ---
 - evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "first-" + maestro.platform + "-" + Date.now() + "@")}
 - runFlow: shared/open.yaml

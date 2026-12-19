@@ -789,7 +789,12 @@ export const copy = {
         played: "You've played today's five a day.",
         back: "Back to the daily",
     },
-    dailyArchive: { title: "Daily archive" },
+    dailyArchive: {
+        title: "Daily archive",
+        line: "Every daily since launch. Past days play the same way as today's, but they aren't scored and don't count for your streak.",
+        empty: "There are no past dailies yet. Today's is the first one.",
+        more: "Show earlier days",
+    },
     history: {
         title: "History",
         all: "All",
@@ -815,7 +820,41 @@ export const copy = {
         loadFailed: "Your history couldn't be loaded. Check your connection and try again.",
         retry: "Try again",
     },
-    ratings: { title: "Ratings and divisions" },
+    ratings: {
+        title: "Ratings and divisions",
+        guest: "Save your account to keep your ratings and see your divisions here.",
+        save: "Save your rating",
+        unplayed: (mode: string) => `${mode}: no rated duels yet.`,
+        facts: (deviation: number, games: number, peak: number | null) =>
+            `±${deviation} · ${games} ${games === 1 ? "game" : "games"}${peak === null ? "" : ` · peak ${Math.round(peak)}`}`,
+        cardLabel: (
+            mode: string,
+            rating: string,
+            division: string | null,
+            deviation: number,
+            games: number,
+        ) =>
+            `${mode}, rating ${rating}, ${division ?? "still placing"}, plus or minus ${deviation}, ${games} ${games === 1 ? "game" : "games"}`,
+        divisions: "Divisions",
+        yours: (modes: string) => `You: ${modes}`,
+        range: (from: number, to: number) => `${from} to ${to}`,
+        andUp: (from: number) => `${from} and up`,
+        below: (to: number) => `Below ${to}`,
+        margin: (points: number) =>
+            `You move up as soon as you cross a line. You only drop back once you're ${points} below it, so Gold holds until 1375.`,
+        how: "How ratings work",
+        howLines: (placement: number) => [
+            "Each mode has its own rating, starting at 1200. It changes after every rated duel, by more when the result is a surprise.",
+            "The ± number is how sure the rating is. It shrinks as you play and grows slowly in a mode you haven't played for a while, so a rating moves faster when you come back.",
+            `A rating shows ? for your first ${placement} rated duels in a mode, and again after a long break. Divisions and leaderboards wait until it settles.`,
+            "A ghost duel moves your rating by half as much, and the ghost's player isn't affected. Nothing you can buy changes a rating.",
+        ],
+        overall: "Overall rating",
+        overallLine: (parts: string) =>
+            `Your profile shows a weighted average of your placed modes: ${parts}. Modes still placing are left out and the rest rescaled. Matchmaking always uses the mode's own rating.`,
+        loadFailed: "Your ratings couldn't be loaded. Check your connection and try again.",
+        retry: "Try again",
+    },
     leaderboards: {
         title: "Leaderboards",
         scopes: { global: "Global", country: "Country", friends: "Friends" },
@@ -952,7 +991,38 @@ export const copy = {
         actionFailed: "That didn't go through. Check your connection and try again.",
         deleted: "Deleted player",
     },
-    addFriend: { title: "Add a friend" },
+    addFriend: {
+        title: "Add a friend",
+        line: "Send a request by username, or let them scan or open your profile link. They become a friend once they accept.",
+        username: "Username",
+        usernameHelp: "Their exact username, as it shows on their profile.",
+        send: "Send request",
+        invalid:
+            "Usernames are 3 to 20 characters: lower-case letters, numbers, dots and underscores.",
+        self: "That's your own username.",
+        sent: (name: string) => `Request sent to ${name}. They'll see it on their Friends tab.`,
+        notFound:
+            "No player with that username. Check the spelling, or ask them for their profile link.",
+        already: (name: string) => `You and ${name} are already friends.`,
+        limit: "One of you has reached 500 friends. Remove someone to add another.",
+        offline: "You're offline. Connect and try again.",
+        failed: "That didn't go through. Please try again.",
+        yours: "Your profile code",
+        qrLine: "A friend can scan this with Rally's Add a friend screen, or with their phone's camera.",
+        qrLabel: (name: string) => `QR code for ${name}'s profile`,
+        share: "Share your profile link",
+        shareText: (link: string) => `Add me on Rally: ${link}`,
+        scan: "Scan a friend's code",
+        scanOpen: "Open the camera",
+        scanClose: "Close the camera",
+        cameraAsk:
+            "Rally needs the camera to scan a profile code. It isn't used for anything else.",
+        cameraAllow: "Allow the camera",
+        cameraDenied:
+            "The camera is off for Rally. Turn it on in your phone's settings, or add them by username.",
+        notRally:
+            "That code isn't a Rally profile. Ask your friend to open Add a friend on their phone.",
+    },
     challenge: {
         title: "Challenge",
         pick: "Pick a friend",
@@ -1470,7 +1540,56 @@ export const copy = {
         termsLink: "Terms",
         privacyLink: "Privacy Policy",
     },
-    help: { title: "Help" },
+    help: {
+        title: "Help",
+        line: "Answers to the questions people ask most, and a way to write to us.",
+        questions: "Common questions",
+        faq: [
+            [
+                "I can't sign in",
+                "Use the same method you signed up with: Apple, Google or your email address. Email codes expire after a few minutes, so ask for a new one if yours has stopped working, and check your spam folder.",
+            ],
+            [
+                "What's a ghost or a pace line?",
+                "When nobody near your rating is searching, Rally can offer a ghost: a recorded run by a real player, labelled as a ghost. A pace line is a practice opponent set to a steady speed. Both are always marked, and a ghost duel moves your rating by half as much.",
+            ],
+            [
+                "I lost my connection in a duel",
+                "The clock keeps running while you're away and your score waits. Come back within 20 seconds in total and you carry on from where you were; after that the duel counts as a loss. If both players drop, the duel is cancelled and no rating changes.",
+            ],
+            [
+                "How do streaks and freezes work?",
+                "One rated duel or the daily puzzle keeps your streak going for the day. You earn a freeze at 7, 14 and 30 days, then every 30 days, and hold up to 3. A freeze covers a missed day on its own. Freezes can't be bought.",
+            ],
+            [
+                "My Pro subscription isn't showing",
+                "Check you're signed in to the account you bought Pro on, then open Settings, then Subscription, and tap Restore purchases. Apple or Google bill the subscription, so cancelling, changing plan and refunds happen in your App Store or Google Play settings.",
+            ],
+            [
+                "I think an opponent cheated",
+                "Report them from the result screen or their profile. A person on our team reviews each report, and you're told when yours is closed. The reports you've sent are listed under Settings, then Fair play and reports.",
+            ],
+            [
+                "A copy of my data, or deleting my account",
+                "Both are under Settings, then Account. A copy of your data comes by email within 72 hours. A deleted account can be restored by signing in within 30 days.",
+            ],
+        ] as readonly (readonly [string, string])[],
+        fairPlay: "Fair play and reports",
+        contact: "Write to us",
+        contactLine:
+            "Your message opens in your email app with your username and the app version added, and a person on our team replies to that address.",
+        topics: { account: "Account", play: "A duel", pro: "Pro", other: "Other" },
+        message: "Your message",
+        messageHelp: "What happened, and roughly when. At least 10 characters.",
+        send: "Write the email",
+        noMail: (address: string) =>
+            `There's no email app set up on this phone. Write to ${address} from any email account.`,
+        copy: (address: string) => `Copy ${address}`,
+        copied: "Address copied",
+        subject: (topic: string) => `Rally help: ${topic}`,
+        footer: (username: string | null, version: string, platform: string) =>
+            `${username ? `Username: ${username}. ` : ""}Rally ${version} on ${platform === "ios" ? "iOS" : platform === "android" ? "Android" : platform}.`,
+    },
     dev: {
         title: "Development",
         ready: "Ready",

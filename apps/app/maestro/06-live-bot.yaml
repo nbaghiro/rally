@@ -2,7 +2,7 @@
 # the home screen mid-duel. Needs the bots control: `pnpm bots`.
 appId: ${APP_ID}
 name: 06-live-bot
-tags: [s2.2, s2.3, s2.8, s2.9]
+tags: [s2.2, s2.3, s2.4, s2.5, s2.6, s2.8, s2.9, ios, android]
 ---
 - evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "bots-" + maestro.platform + "-" + Date.now() + "@")}
 - runFlow: shared/open.yaml

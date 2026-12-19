@@ -2,7 +2,7 @@
 # username, ending signed in; then sign out and sign back in to the same account.
 appId: ${APP_ID}
 name: 02-sign-in-email
-tags: [s1.4]
+tags: [s1.4, ios, android]
 ---
 - evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "email-" + maestro.platform + "-" + Date.now() + "@")}
 - runFlow: shared/open.yaml

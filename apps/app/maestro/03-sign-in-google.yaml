@@ -2,7 +2,7 @@
 # then the age gate and a username, ending signed in.
 appId: ${APP_ID}
 name: 03-sign-in-google
-tags: [s1.4]
+tags: [s1.4, ios, android]
 ---
 - evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "google-" + maestro.platform + "-" + Date.now() + "@")}
 - runFlow: shared/open.yaml

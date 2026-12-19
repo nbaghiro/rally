@@ -113,7 +113,7 @@ const config: ExpoConfig = {
         [
             "expo-camera",
             {
-                cameraPermission: "Rally uses the camera to scan a room's QR code.",
+                cameraPermission: "Rally uses the camera to scan a friend's profile code.",
                 microphonePermission: false,
                 recordAudioAndroid: false,
             },
