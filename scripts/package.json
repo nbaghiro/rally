@@ -5,7 +5,8 @@
     "type": "module",
     "scripts": {
         "typecheck": "tsc",
-        "test": "vitest run"
+        "test": "vitest run",
+        "test:db": "vitest run --config vitest.db.config.ts"
     },
     "devDependencies": {
         "@types/node": "^26.0.0",
@@ -14,6 +15,7 @@
         "jose": "^6.3.1"
     },
     "dependencies": {
-        "@rally/rules": "workspace:*"
+        "@rally/rules": "workspace:*",
+        "@rally/db": "workspace:*"
     }
 }

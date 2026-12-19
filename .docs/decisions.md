@@ -274,3 +274,65 @@ change the plan.
   app should show what the server returns rather than recomputing local dates for those. The
   smoke test now uses zones whose rules weren't changing, so it tests the rules rather than
   tzdata versions.
+
+## 18 December 2026: the database package
+
+Choices made while writing `packages/db`. None of them adds a table or a stored derived value.
+
+- **Facts in Drizzle, views in SQL.** `schema.ts` declares the 23 tables and Drizzle Kit
+  generates `0001_tables.sql` from it. Two clauses in that file are added by hand, the
+  `PARTITION BY RANGE` on `answers` (by `match_id`) and on `events` (by `at`), because Drizzle
+  can't declare them; its snapshot only compares columns, so later migrations are unaffected.
+  Everything Drizzle can't express is in the custom migration `0002_views.sql`: the partition
+  functions, the guard function and every view.
+- **Partitions by month.** `make_partitions(month)` creates `answers_YYYY_MM` and
+  `events_YYYY_MM`; the migration makes three months back and three ahead, and the monthly job
+  calls it for the month after next. `answers` bounds come from `uuidv7_floor(time)`, the lowest
+  uuidv7 for a moment, so a time range becomes a match id range and prunes partitions.
+  `drop_partitions(parent, before)` drops whole months for the retention jobs.
+- **Views.** `scores`, `games` (rated games and peak per mode), `rivals` (head-to-head),
+  `usuals` ("your usual" over the last 50 answers per template), `pro`, `holds`, `aborts` and
+  `boards` (leaderboards with `rank()`, global and per country) are plain views. `ghosts` and
+  `floors` are materialized views with unique indexes so the jobs can refresh them
+  concurrently. The floor is the 1st percentile of right-first-time answers by players rated
+  1600 or more in the last 90 days, with at least 100 answers per template; both numbers are
+  mine. `displayed_deviation()` mirrors the rules' idle growth so SQL and TypeScript agree on
+  who is provisional.
+- **One way to count a score.** Every mode writes `answers.ms` only on an answer or round that
+  counts: a correct Sprint answer, a survived Recall round, and a Reach round the seat took
+  (by the exact solve or the closest tile, so both seats of a shared round get it). `scores` is
+  then the count of non-null `ms` for every mode. In Reach `ms` is the time the winning tile was
+  reached, and `value` stays the best tile.
+- **An aborted match stores only the aborting seat.** `ending = abort` can't say who left, and
+  the other player didn't play, so the `Duel` writes the match with the seat of the player who
+  aborted. The `aborts` view and the cooldown count those seats.
+- **The match write is a batch, not an interactive transaction.** The HTTP fallback can't hold
+  a transaction open, so `matchWrite` returns statements that are each safe to repeat: inserts
+  with `on conflict do nothing`, and a `ratings` upsert that never moves a rating back past a
+  later `played_at`. `Duel` reads both ratings at the end of the match and computes Glicko-2
+  from those; one live duel per player means nothing else changes them in between. Guards that
+  must stop a batch call `expect(condition, message)`, which raises and rolls it back.
+- **Rating resets and refunds** are audit entries with action `rating.reset` or
+  `rating.refund` and the new `mode`, `rating`, `deviation` and `volatility` in `data`, written in
+  the same batch as the `ratings` row. `pnpm db:rebuild-ratings` takes the later of the last rated
+  seat and the last such entry per player and mode, reports any difference, and with `--write`
+  replaces the table. A void sets `ending` only; the views that count results skip voids.
+- **Deleted players.** Deletion removes the player row, and the foreign keys do the rest: owned
+  rows cascade, `seats.player_id` becomes null so opponents' history shows "Deleted player", and
+  the ghost pool drops the runs at its next refresh. `events` has no foreign key, so
+  `deletePlayers` clears its player ids explicitly.
+- **The guest merge** moves the guest's seats, drills, devices, purchases, pushes, sanctions,
+  reports, events, dailies and streak days to the account, keeping the account's own row where
+  both have one for the same day or mode, then deletes the guest. Only for a new account does
+  the guest's first ghost duel become a rated Sprint game at the ghost weight the Worker
+  computes; an existing account's rating is left alone.
+- **Demo data.** `pnpm db:seed` (in `scripts/seed.ts`, because it uses the rules package) plays
+  60 days of rated duels per mode with the real generators and Glicko-2, starting each player
+  from a `rating.reset` so `rebuild-ratings` agrees with the result. The demo accounts in
+  `packages/db/src/demo.ts` use `.test` addresses, which the stand-in auth can sign in. It
+  refuses any database that isn't local unless given `--allow-remote`.
+- **`pnpm check:schema`** (`scripts/schema-check.ts`, part of `pnpm check`) reads the migrations
+  and `schema.ts`. It fails on a table outside plan.md's 23, a missing one, a name that isn't a
+  single lowercase word, a column whose name says it holds a derived value, or a disagreement
+  between Drizzle and the SQL. The four kept values are the `ratings` cache, `seats.result` with
+  the rating facts at match time, `answers.template` and `members.move`.

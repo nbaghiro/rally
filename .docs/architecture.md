@@ -34,8 +34,16 @@ built.
   `health`), the socket messages for `Player` (`player.ts`), `Queue` (`queue.ts`), `Duel`
   (`duel.ts`) and `Room` (`room.ts`), and `routes.ts`, which lists every `/v1` route with its
   query, body, reply and who may call it.
-- `packages/db`: the connection string rule, the `citext` column type, the migrator and the first
-  migration, which adds the `citext` extension. No tables yet.
+- `packages/db`: the 23 tables in `schema.ts` with their enums, indexes and cascades, the
+  migrations (`0001_tables.sql` from Drizzle Kit with `answers` and `events` partitioned by
+  month, `0002_views.sql` with the partition functions and the views `scores`, `games`,
+  `rivals`, `usuals`, `pro`, `holds`, `aborts`, `boards` and the materialized views `ghosts` and
+  `floors`), and the queries the Worker needs, one file per concept: `matches.ts` (the
+  idempotent match write, history, match records, head-to-head, pair limit, aborts),
+  `ratings.ts` (reads, resets and the rebuild), `players.ts`, `accounts.ts` (guest merge and
+  deletion), `ghosts.ts`, `boards.ts`, `friends.ts`, `daily.ts`, `progress.ts`, `leagues.ts`,
+  `money.ts`, `safety.ts` and `events.ts`. `rows.ts` reads driver rows the same way for both
+  drivers, `demo.ts` lists the demo accounts and `fixtures.ts` makes throwaway test databases.
   The database seam (`driver.ts`: Hyperdrive with `pg`, or Neon's serverless driver over HTTP)
   and a local stand-in for Neon's HTTP endpoint (`neon-http-stand-in.ts`).
 - `packages/brand`: the colour and type tokens, the mark, the product identity (name, scheme,
@@ -50,8 +58,8 @@ built.
   the icons and splash, a welcome screen and the not-found screen, and a Maestro launch flow.
 - `apps/site`: Astro on 9500 with the hero and the 404 page.
 - `apps/admin`: Vite and React on 9505 with the API status.
-- `scripts/`: `ports.ts`, `env-check.ts`, `dev.ts`, `bots.ts` (the control server's health and
-  list routes) and `assemble.ts`.
+- `scripts/`: `ports.ts`, `env-check.ts`, `schema-check.ts`, `dev.ts`, `bots.ts` (the control
+  server's health and list routes), `assemble.ts`, `seed.ts` and `rebuild-ratings.ts`.
 - `apps/spike`: a throwaway Worker for the spikes recorded in `decisions.md` (bot duels with and
   without an end alarm, the match write from an object over both drivers, the Neon Auth SDK under
   workerd, jose key rotation, a Neon Auth stand-in), and `scripts/spike-hibernation.ts`,
@@ -79,7 +87,7 @@ Nothing is deployed, and no vendor is called. Everything else in `plan.md` is st
 | `packages/db`          | Drizzle schema, migrations, queries and views. Imports only `contract` from the repo. Runs on Node and on Workers.                            |
 | `packages/brand`       | Tokens, the mark, product identity, fonts (`fonts/`), the rendered SVGs (`svg/`), `render.ts` and `instance-fonts.py`.                        |
 | `e2e/`                 | Playwright, one project per suite: `site`, `web`, `admin`, `store`, `api`. Tests are `*.e2e.ts`.                                              |
-| `scripts/`             | Repo tools: ports, env check, dev runner, bots control, assets assembly. The spike scripts and `neon-smoke.ts`. Later `load.ts` and `rebuild-ratings.ts`.|
+| `scripts/`             | Repo tools: ports, env and schema checks, dev runner, bots control, assets assembly, the seed and `rebuild-ratings.ts`. The spike scripts and `neon-smoke.ts`. Later `load.ts`.|
 | `docker/`              | The Postgres init script that creates `rally_test`.                                                                                           |
 | `.docs/`               | Product, plan, decisions, this map, and later the test plan, surface coverage, setup and deployment.                                          |
 | `.scratchpad/rally/`   | The approved design: `index.html`, `app.html`, `surfaces.html`, `plan.html`, `shared.css`, `shared.js`.                                       |
@@ -116,18 +124,21 @@ Workspace packages are imported by subpath, one per file (`@rally/brand/tokens`,
 - Every environment variable the code reads is listed in `.env.example`,
   `apps/app/.env.example` or `apps/worker/.dev.vars.example`, with safe local values only.
   `pnpm check:env` enforces it, and also checks `.docs/setup.md` once that file exists.
-- `pnpm check` runs Prettier, ESLint, the type checks, the unit tests, `check:ports` and
-  `check:env`, and must pass before anything is called done. The pre-commit hook runs it too.
+- `pnpm check` runs Prettier, ESLint, the type checks, the unit tests, `check:ports`,
+  `check:env` and `check:schema`, and must pass before anything is called done. The pre-commit hook runs it too.
 
 ## Scripts
 
 | Command              | What it does                                                                                  |
 | -------------------- | --------------------------------------------------------------------------------------------- |
-| `pnpm check`         | Format check, lint, type checks, unit tests, the ports check and the env check                |
+| `pnpm check`         | Format check, lint, type checks, unit tests, the ports, env and schema checks                 |
+| `pnpm check:schema`  | Fails on a table outside plan.md's 23 or a column that stores a derived value                 |
 | `pnpm services:up`   | Postgres 18 on 9502 and Mailpit on 9506/9507 in Docker, waiting until healthy                 |
 | `pnpm db:migrate`    | Applies the migrations in `packages/db/migrations` to `DATABASE_URL` (Docker by default)      |
+| `pnpm db:seed`       | Demo data in the local database (`--reset` replaces what's there)                             |
+| `pnpm db:rebuild-ratings` | Compares `ratings` with `seats` and `audits`; `--write` replaces it with the rebuilt rows |
 | `pnpm db:studio`     | Drizzle Studio on 9508                                                                         |
-| `pnpm test:db`       | The database tests, each in a throwaway database on the `rally_test` server                   |
+| `pnpm test:db`       | The database and seed tests, each in a throwaway database on the `rally_test` server          |
 | `pnpm rules:smoke`   | Rewrites `packages/rules/src/smoke.json` after a deliberate rules change; review the diff     |
 | `pnpm dev`           | The Worker on 9501 (inspector 9510), the site on 9500, the admin on 9505 and the fakes on 9509 |
 | `pnpm worker`        | Only the Worker. Copies `.dev.vars.example` to `.dev.vars` on the first run                   |

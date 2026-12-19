@@ -457,6 +457,9 @@ importers:
 
   scripts:
     dependencies:
+      '@rally/db':
+        specifier: workspace:*
+        version: link:../packages/db
       '@rally/rules':
         specifier: workspace:*
         version: link:../packages/rules

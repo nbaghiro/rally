@@ -1,0 +1,162 @@
+// The daily puzzle: the schedule, each player's one attempt, and the percentile among solvers.
+import type { Driver, Statement } from "./driver.ts";
+import { day, json, maybeTime, num, numbers, text, time, type Row } from "./rows.ts";
+
+export type Puzzle = { day: string; tiles: number[]; target: number; generator: number };
+
+/** Adds scheduled puzzles; days already scheduled keep theirs. */
+export function schedulePuzzles(puzzles: readonly Puzzle[]): Statement {
+    return {
+        text: `insert into puzzles (day, tiles, target, generator)
+            select d, string_to_array(t, ',')::smallint[], target, generator
+            from unnest($1::date[], $2::text[], $3::integer[], $4::smallint[]) as x(d, t, target, generator)
+            on conflict (day) do nothing`,
+        values: [
+            puzzles.map((p) => p.day),
+            puzzles.map((p) => p.tiles.join(",")),
+            puzzles.map((p) => p.target),
+            puzzles.map((p) => p.generator),
+        ],
+    };
+}
+
+/** An admin swap of a scheduled puzzle that nobody has opened yet. */
+export function swapPuzzle(puzzle: Puzzle): Statement[] {
+    return [
+        {
+            text: "select expect(not exists (select 1 from plays where day = $1), 'already played')",
+            values: [puzzle.day],
+        },
+        {
+            text: "update puzzles set tiles = $2, target = $3, generator = $4 where day = $1",
+            values: [puzzle.day, puzzle.tiles, puzzle.target, puzzle.generator],
+        },
+    ];
+}
+
+function puzzle(row: Row): Puzzle {
+    return {
+        day: day(row, "day"),
+        tiles: numbers(row, "tiles").map(Number),
+        target: num(row, "target"),
+        generator: num(row, "generator"),
+    };
+}
+
+export async function puzzleFor(db: Driver, date: string): Promise<Puzzle | null> {
+    const { rows } = await db.query({
+        text: "select day::text as day, tiles, target, generator from puzzles where day = $1",
+        values: [date],
+    });
+    return rows[0] ? puzzle(rows[0]) : null;
+}
+
+/** The schedule from `from` for `days` days, for the admin console. */
+export async function schedule(db: Driver, from: string, days: number): Promise<Puzzle[]> {
+    const { rows } = await db.query({
+        text: `select day::text as day, tiles, target, generator from puzzles
+            where day >= $1::date and day < $1::date + $2::integer order by day`,
+        values: [from, days],
+    });
+    return rows.map(puzzle);
+}
+
+export type Play = {
+    playerId: string;
+    day: string;
+    openedAt: string;
+    closedAt: string | null;
+    path: { a: number; op: string; b: number }[];
+    five: (number | null)[];
+};
+
+/** Opens the day's attempt. The first open wins, so the server time can't be reset. */
+export function openPlay(playerId: string, date: string, at: string): Statement {
+    return {
+        text: `insert into plays (player_id, day, opened_at) values ($1, $2, $3)
+            on conflict do nothing`,
+        values: [playerId, date, at],
+    };
+}
+
+/** Closes the attempt with the steps taken; an attempt closes once. */
+export function closePlay(input: {
+    playerId: string;
+    day: string;
+    path: Play["path"];
+    at: string;
+}): Statement {
+    return {
+        text: `update plays set closed_at = $3, path = $4
+            where player_id = $1 and day = $2 and closed_at is null`,
+        values: [input.playerId, input.day, input.at, JSON.stringify(input.path)],
+    };
+}
+
+/** Five a day times in ms, null for a miss. Written once. */
+export function saveFive(
+    playerId: string,
+    date: string,
+    five: readonly (number | null)[],
+): Statement {
+    return {
+        text: "update plays set five = $3 where player_id = $1 and day = $2 and five is null",
+        values: [playerId, date, five],
+    };
+}
+
+export async function playFor(db: Driver, playerId: string, date: string): Promise<Play | null> {
+    const { rows } = await db.query({
+        text: `select player_id, day::text as day, opened_at, closed_at, path, five from plays
+            where player_id = $1 and day = $2`,
+        values: [playerId, date],
+    });
+    const row = rows[0];
+    if (!row) return null;
+    return {
+        playerId: text(row, "player_id"),
+        day: day(row, "day"),
+        openedAt: time(row, "opened_at"),
+        closedAt: maybeTime(row, "closed_at"),
+        path: json<Play["path"]>(row, "path"),
+        five: row.five === null ? [] : numbers(row, "five"),
+    };
+}
+
+// A play is solved when its last step lands on the target. Paths are checked by the rules when
+// they're written, so the last step's value is all SQL needs.
+const SOLVED = `
+    with last as (
+        select pl.player_id, pl.day, pl.opened_at, pl.closed_at,
+            jsonb_array_length(pl.path) as steps, pl.path -> -1 as step
+        from plays pl where pl.day = $1 and pl.closed_at is not null
+    )
+    select l.player_id, l.steps, extract(epoch from l.closed_at - l.opened_at) * 1000 as ms
+    from last l join puzzles z on z.day = l.day
+    where l.step is not null and z.target = case l.step ->> 'op'
+        when '+' then (l.step ->> 'a')::integer + (l.step ->> 'b')::integer
+        when '-' then (l.step ->> 'a')::integer - (l.step ->> 'b')::integer
+        when '×' then (l.step ->> 'a')::integer * (l.step ->> 'b')::integer
+        when '÷' then (l.step ->> 'a')::integer / nullif((l.step ->> 'b')::integer, 0)
+    end`;
+
+/**
+ * The share of the day's solvers the player did at least as well as, from 0 to 100, ranking
+ * fewer steps first and then less time. Null when the player hasn't solved it.
+ */
+export async function dailyPercentile(
+    db: Driver,
+    date: string,
+    playerId: string,
+): Promise<number | null> {
+    const { rows } = await db.query({
+        text: `with solved as (${SOLVED}), me as (select * from solved where player_id = $2)
+            select (100.0 * count(*) filter (
+                    where (s.steps, s.ms) >= (me.steps, me.ms)
+                ) / nullif(count(*), 0))::float8 as percentile
+            from solved s, me`,
+        values: [date, playerId],
+    });
+    const row = rows[0];
+    return row && row.percentile !== null ? num(row, "percentile") : null;
+}
