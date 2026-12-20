@@ -263,14 +263,12 @@ export function Duel() {
                     <Text style={styles.topText} testID="duel-mode-line">
                         {copy.duel.modeLine(view.mode, view.rated, kind)}
                     </Text>
-                    <Num
-                        size={20}
-                        color={timer.low ? you.you : COLOR.ink}
-                        style={styles.timer}
+                    <Text
+                        style={[styles.timer, { color: timer.low ? you.you : COLOR.ink }]}
                         testID="duel-timer"
                     >
                         {timer.text}
-                    </Num>
+                    </Text>
                     {view.phase === "countdown" || view.phase === "playing" ? (
                         <Resign
                             onResign={() => {
@@ -504,7 +502,15 @@ const styles = StyleSheet.create({
         paddingBottom: 10,
     },
     topText: { fontFamily: FONT.sans500, fontSize: 13, color: COLOR.ink2 },
-    timer: { minWidth: 56, textAlign: "center" },
+    timer: {
+        minWidth: 56,
+        textAlign: "center",
+        fontFamily: FONT.display800,
+        fontSize: 20,
+        lineHeight: 24,
+        letterSpacing: 0,
+        fontVariant: ["tabular-nums"],
+    },
     resign: {
         minWidth: 64,
         alignItems: "flex-end",

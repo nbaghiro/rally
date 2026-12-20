@@ -263,11 +263,11 @@ const lock = WRONG_LOCK_MS / 1000;
         height: 12px;
     }
     .race.you {
-        --t: 12.4;
+        --t: 13;
         animation: race-you 6.72s linear infinite;
     }
     .race.opp {
-        --t: 10.4;
+        --t: 11;
         animation: race-opp 6.72s linear infinite;
     }
     .race i {
@@ -284,6 +284,11 @@ const lock = WRONG_LOCK_MS / 1000;
     }
     .race.opp i::after {
         background: var(--ink);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .race i::after {
+            --p: clamp(0, calc(var(--t) - var(--i) + 1), 1);
+        }
     }
     @keyframes race-you {
         from {

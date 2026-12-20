@@ -21,7 +21,7 @@ appId: ${APP_ID}
       MODE: "${MODE}"
       RATED: "0"
       RATING: "${output.rating}"
-      SPEED: "2500"
+      SPEED: "4000"
 - extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 60000 }
 - runFlow:
     when: { true: "${RECORD == '1'}" }
@@ -34,9 +34,12 @@ appId: ${APP_ID}
     when: { visible: { id: "sprint-question" } }
     commands:
       - repeat:
-          times: 4
+          times: 2
           commands: [{ runFlow: answer.yaml }]
-      - takeScreenshot: 62-duel-${MODE}-playing
+      # Slower devices can reach the end of the duel here; only a duel still on is saved.
+      - runFlow:
+          when: { visible: { id: "sprint-question" } }
+          commands: [{ takeScreenshot: "62-duel-${MODE}-playing" }]
 - runFlow:
     when: { true: "${RECORD == '1'}" }
     commands:

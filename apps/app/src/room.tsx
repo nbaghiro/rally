@@ -689,7 +689,13 @@ const styles = StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center", gap: SPACE.sm },
     share: { flexDirection: "row", alignItems: "center", gap: 4 },
     shareText: { fontFamily: FONT.sans700, fontSize: 14 },
-    code: { flexDirection: "row", justifyContent: "space-between", marginTop: SPACE.sm },
+    // The skew pushes each tile's corners out by 64 × tan(8°) / 2, about 4.5 pt.
+    code: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        marginTop: SPACE.sm,
+        paddingHorizontal: 5,
+    },
     letterBox: {
         width: 50,
         height: 64,

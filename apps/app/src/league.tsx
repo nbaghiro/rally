@@ -273,7 +273,12 @@ export function League() {
                         {table.map((line) => {
                             if (line.kind === "gap") {
                                 return (
-                                    <Text key={line.key} style={styles.gapDots} accessible={false}>
+                                    <Text
+                                        key={line.key}
+                                        style={styles.gapDots}
+                                        accessible={false}
+                                        allowFontScaling={false}
+                                    >
                                         {t.marks.gap}
                                     </Text>
                                 );
@@ -423,12 +428,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: RADIUS.tile,
     },
-    place: { width: 24, fontFamily: FONT.display800, fontSize: 16 },
+    place: { minWidth: 24, fontFamily: FONT.display800, fontSize: 16 },
     nameCell: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
     name: { fontFamily: FONT.sans600, fontSize: 13.5, flexShrink: 1 },
     rating: { fontFamily: FONT.mono400, fontSize: 10.5 },
-    points: { width: 46, textAlign: "right", fontFamily: FONT.display800, fontSize: 16 },
-    move: { width: 40, textAlign: "right", fontFamily: FONT.mono500, fontSize: 10.5 },
+    points: { minWidth: 46, textAlign: "right", fontFamily: FONT.display800, fontSize: 16 },
+    move: { minWidth: 40, textAlign: "right", fontFamily: FONT.mono500, fontSize: 10.5 },
     cut: {
         flexDirection: "row",
         alignItems: "center",

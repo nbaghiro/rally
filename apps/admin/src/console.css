@@ -470,9 +470,9 @@ tbody tr.link:hover {
     border-radius: 3px;
     background: linear-gradient(90deg, var(--wash) 30%, var(--wash-2) 50%, var(--wash) 70%);
     background-size: 300% 100%;
-    animation: sweep 1.4s linear infinite;
+    animation: shimmer 1.4s linear infinite;
 }
-@keyframes sweep {
+@keyframes shimmer {
     from {
         background-position: 100% 0;
     }

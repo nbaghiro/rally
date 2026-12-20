@@ -17,7 +17,7 @@ them as Reanimated CSS animations in `apps/app/src/motion.tsx`, one preset per k
 | hot | 0.5s, cubic-bezier(.2,1.6,.4,1) | The combo pill swells when the run grows | `phone.astro` | `hot` |
 | segin | 0.45s, cubic-bezier(.2,1.4,.4,1) | A new lane segment slides into place | `site.css` | `segin` |
 | shake | 0.32s, ease | A wrong answer shakes the answer box | `phone.astro` | `shake` |
-| zoomin | 0.32s, cubic-bezier(.2,1,.3,1) | The next question slides in, leaning forward, out of a blur | `phone.astro`, `link.astro` | `zoomin`, without the blur |
+| zoomin | 0.32s, cubic-bezier(.2,1,.3,1) | The next question slides in, leaning forward, out of a blur | `phone.astro`, `link.astro` | `zoomin`, without the blur on phones |
 
 ## The site (index.html)
 
@@ -37,6 +37,12 @@ them as Reanimated CSS animations in `apps/app/src/motion.tsx`, one preset per k
 
 `motion.tsx` also has a preset for each of these, with the same timing, for app screens that
 reuse a site piece.
+
+### Where the app reuses site pieces
+
+- Welcome (`welcome.tsx`): the You and Ghost chips swing in on a loop with `inl` and `inr`, "VS"
+  lands between them with `vsin`, and the orange card's light stripes drift with `sw`. All four
+  are off under reduced motion, and the chips and "VS" rest in place.
 
 Step two's race in the design is a script that fills one segment every 320 ms. The site draws
 it in CSS instead (`race-you` and `race-opp` in `how.astro`, one 6.72 s loop of 21 ticks), so it
@@ -64,6 +70,21 @@ hold the transitions. Without script nothing is hidden. Scroll-driven animations
 | sw | 8s, linear, infinite | The lobby card's light stripes drift right | `sw` |
 | widen | 3s, ease-in-out, infinite, alternate | The matchmaking range bar breathes wider and back | `widen` |
 
+## The admin console
+
+The admin console isn't in the design. It has four small animations of its own in
+`apps/admin/src/console.css`.
+
+| Name | Timing | What it does |
+| --- | --- | --- |
+| shimmer | 1.4s, linear, infinite | A loading skeleton's light band moves across it |
+| blink | 1s, steps(1), infinite | The live dot blinks |
+| fade | 0.15s, ease-out | A dialog's scrim fades in |
+| rise | 0.18s, cubic-bezier(.2,1,.3,1) | A dialog rises 8 px into place as it fades in |
+
+The console's own `prefers-reduced-motion: reduce` rule, at the end of `console.css`, turns all
+four off along with every transition.
+
 ## Reduced motion
 
 On the site, `prefers-reduced-motion: reduce` turns off every animation and transition through
@@ -74,7 +95,8 @@ visible from the start.
 
 In the app, reduced motion follows the system setting unless the player overrides it in
 Settings (product.md 5.1). It removes slides, blurs, rushing lines and score flips, and duels
-keep their timing. Recall's flashes are the game, so `fl` keeps a plain on and off.
+keep their timing. The web player's `zoomin` comes out of the design's 4 px blur; the phones
+skip the blur. Recall's flashes are the game, so `fl` keeps a plain on and off.
 
 One-shot animations play only on a change, never on a screen's first render: the score `flip`
 on a gain, the combo `hot` when the run grows past one, and `shake` on each wrong answer (not

@@ -1,6 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Platform, Pressable, StyleSheet, View, type DimensionValue } from "react-native";
+import {
+    AppState,
+    Platform,
+    Pressable,
+    StyleSheet,
+    View,
+    useWindowDimensions,
+    type DimensionValue,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Text as SvgText } from "react-native-svg";
@@ -52,6 +60,9 @@ type Stopped = Extract<PlayerServerMessage, { type: "searchStopped" }>;
 
 /** The scale either side of your rating that the range bar draws. */
 const SCALE = WINDOW_CAP + 50;
+
+/** Below this window height the plates sit closer together so the range and buttons still fit. */
+const SHORT_SCREEN = 760;
 
 /** The VS mark (`.vs-big`): Kanit 900 at 58 with a 2 pt ink outline, over both plates. */
 const VS = { size: 58, width: 110, height: 76, baseline: 60 } as const;
@@ -230,6 +241,8 @@ export function Matchmaking() {
         stats?.division ? copy.game.divisions[stats.division] : null,
     );
 
+    const short = useWindowDimensions().height < SHORT_SCREEN;
+
     return (
         <SafeAreaView style={styles.page} testID="matchmaking-screen">
             <View style={styles.rush} pointerEvents="none" accessibilityElementsHidden>
@@ -263,7 +276,7 @@ export function Matchmaking() {
                     {clockText(seconds * 1000, true)}
                 </Num>
             </View>
-            <View style={styles.stack}>
+            <View style={[styles.stack, short && styles.stackShort]}>
                 <Plate
                     side="you"
                     small={copy.matchmaking.plateYou(copy.game.modes[mode])}
@@ -506,7 +519,8 @@ const styles = StyleSheet.create({
         paddingTop: SPACE.xxs,
         paddingBottom: SPACE.md,
     },
-    stack: { marginTop: 36, height: 292 },
+    stack: { marginTop: 60, height: 320 },
+    stackShort: { marginTop: 36, height: 292 },
     plateThem: { marginTop: 52 },
     vs: {
         position: "absolute",
@@ -567,7 +581,7 @@ const styles = StyleSheet.create({
     },
     offerText: { flex: 1 },
     offerTitle: { fontFamily: FONT.sans700, fontSize: 14, color: COLOR.ink },
-    offerLine: { fontFamily: FONT.sans500, fontSize: 13, lineHeight: 18, color: COLOR.ink2 },
+    offerLine: { fontFamily: FONT.sans500, fontSize: 13, lineHeight: 18, color: COLOR.ink },
     problem: {
         fontFamily: FONT.sans600,
         fontSize: 14,

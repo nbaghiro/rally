@@ -200,14 +200,12 @@ export function SprintBoard({
                 ) : (
                     <Text style={styles.waiting}>{copy.sprint.waiting}</Text>
                 )}
-                <View style={styles.answer}>
-                    <AnswerField
-                        value={field.value}
-                        state={field.state}
-                        wrongCount={wrongs}
-                        large={keypad.size === "large"}
-                    />
-                </View>
+                <AnswerField
+                    value={field.value}
+                    state={field.state}
+                    wrongCount={wrongs}
+                    large={keypad.size === "large"}
+                />
                 <Text
                     style={[styles.hint, (locked || missed) && styles.hintLock]}
                     accessibilityLiveRegion="polite"
@@ -243,7 +241,6 @@ const styles = StyleSheet.create({
     },
     exprLarge: { fontSize: 76, lineHeight: 84 },
     waiting: { fontFamily: FONT.sans600, fontSize: 15, color: COLOR.muted },
-    answer: { marginTop: 16 },
     hint: {
         fontFamily: FONT.sans500,
         fontSize: 11.5,

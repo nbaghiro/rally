@@ -6,7 +6,7 @@ import Svg, { Path } from "react-native-svg";
 
 import type { Mode } from "@rally/contract/primitives";
 import type { Lobby as LobbyData, ModeStats } from "@rally/contract/profile";
-import { GROUP_SIZE, TIERS } from "@rally/rules/leagues";
+import { TIERS } from "@rally/rules/leagues";
 import { MODES } from "@rally/rules/modes";
 
 import { trackStreak } from "./analytics.ts";
@@ -260,7 +260,7 @@ export function Lobby() {
                         ) : null}
                         {lobby?.league ? (
                             <Text style={styles.chip}>
-                                {copy.lobby.place(lobby.league.place, GROUP_SIZE)}
+                                {copy.lobby.place(lobby.league.place, lobby.league.size)}
                             </Text>
                         ) : null}
                     </View>

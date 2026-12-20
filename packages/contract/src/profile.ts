@@ -87,7 +87,11 @@ export const Lobby = z.object({
     playerId: PlayerId,
     modes: z.array(ModeStats),
     league: z
-        .object({ tier: z.number().int().nonnegative(), place: z.number().int().positive() })
+        .object({
+            tier: z.number().int().nonnegative(),
+            place: z.number().int().positive(),
+            size: z.number().int().positive(),
+        })
         .nullable(),
     daily: z.object({
         day: z.iso.date(),

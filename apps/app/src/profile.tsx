@@ -481,12 +481,12 @@ const styles = StyleSheet.create({
         overflow: "hidden",
     },
     streakRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-    streakCount: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
+    streakCount: { flexDirection: "row", alignItems: "baseline", gap: 6 },
     streakSmall: {
         fontFamily: FONT.display900,
         fontSize: 18,
+        letterSpacing: 0,
         color: COLOR.white,
-        marginBottom: 10,
     },
     freezes: { alignItems: "flex-end", paddingTop: 4 },
     freezeText: {
@@ -512,7 +512,14 @@ const styles = StyleSheet.create({
         padding: 12,
         overflow: "hidden",
     },
-    tileOutline: { backgroundColor: COLOR.white, borderWidth: 2, borderColor: COLOR.ink },
+    // The border sits inside the tile, so the padding gives back its 2 pt and the three tiles'
+    // text lines up.
+    tileOutline: {
+        backgroundColor: COLOR.white,
+        borderWidth: 2,
+        borderColor: COLOR.ink,
+        padding: 10,
+    },
     tileMode: { fontFamily: FONT.sans600, fontSize: 11.5, opacity: 0.9 },
     tileRating: { marginTop: 4 },
     tileDivision: { fontFamily: FONT.sans600, fontSize: 11, marginTop: 2, opacity: 0.85 },

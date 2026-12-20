@@ -185,6 +185,11 @@ export const LIGHT: readonly Band[] = [
     { color: "rgba(255,255,255,0.14)", width: 2 },
     { color: "transparent", width: 41 },
 ];
+/** The faint light stripes over the Reach target (app.html `.target::before`). */
+export const FAINT: readonly Band[] = [
+    { color: "transparent", width: 34 },
+    { color: "rgba(255,255,255,0.08)", width: 4 },
+];
 /** The pace line's tile: thin upright stripes (surfaces.html `.opp3 .pace`). */
 export const PACE: readonly Band[] = [
     { color: "transparent", width: 5 },
@@ -926,6 +931,7 @@ export type PanelTone = "you" | "ink" | "hatch" | "wash" | "outline";
 export function Panel({
     tone,
     stripes = tone === "you",
+    bands = LIGHT,
     drift = false,
     children,
     style,
@@ -933,6 +939,7 @@ export function Panel({
 }: {
     tone: PanelTone;
     stripes?: boolean;
+    bands?: readonly Band[];
     drift?: boolean;
     children?: ReactNode;
     style?: StyleProp<ViewStyle>;
@@ -961,7 +968,7 @@ export function Panel({
         >
             {tone === "hatch" ? <Stripes bands={HATCH} /> : null}
             {stripes ? (
-                <Stripes bands={LIGHT} {...(drift ? { drift: "sw" as const } : {})} />
+                <Stripes bands={bands} {...(drift ? { drift: "sw" as const } : {})} />
             ) : null}
             {children}
         </View>
@@ -1212,6 +1219,43 @@ export function LiveDot({ size = 8 }: { size?: number }) {
 }
 
 /**
+ * Clips its children to the opponent plate's shape (`clip-path: polygon(12% 0, 100% 0, 100% 100%,
+ * 0 100%)`) so whatever runs behind the plate shows through the cut corner. A skewed box clips
+ * the slanted edge and its child skews back, so the stripes inside keep their angle.
+ */
+function SlantCut({
+    width,
+    height,
+    children,
+}: {
+    width: number;
+    height: number;
+    children: ReactNode;
+}) {
+    const inset = width * 0.06;
+    const angle = `${(Math.atan((width * 0.12) / height) * 180) / Math.PI}deg`;
+    return (
+        <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
+            <View
+                style={[
+                    styles.slant,
+                    { left: inset, width, height, transform: [{ skewX: `-${angle}` }] },
+                ]}
+            >
+                <View
+                    style={[
+                        styles.slant,
+                        { left: -inset, width, height, transform: [{ skewX: angle }] },
+                    ]}
+                >
+                    {children}
+                </View>
+            </View>
+        </View>
+    );
+}
+
+/**
  * A matchmaking plate (app.html `.plate`). Yours slides in from the left on your colour; theirs
  * slides in from the right, striped and drifting while still searching, then hatched for a live
  * player or outlined for a ghost or pace line.
@@ -1262,11 +1306,12 @@ export function Plate({
                 </Svg>
             ) : (
                 <View style={StyleSheet.absoluteFill}>
-                    {searching ? <Stripes bands={SEARCHING} drift="stripemove" /> : null}
-                    {!searching && kind === "live" ? <Stripes bands={HATCH} /> : null}
-                    {!searching && kind === "pace" ? <Stripes bands={PACE} angle={90} /> : null}
+                    <SlantCut width={width} height={height}>
+                        {searching ? <Stripes bands={SEARCHING} drift="stripemove" /> : null}
+                        {!searching && kind === "live" ? <Stripes bands={HATCH} /> : null}
+                        {!searching && kind === "pace" ? <Stripes bands={PACE} angle={90} /> : null}
+                    </SlantCut>
                     <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-                        <Polygon points={`0,0 ${width * 0.12},0 0,${height}`} fill={COLOR.white} />
                         {outline ? (
                             <Polygon
                                 points={`${width * 0.12 + 1},1 ${width - 1},1 ${width - 1},${height - 1} 1,${height - 1}`}
@@ -1349,7 +1394,7 @@ export function Scoreboard({
                 </Svg>
             ) : null}
             <View style={styles.bugHalf}>
-                <View>
+                <View style={styles.bugNames}>
                     <Text style={styles.bugName}>{mine.name}</Text>
                     {mine.rating ? <Text style={styles.bugRating}>{mine.rating}</Text> : null}
                 </View>
@@ -1360,7 +1405,7 @@ export function Scoreboard({
                 </Motion>
             </View>
             <View style={[styles.bugHalf, styles.bugThem]}>
-                <View style={styles.bugThemName}>
+                <View style={[styles.bugThemName, styles.bugNames]}>
                     <View style={styles.bugThemTop}>
                         {kind !== "live" ? <OpponentTag kind={kind} /> : null}
                         <Text style={styles.bugName} numberOfLines={1}>
@@ -1949,16 +1994,19 @@ const styles = StyleSheet.create({
     avatarText: { fontFamily: FONT.display900 },
 
     plate: { justifyContent: "center" },
+    slant: { position: "absolute", top: 0, overflow: "hidden" },
     plateYou: { marginLeft: -14, alignSelf: "flex-start" },
     plateThem: { marginRight: -14, alignSelf: "flex-end" },
-    plateTextYou: { paddingLeft: 36, paddingRight: 46, gap: 2 },
-    plateTextThem: { paddingLeft: 58, paddingRight: 26, gap: 2 },
+    plateTextYou: { paddingLeft: 36, paddingRight: 46 },
+    plateTextThem: { paddingLeft: 58, paddingRight: 26 },
     plateSmallRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     plateSmall: { fontFamily: FONT.sans600, fontSize: 12, opacity: 0.85 },
-    plateName: { fontFamily: FONT.display900, fontSize: 34, letterSpacing: -1.36, lineHeight: 38 },
+    plateName: { fontFamily: FONT.display900, fontSize: 34, letterSpacing: -1.36, lineHeight: 36 },
     plateDetail: {
         fontFamily: FONT.mono500,
         fontSize: 12,
+        lineHeight: 15,
+        marginTop: 2,
         opacity: 0.8,
         fontVariant: ["tabular-nums"],
     },
@@ -1982,6 +2030,7 @@ const styles = StyleSheet.create({
     bugThem: { flexDirection: "row-reverse", paddingLeft: 28 },
     bugThemName: { alignItems: "flex-end", flexShrink: 1 },
     bugThemTop: { flexDirection: "row", alignItems: "center", gap: 5 },
+    bugNames: { opacity: 0.92 },
     bugName: { fontFamily: FONT.sans600, fontSize: 12, lineHeight: 16, color: COLOR.white },
     bugRating: {
         fontFamily: FONT.mono400,

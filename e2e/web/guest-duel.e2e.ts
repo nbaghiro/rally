@@ -86,10 +86,23 @@ test("a guest's first duel by keyboard, then Save your rating @s1.2 @s1.3 @s1.4"
     await shot(page, "welcome");
     await tabTo(page, "welcome-play");
     await page.keyboard.press("Enter");
+    // The ghost search is short; save it for the gallery when it shows.
+    const search = shown(page, "matchmaking-screen");
+    const searching = await search
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => true)
+        .catch(() => false);
+    if (searching) {
+        await shot(page, "matchmaking");
+    }
 
     const question = shown(page, "sprint-question");
     await expect(question).toBeVisible({ timeout: 30_000 });
     await expect(shown(page, "duel-scoreboard")).toHaveAttribute("aria-label", /\(ghost\)/);
+    // Keys pressed during the countdown are ignored, so answering starts once it's gone.
+    await expect(page.locator('[data-testid="duel-countdown"]:visible')).toHaveCount(0, {
+        timeout: 20_000,
+    });
 
     const save = shown(page, "results-save");
     let answered = 0;

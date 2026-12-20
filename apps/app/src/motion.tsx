@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import type { StyleProp, ViewStyle } from "react-native";
+import { Platform, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
     css,
     cubicBezier,
@@ -20,7 +20,7 @@ import { usePrefs } from "./prefs.ts";
  * Reduced motion follows the system setting unless the player overrides it in Settings
  * (product.md 5.1). It removes slides, blurs, rushing lines and score flips; duels keep their
  * timing. Recall's flashes are the game, so `fl` keeps a plain on and off under reduced motion.
- * Blur from `zoomin` isn't drawn on the phones, which have no cheap blur for text.
+ * Blur from `zoomin` is drawn only in the web player; the phones have no cheap blur for text.
  */
 
 const ease = {
@@ -65,6 +65,10 @@ type Preset = {
 };
 
 const skew = (deg: number) => `${deg}deg`;
+
+/** The `zoomin` blur, in browsers only. */
+const blur = (px: number) =>
+    Platform.OS === "web" ? { filter: px > 0 ? `blur(${px}px)` : "none" } : {};
 
 export const PRESETS = {
     /** The answer caret: on for half a second, off for half a second. */
@@ -131,8 +135,8 @@ export const PRESETS = {
     /** The next question slides in from the right, leaning forward. */
     zoomin: {
         frames: (d) => ({
-            from: { opacity: 0, transform: [{ translateX: d }, { skewX: skew(-14) }] },
-            to: { opacity: 1, transform: [{ translateX: 0 }, { skewX: skew(0) }] },
+            from: { opacity: 0, transform: [{ translateX: d }, { skewX: skew(-14) }], ...blur(4) },
+            to: { opacity: 1, transform: [{ translateX: 0 }, { skewX: skew(0) }], ...blur(0) },
         }),
         duration: 320,
         easing: ease.zoom,

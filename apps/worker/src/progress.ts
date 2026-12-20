@@ -227,15 +227,18 @@ export async function tableOf(
     });
 }
 
-/** This week's league tier and place, or null when the player isn't in this week's group. */
+/**
+ * This week's league tier, place and group size, or null when the player isn't in this week's
+ * group.
+ */
 export async function leagueSpot(
     db: Driver,
     playerId: string,
     at: number,
-): Promise<{ tier: number; place: number } | null> {
+): Promise<{ tier: number; place: number; size: number } | null> {
     const [current] = await memberships(db, playerId, 1);
     if (!current || current.week !== weekOf(at, current.band)) return null;
     const rows = await tableOf(db, current);
     const mine = rows.find((r) => r.playerId === playerId);
-    return mine ? { tier: current.tier, place: mine.place } : null;
+    return mine ? { tier: current.tier, place: mine.place, size: rows.length } : null;
 }

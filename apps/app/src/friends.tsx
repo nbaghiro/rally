@@ -161,7 +161,7 @@ export function byPresence(friends: readonly Friend[], online: ReadonlySet<strin
 export function FriendAvatar({ name, online }: { name: string | null; online: boolean }) {
     return (
         <View>
-            <Avatar name={name} size={40} tone={online ? "ink" : "wash"} />
+            <Avatar name={name} size={40} />
             {online ? (
                 <View style={styles.dot}>
                     <LiveDot size={10} />
@@ -618,7 +618,12 @@ const styles = StyleSheet.create({
         borderRadius: RADIUS.panel,
         backgroundColor: COLOR.wash,
     },
-    friend: { borderRadius: RADIUS.card, paddingHorizontal: 12, paddingVertical: 8 },
+    friend: {
+        borderRadius: RADIUS.card,
+        marginHorizontal: -12,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+    },
     friendOpen: { backgroundColor: COLOR.wash },
     friendTop: { flexDirection: "row", alignItems: "center", gap: 12 },
     friendMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },

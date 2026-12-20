@@ -8,7 +8,20 @@ import { seatName, type MatchSession } from "./duel.tsx";
 import { boardFromPath, reachBestOf, type MatchView, type ReachEnd } from "./match.ts";
 import { Motion } from "./motion.tsx";
 import { Text } from "./text.tsx";
-import { COLOR, FONT, Num, Panel, RADIUS, SPACE, Stripes, HATCH, feedback, useYou } from "./ui.tsx";
+import {
+    COLOR,
+    FAINT,
+    FONT,
+    HATCH,
+    Label,
+    Num,
+    Panel,
+    RADIUS,
+    SPACE,
+    Stripes,
+    feedback,
+    useYou,
+} from "./ui.tsx";
 
 /**
  * Reach (product.md 2.5), laid out as the Rally daily screen with the scoreboard on top: the target
@@ -149,10 +162,10 @@ export function ReachBoard({
             testID="reach-board"
             scrollEnabled={pausing}
         >
-            <Text style={styles.roundLine}>
+            <Label style={styles.roundLine}>
                 {copy.reach.roundLine(round.round + 1, bestOf, round.attempt > 0)}
-            </Text>
-            <Panel tone="hatch" style={styles.target} testID="reach-target">
+            </Label>
+            <Panel tone="hatch" stripes bands={FAINT} style={styles.target} testID="reach-target">
                 <Text style={styles.targetSmall}>{copy.reach.reachExactly}</Text>
                 <Num size={104} color={COLOR.white}>
                     {round.target}
@@ -384,11 +397,6 @@ const styles = StyleSheet.create({
     wait: { flex: 1, alignItems: "center", justifyContent: "center" },
     muted: { fontFamily: FONT.sans600, fontSize: 15, color: COLOR.muted },
     roundLine: {
-        fontFamily: FONT.sans700,
-        fontSize: 10.5,
-        letterSpacing: 0.75,
-        textTransform: "uppercase",
-        color: COLOR.muted,
         marginHorizontal: SPACE.lg,
         marginTop: SPACE.md,
         marginBottom: SPACE.sm,
@@ -404,19 +412,19 @@ const styles = StyleSheet.create({
         position: "absolute",
         left: 16,
         bottom: 12,
-        fontFamily: FONT.sans500,
+        fontFamily: FONT.mono400,
         fontSize: 11,
         color: COLOR.white,
-        opacity: 0.85,
+        opacity: 0.8,
     },
     theirs: {
         position: "absolute",
         right: 16,
         bottom: 12,
-        fontFamily: FONT.sans500,
+        fontFamily: FONT.mono400,
         fontSize: 11,
         color: COLOR.white,
-        opacity: 0.85,
+        opacity: 0.8,
     },
     steps: { marginHorizontal: 16, marginTop: 14, gap: 6 },
     step: {
@@ -429,7 +437,7 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     stepCurrent: { backgroundColor: COLOR.white, borderWidth: 2 },
-    stepKey: { fontFamily: FONT.sans500, fontSize: 10.5, color: COLOR.muted, width: 16 },
+    stepKey: { fontFamily: FONT.mono400, fontSize: 10.5, color: COLOR.muted, width: 16 },
     stepText: { fontFamily: FONT.display800, fontSize: 19, color: COLOR.ink },
     stepCaret: { width: 3, height: 22, marginLeft: 6, transform: [{ skewX: "-12deg" }] },
     tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginHorizontal: 16, marginTop: 16 },
@@ -450,7 +458,7 @@ const styles = StyleSheet.create({
         position: "absolute",
         top: 5,
         right: 8,
-        fontFamily: FONT.sans500,
+        fontFamily: FONT.mono400,
         fontSize: 9,
         color: COLOR.white,
         opacity: 0.8,

@@ -377,7 +377,11 @@ function Top({
     const you = useYou();
     const waiting = summary.rated && !maths;
     return (
-        <Panel tone="you" style={styles.top} testID="results-top">
+        <Panel
+            tone="you"
+            style={[styles.top, !maths && !waiting && styles.topSpread]}
+            testID="results-top"
+        >
             <View style={styles.topRow}>
                 <View style={styles.vs}>
                     <Num size={30} color={COLOR.white}>
@@ -816,6 +820,7 @@ const styles = StyleSheet.create({
     cancelled: { gap: SPACE.lg, padding: SPACE.lg },
     done: { fontFamily: FONT.sans600, fontSize: 13, color: COLOR.muted },
     top: { marginHorizontal: 16, minHeight: 150, paddingHorizontal: 20, paddingVertical: 16 },
+    topSpread: { justifyContent: "space-between" },
     topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
     vs: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, flexShrink: 1 },
     scoreChip: {
@@ -870,7 +875,7 @@ const styles = StyleSheet.create({
         minHeight: 0,
     },
     axis: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
-    axisText: { fontFamily: FONT.sans500, fontSize: 10, color: COLOR.muted },
+    axisText: { fontFamily: FONT.mono400, fontSize: 10, color: COLOR.muted },
     stats: { flexDirection: "row", gap: 8, marginHorizontal: 16, marginTop: 10 },
     stat: {
         flex: 1,
@@ -892,7 +897,7 @@ const styles = StyleSheet.create({
     },
     drillText: { flex: 1 },
     drillTitle: { fontFamily: FONT.sans700, fontSize: 13.5, color: COLOR.ink },
-    drillLine: { fontFamily: FONT.sans500, fontSize: 12.5, lineHeight: 18, color: COLOR.ink2 },
+    drillLine: { fontFamily: FONT.sans500, fontSize: 12.5, lineHeight: 18, color: COLOR.ink },
     actions: { marginHorizontal: 16, marginTop: 12 },
     rounds: { marginHorizontal: 16, marginTop: 14, gap: 8 },
     roundCard: { padding: 12, gap: 6 },

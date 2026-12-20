@@ -102,6 +102,21 @@ test("nothing animates under reduced motion @s1.1", async ({ page }) => {
     await expect(page.locator(".d-ans").first()).toBeVisible();
 });
 
+test("the step two race holds at 13 to 11 under reduced motion @s1.1", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const lanes = await page.evaluate(() =>
+        [".race.you", ".race.opp"].map((lane) =>
+            [...document.querySelectorAll(`${lane} i`)].map(
+                (el) => getComputedStyle(el, "::after").opacity,
+            ),
+        ),
+    );
+    const expected = (on: number) => Array.from({ length: 20 }, (_, i) => (i < on ? "1" : "0"));
+    expect(lanes).toEqual([expected(13), expected(11)]);
+});
+
 test("the link page's heading animates and holds still under reduced motion @s1.1", async ({
     page,
 }) => {
