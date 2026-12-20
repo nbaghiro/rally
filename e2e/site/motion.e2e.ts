@@ -112,3 +112,48 @@ test("the link page's heading animates and holds still under reduced motion @s1.
     expect(await inUse(page)).toEqual([]);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("KQ7M2P");
 });
+
+test("sections reveal once as they come into view, and the rating chart and bars play @s1.1", async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const first = page.locator("#ratings .reveal").first();
+    expect(await first.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
+    await first.scrollIntoViewIfNeeded();
+    await expect(first).toHaveClass(/\bin\b/);
+    await page.waitForTimeout(2300);
+    const state = await page.evaluate(() => ({
+        hidden: [...document.querySelectorAll("#ratings .reveal")].filter(
+            (el) => el.classList.contains("in") && getComputedStyle(el).opacity !== "1",
+        ).length,
+        line: getComputedStyle(document.querySelector(".chart .line") as Element).strokeDashoffset,
+        bars: [...document.querySelectorAll(".brow .bar i")].map(
+            (el) => (el as HTMLElement).getBoundingClientRect().width,
+        ),
+    }));
+    expect(state.hidden).toBe(0);
+    expect(state.line).toBe("0px");
+    expect(state.bars.length).toBeGreaterThan(0);
+    for (const width of state.bars) expect(width).toBeGreaterThan(0);
+    // Scrolling away and back doesn't play it again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await first.scrollIntoViewIfNeeded();
+    expect(await first.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+});
+
+test.describe("without script", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("every section is visible @s1.1", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto("/");
+        const hidden = await page.evaluate(
+            () =>
+                [...document.querySelectorAll(".reveal")].filter(
+                    (el) => getComputedStyle(el).opacity !== "1",
+                ).length,
+        );
+        expect(hidden).toBe(0);
+    });
+});

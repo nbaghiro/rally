@@ -114,3 +114,32 @@ test.describe("text contrast @s1.1", () => {
         });
     }
 });
+
+test("the nav keeps each label on one line at tablet widths @s1.1", async ({ page }) => {
+    for (const width of [768, 820, 900, 1024]) {
+        await page.setViewportSize({ width, height: 1024 });
+        await page.goto("/");
+        const wrapped = await page.evaluate(() =>
+            [...document.querySelectorAll(".nav .links a, .nav .right a")]
+                .filter((el) => getComputedStyle(el).display !== "none")
+                .filter((el) => {
+                    const range = document.createRange();
+                    range.selectNodeContents(el);
+                    const rows = new Set(
+                        [...range.getClientRects()].map((rect) => Math.round(rect.top)),
+                    );
+                    return rows.size > 1;
+                })
+                .map((el) => el.textContent?.trim()),
+        );
+        expect(wrapped, `at ${width} px`).toEqual([]);
+        const right = await page.evaluate(() =>
+            Math.max(
+                ...[...document.querySelectorAll(".nav .wrap > *")].map(
+                    (el) => el.getBoundingClientRect().right,
+                ),
+            ),
+        );
+        expect(right, `at ${width} px`).toBeLessThanOrEqual(width);
+    }
+});

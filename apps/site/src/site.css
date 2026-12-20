@@ -398,7 +398,7 @@ footer .bot {
 
 @media (max-width: 900px) {
     .nav .links {
-        gap: 18px;
+        display: none;
     }
 }
 
