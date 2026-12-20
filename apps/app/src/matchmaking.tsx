@@ -136,7 +136,9 @@ export function Matchmaking() {
     const searching = since !== null && !matched && !stopped;
     useEffect(() => {
         if (searching && (status === "reconnecting" || status === "closed")) {
-            const reason = backgrounded.current ? "background" : "disconnected";
+            // The root closes the socket as the app leaves, which can land before this hears of it.
+            const away = backgrounded.current || AppState.currentState !== "active";
+            const reason = away ? "background" : "disconnected";
             router.replace(`/lobby?stopped=${reason}`);
         }
     }, [searching, status, router]);

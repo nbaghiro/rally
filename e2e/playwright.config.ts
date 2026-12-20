@@ -29,7 +29,7 @@ function requested(): string[] {
 
 const projects = requested();
 const wants = (name: string) => projects.length === 0 || projects.includes(name);
-const needsStack = ["site", "web", "admin"].some(wants);
+const needsStack = ["site", "web", "load", "admin"].some(wants);
 
 export default defineConfig({
     testDir: ".",
@@ -70,7 +70,20 @@ export default defineConfig({
     ],
     projects: [
         { name: "site", testDir: "site", use: { baseURL: TEST.site } },
-        { name: "web", testDir: "web", use: { baseURL: `${TEST.worker}/play/` } },
+        {
+            name: "web",
+            testDir: "web",
+            testIgnore: "load.e2e.ts",
+            use: { baseURL: `${TEST.worker}/play/` },
+        },
+        // The load timing runs on its own after the web suite, so the suite's other browsers
+        // aren't sharing the CPU it measures.
+        {
+            name: "load",
+            testDir: "web",
+            testMatch: "load.e2e.ts",
+            use: { baseURL: `${TEST.worker}/play/` },
+        },
         { name: "admin", testDir: "admin", use: { baseURL: TEST.admin } },
         { name: "store", testDir: "store", use: { baseURL: TEST.site } },
         { name: "api", testDir: "api", use: { baseURL: TEST.worker } },

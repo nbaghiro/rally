@@ -298,3 +298,51 @@ export async function neonUserByEmail(db: Driver, email: string): Promise<string
     });
     return rows[0] ? text(rows[0], "id") : null;
 }
+
+// Data export (product.md 5.1): everything Rally keeps about a player, as one JSON document.
+
+/** The player's own rows, by table, each as Postgres writes it to JSON. */
+const OWNED = [
+    "names",
+    "ratings",
+    "plays",
+    "drills",
+    "days",
+    "members",
+    "blocks",
+    "purchases",
+    "pushes",
+    "sanctions",
+] as const;
+
+const list = (from: string) => `coalesce((select jsonb_agg(to_jsonb(t)) from ${from}), '[]')`;
+
+/**
+ * The player's data export: the account, usernames, devices (without the push token), ratings,
+ * dailies, drills, streak days, leagues, friends, blocks, purchases, notifications, fair-play
+ * decisions, the reports they filed, their analytics events and every duel they played with
+ * their own answers. Opponents appear only as their seat in each duel. Null when there's no such
+ * player.
+ */
+export async function exportData(db: Driver, playerId: string): Promise<unknown> {
+    const owned = OWNED.map((table) => `'${table}', ${list(`${table} t where t.player_id = $1`)}`);
+    const { rows } = await db.query({
+        text: `select jsonb_build_object(
+            'player', (select to_jsonb(p) from players p where p.id = $1),
+            'devices', ${list("(select d.id, d.platform, d.version, d.seen_at from devices d where d.player_id = $1) t")},
+            'friends', ${list("friends t where t.a = $1 or t.b = $1")},
+            'reports', ${list("(select r.id, r.subject_id, r.match_id, r.reason, r.note, r.at, r.closed_at from reports r where r.reporter_id = $1) t")},
+            'events', ${list("events t where t.player_id = $1")},
+            'matches', ${list(`(
+                select m.*, s.seat as your_seat, s.result as your_result,
+                    (select jsonb_agg(to_jsonb(a) order by a.idx) from answers a
+                        where a.match_id = s.match_id and a.seat = s.seat) as your_answers
+                from seats s join matches m on m.id = s.match_id
+                where s.player_id = $1 order by m.started_at) t`)},
+            ${owned.join(",\n            ")}
+        ) as data
+        where exists (select 1 from players where id = $1)`,
+        values: [playerId],
+    });
+    return rows[0]?.data ?? null;
+}

@@ -11,8 +11,9 @@ English locale.
    Sprint, a long streak, friends and a league) with the dev clock fixed, and captures each source
    screen below on the shared iPhone 17 Pro simulator and the `Linework_Pixel` emulator. Its
    captures land in `.docs/design/ios/` and `.docs/design/android/` under the names in the
-   Source column. The status bar is set with `xcrun simctl status_bar` (9:41, full battery and
-   signal) before the run.
+   Source column, after the gallery's number (`63-results-sprint` for `results-sprint`). The
+   status bar is set with `xcrun simctl status_bar` (9:41, full battery and signal) before the
+   run.
 2. Each store image is the capture inside a plain phone outline on a Rally background, with the
    caption above it in Kanit italic 900. Backgrounds alternate as on the site's mode cards:
    orange (`signal`), ink and sun, with the hatch at 7% white over each.
@@ -40,12 +41,12 @@ ink for them) running across the lower third. No screenshot, price or ranking te
 
 | File | Source capture | Screen in the design | Caption | What it shows |
 | --- | --- | --- | --- | --- |
-| `01-duel.png` | `duel-sprint` | 03 Live duel | Race a real player through the same sums | A Sprint duel mid-race: the split scoreboard at 12 to 10, both lanes of 20 bars, the question and the keypad |
-| `02-result.png` | `results-win` | 04 Result | See exactly how your rating moved | The win with "How this was calculated" open: both ratings, the expected score and the change, and time per question |
-| `03-daily.png` | `daily-solving` | 05 Daily puzzle | One daily puzzle, the same for everyone | The day's Reach puzzle part way through, with the target and the steps so far |
+| `01-duel.png` | `duel-sprint-playing` | 03 Live duel | Race a real player through the same sums | A Sprint duel mid-race: the split scoreboard at 12 to 10, both lanes of 20 bars, the question and the keypad |
+| `02-result.png` | `results-rated-maths` | 04 Result | See exactly how your rating moved | The win with "How this was calculated" open: both ratings, the expected score and the change, and time per question |
+| `03-daily.png` | `daily` | 05 Daily puzzle | One daily puzzle, the same for everyone | The day's puzzle before it starts: the hidden target on the hatch, the one-attempt rule and Five a day below |
 | `04-league.png` | `league` | 06 League | A weekly league of 30 near your level | The league table with the move-up and move-down lines and the time left in the week |
 | `05-modes.png` | `lobby` | 01 Lobby | Three modes, three separate ratings | The lobby with Sprint, Reach and Recall and each rating, and the Play button |
-| `06-profile.png` | `profile` | 07 Profile and streak | Your ratings, streak and history | The profile with the streak bars, a freeze, each mode's rating and recent duels |
+| `06-profile.png` | `you` | 07 Profile and streak | Your ratings, streak and history | The profile with the streak bars, a freeze, each mode's rating and recent duels |
 
 Captions are at most 40 characters so they fit on two lines at the 6.5-inch width.
 

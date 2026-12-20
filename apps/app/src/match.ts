@@ -160,6 +160,33 @@ function pushRow(rows: readonly Row[][], seat: number, row: Row): Row[][] {
     );
 }
 
+/**
+ * Moves your Sprint back to the question the server has you on. The client moves on as soon as an
+ * answer is right, so when the server refuses one (too early, during a lock it saw, or a protocol
+ * check) the client has run ahead, and without this it would wait for questions that never come.
+ */
+function rewound(view: MatchView): MatchView {
+    const at = view.sprint.positions[view.you] ?? 0;
+    if (view.sprint.idx <= at) return view;
+    return {
+        ...view,
+        sprint: {
+            ...view.sprint,
+            idx: at,
+            wrong: 0,
+            lockedUntil: 0,
+            missed: null,
+            last: view.sprint.last && view.sprint.last.idx < at ? view.sprint.last : null,
+            combo: 0,
+        },
+        rows: setAt(
+            view.rows,
+            view.you,
+            (view.rows[view.you] ?? []).filter((row) => row.idx < at),
+        ),
+    };
+}
+
 function closest(tiles: readonly number[], target: number): number {
     return tiles.reduce((best, t) => Math.min(best, Math.abs(t - target)), Number.MAX_SAFE_INTEGER);
 }
@@ -254,6 +281,9 @@ export function reduce(
         }
         case "ack": {
             const scores = setAt(view.scores, view.you, message.score);
+            if (message.outcome === "stale" || message.outcome === "locked") {
+                return view.mode === "sprint" ? rewound({ ...view, scores }) : { ...view, scores };
+            }
             if (message.outcome !== "missed" || view.sprint.missed?.idx === message.idx) {
                 return { ...view, scores };
             }
@@ -422,7 +452,9 @@ export function reduce(
         case "rematchClosed":
             return { ...view, rematch: { ...view.rematch, closed: message.reason } };
         case "error":
-            return { ...view, problem: message.code };
+            return message.code === "protocol_violation" && view.mode === "sprint"
+                ? rewound({ ...view, problem: message.code })
+                : { ...view, problem: message.code };
         case "pong":
             return view;
         case "local:correct": {

@@ -5,6 +5,7 @@ import {
     deleteNeonUser,
     deletePlayers,
     dueDeletions,
+    exportData,
     guestFirstDuel,
     hasNeonAuth,
     mergeGuest,
@@ -269,5 +270,30 @@ describe("Neon Auth's schema", () => {
             expect(await neonAppleTokens(t.db, id)).toEqual([]);
         }
         await t.db.query({ text: "drop schema neon_auth cascade" });
+    });
+
+    it("exports the player's own rows and duels, with only their own answers", async () => {
+        const player = await addPlayer(t.db, "exports_me");
+        const rival = await addPlayer(t.db, "their_rival");
+        const match = await addMatch(t.db, {
+            at: now - DAY,
+            sides: [
+                { playerId: player, result: 1, rating: 1300, after: 1310, times: [800, 900] },
+                { playerId: rival, result: 0, rating: 1300, after: 1290, times: [1000] },
+            ],
+        });
+        const data = (await exportData(t.db, player)) as {
+            player: { id: string; username: string };
+            matches: { id: string; your_seat: number; your_answers: unknown[] }[];
+            ratings: unknown[];
+            devices: unknown[];
+        };
+        expect(data.player).toMatchObject({ id: player, username: "exports_me" });
+        expect(data.matches).toEqual([
+            expect.objectContaining({ id: match, your_seat: 0, your_answers: expect.any(Array) }),
+        ]);
+        expect(data.matches[0]?.your_answers).toHaveLength(2);
+        expect(JSON.stringify(data)).not.toContain("push_token");
+        expect(await exportData(t.db, randomUUID())).toBeNull();
     });
 });

@@ -12,12 +12,12 @@ Required cells covered: 88 of 88.
 
 | # | Surface | site | web | admin | store | api | ios | android |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.1 | Marketing site | 9 |  |  |  |  |  |  |
-| 1.2 | Web player |  | 3 |  |  |  |  |  |
+| 1.1 | Marketing site | 15 |  |  |  |  |  |  |
+| 1.2 | Web player |  | 4 |  |  |  |  |  |
 | 1.3 | First run and first duel without an account |  | 1 |  |  | (2) | 2 | 3 |
 | 1.4 | Sign-up and sign-in |  | 4 |  |  | (1) | 6 | 6 |
 | 1.5 | Invites and deep links |  | 3 |  |  |  | 1 | 1 |
-| 2.1 | Lobby |  |  |  |  |  | 1 | 1 |
+| 2.1 | Lobby |  |  |  |  |  | 2 | 2 |
 | 2.2 | Matchmaking, ghosts and pace |  |  |  |  | 11 | 2 | 2 |
 | 2.3 | Live duel shell |  |  |  |  | 9 | 2 | 2 |
 | 2.4 | Sprint |  |  |  |  | 4 | 1 | 1 |
@@ -25,19 +25,19 @@ Required cells covered: 88 of 88.
 | 2.6 | Recall |  |  |  |  | 2 | 1 | 1 |
 | 2.8 | Results |  |  |  |  | 4 | 5 | 5 |
 | 2.9 | Rematch |  |  |  |  | 3 | 1 | 1 |
-| 2.10 | Friend duels and rooms |  |  |  |  | 7 | 2 | 2 |
+| 2.10 | Friend duels and rooms |  |  |  |  | 7 | 3 | 3 |
 | 2.11 | Daily puzzle |  |  |  |  | 3 | 1 | 1 |
 | 2.13 | Practice and drills |  |  |  |  | 1 | 1 | 2 |
 | 2.14 | History and replays |  |  |  |  | 1 | 2 | 2 |
 | 3.1 | Ratings and divisions |  |  |  |  | 3 | 1 | 1 |
-| 3.2 | Leagues and seasons |  |  |  |  | 2 | 1 | 1 |
+| 3.2 | Leagues and seasons |  |  |  |  | 2 | 2 | 2 |
 | 3.3 | Leaderboards |  |  |  |  | 2 | 1 | 1 |
 | 3.4 | Profile |  |  |  |  | 1 | 2 | 2 |
 | 3.5 | Streaks and freezes |  |  |  |  | 2 | 1 | 1 |
 | 3.6 | XP, levels and achievements |  |  |  |  | 2 | 1 | 1 |
 | 4.1 | Friends, follow and activity |  |  |  |  | 6 | 1 | 1 |
-| 4.2 | Notifications: push and email |  |  |  |  | 7 | 1 | 1 |
-| 5.1 | Settings and accessibility |  |  |  |  | (8) | 2 | 2 |
+| 4.2 | Notifications: push and email |  |  |  |  | 8 | 1 | 1 |
+| 5.1 | Settings and accessibility |  |  |  |  | (9) | 2 | 2 |
 | 5.2 | Age rules and parental controls |  | 1 |  |  | (1) | 1 | 1 |
 | 5.3 | Reporting and moderation |  |  | 2 |  | (3) | 1 | 1 |
 | 5.4 | Fair play: anti-cheat and review |  |  | 3 |  | 2 | 1 | 1 |
@@ -62,9 +62,15 @@ A count in brackets is a test on a platform the surface doesn't require.
 - site: `e2e/site/links.e2e.ts`, the sitemap lists every page and robots keeps the apps out
 - site: `e2e/site/motion.e2e.ts`, the design's animations run on the home page
 - site: `e2e/site/motion.e2e.ts`, nothing animates under reduced motion
+- site: `e2e/site/motion.e2e.ts`, the step two race holds at 13 to 11 under reduced motion
 - site: `e2e/site/motion.e2e.ts`, the link page's heading animates and holds still under reduced motion
+- site: `e2e/site/motion.e2e.ts`, sections reveal once as they come into view, and the rating chart and bars play
+- site: `e2e/site/motion.e2e.ts`, every section is visible
 - site: `e2e/site/pages.e2e.ts`, ${entry.name} loads cleanly, fits and passes axe
 - site: `e2e/site/pages.e2e.ts`, ${entry.name} meets WCAG AA contrast
+- site: `e2e/site/pages.e2e.ts`, the nav keeps each label on one line at tablet widths
+- site: `e2e/site/player-down.e2e.ts`, the hero offers the store buttons while the web player is down
+- site: `e2e/site/player-down.e2e.ts`, the hero keeps the browser button while the web player is up
 - site: `e2e/site/pricing.e2e.ts`, pricing matches the rules package, yearly first
 
 ### 1.2 Web player
@@ -72,6 +78,7 @@ A count in brackets is a test on a platform the surface doesn't require.
 - web: `e2e/web/guest-duel.e2e.ts`, a guest's first duel by keyboard, then Save your rating
 - web: `e2e/web/links.e2e.ts`, /play/${path} in the browser points to the app or a ghost duel
 - web: `e2e/web/load.e2e.ts`, first load on ${profile.name}
+- web: `e2e/web/offline.e2e.ts`, server unreachable
 
 ### 1.3 First run and first duel without an account
 
@@ -106,6 +113,7 @@ A count in brackets is a test on a platform the surface doesn't require.
 ### 2.1 Lobby
 
 - ios, android: `apps/app/maestro/10-lobby.yaml`, 10-lobby
+- ios, android: `apps/app/maestro/25-lobby-states.yaml`, 25-lobby-states
 
 ### 2.2 Matchmaking, ghosts and pace
 
@@ -188,6 +196,7 @@ A count in brackets is a test on a platform the surface doesn't require.
 - api: `e2e/api/rooms.e2e.ts`, a free host's room holds 4 and a closed code is refused for 7 days
 - ios, android: `apps/app/maestro/12-friends-rooms.yaml`, 12-friends-rooms
 - ios, android: `apps/app/maestro/17-push.yaml`, 17-push
+- ios, android: `apps/app/maestro/26-challenge-expire.yaml`, 26-challenge-expire
 
 ### 2.11 Daily puzzle
 
@@ -220,6 +229,7 @@ A count in brackets is a test on a platform the surface doesn't require.
 - api: `e2e/api/leagues.e2e.ts`, settles each timezone band's league when that band's week ends
 - api: `e2e/api/push.e2e.ts`, streak and daily reminders at the chosen hour, then the cap holds back the league notice
 - ios, android: `apps/app/maestro/16-progress.yaml`, 16-progress
+- ios, android: `apps/app/maestro/27-league-states.yaml`, 27-league-states
 
 ### 3.3 Leaderboards
 
@@ -258,6 +268,7 @@ A count in brackets is a test on a platform the surface doesn't require.
 ### 4.2 Notifications: push and email
 
 - api: `e2e/api/account.e2e.ts`, deleting an account deactivates it at once and leaves no row behind after 30 days
+- api: `e2e/api/email.e2e.ts`, account emails arrive through Mailpit
 - api: `e2e/api/fair-play.e2e.ts`, a report is filed once, ten a day, and the reporter hears the outcome
 - api: `e2e/api/leagues.e2e.ts`, settles each timezone band's league when that band's week ends
 - api: `e2e/api/purchases.e2e.ts`, a trial is Pro for 7 days and is told 2 days before it ends
@@ -273,6 +284,7 @@ A count in brackets is a test on a platform the surface doesn't require.
 - api: `e2e/api/account.e2e.ts`, every analytics event is stored, an unknown one is refused, and opting out stores none
 - api: `e2e/api/account.e2e.ts`, deleting an account deactivates it at once and leaves no row behind after 30 days
 - api: `e2e/api/account.e2e.ts`, exporting my data emails a JSON file
+- api: `e2e/api/email.e2e.ts`, account emails arrive through Mailpit
 - api: `e2e/api/friends.e2e.ts`, finds by username only players who allow it; a shared link still works
 - api: `e2e/api/progress.e2e.ts`, country boards rank placed players, skip a hidden one and say why a player is missing
 - api: `e2e/api/push.e2e.ts`, a category turned off sends nothing

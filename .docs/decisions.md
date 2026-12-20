@@ -901,3 +901,36 @@ confirmation where marked.
   outside it and now belongs to another project's server.
 - **Menus scale with Dynamic Type up to 1.6 times;** the duel and the daily puzzle, which are
   timed, keep their own fixed sizes.
+
+## 20 December 2026: QA fixes, round 1
+
+- **Small text on the site meets WCAG AA** (default, pending confirmation). The approved orange
+  `#FF4A1A` stays for large type, fills, stripes and the logo. Two deeper tones join it in
+  `packages/brand/src/tokens.ts`: `signalText` (`#C42F08`, 5:1 on wash) for orange labels under
+  18.66 px bold, such as the section kickers, and `signalStrong` (`#D6330A`, 4.84:1 under white)
+  behind small white text, such as the site's button labels and the hero's "A win like this"
+  card. The muted grey moves from `#7A7A7A` to `#6B6B6B`, which is 4.76:1 on wash, in the site,
+  the app and the emails. The app's own orange buttons keep `#FF4A1A` for now; their labels are
+  the same size as the site's, so the same change would apply there if Naib confirms it.
+  Reverting is three token values.
+- **The data export is sent straight away.** `POST /v1/me/export` builds the JSON from the
+  player's own rows (`exportData` in `packages/db/src/accounts.ts`: the account, usernames,
+  devices without push tokens, ratings, dailies, drills, streak days, leagues, friends, blocks,
+  purchases, notifications, fair-play decisions, reports they filed, analytics events and every
+  duel with only their own answers) and emails it as an attachment through the same seam as the
+  other account emails. The app still promises 72 hours, which leaves room to resend by hand.
+  Nothing new is stored.
+- **A Sprint answer the server refuses moves the client back.** The client moves to the next
+  question as soon as an answer is right, so when the server refused one (an answer a few
+  milliseconds before the start on a client whose clock estimate ran ahead, or a protocol
+  check) the client waited for questions that never came and the duel ran out scoreless. An
+  answer before the start is now acknowledged as stale rather than counted as a violation, and a
+  stale or locked acknowledgement, or a protocol error, puts the client back on the question the
+  server has it on.
+- **The web player's load timing runs on its own,** as the `load` Playwright project after the
+  rest of the web suite, so the suite's other browsers don't share the CPU it measures.
+- **The Worker's object tests use 19519 for their fakes,** apart from the e2e stack's 19509, so
+  `pnpm check` and an e2e run can happen at the same time.
+- **`POST /v1/dev/config`** sets maintenance or the minimum protocol without staff sign-in, for
+  the device flows. Like every dev route it answers only with the stand-ins on, and it writes the
+  same audit rows as the console, under `dev@rally.localhost`.

@@ -1,0 +1,25 @@
+# A challenge nobody answers. Amara challenges a bot that's online but doesn't answer; after the
+# 60 seconds the waiting plates give way to "didn't answer in time", and Send another opens the
+# challenge again for the same player.
+appId: ${APP_ID}
+name: 26-challenge-expire
+tags: [s2.10, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /friends, SCREEN: friends-screen } }
+- runScript: { file: shared/bot.js, env: { ACTION: "idle" } }
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "open=/u/${output.bot}", SCREEN: "player-screen" }
+- tapOn: { id: "player-challenge" }
+- extendedWaitUntil: { visible: { id: "challenge-send" }, timeout: 10000 }
+- tapOn: { id: "challenge-rated-unrated" }
+- tapOn: { id: "challenge-send" }
+- runFlow: shared/allow-push.yaml
+- extendedWaitUntil: { visible: { id: "challenge-waiting" }, timeout: 15000 }
+- extendedWaitUntil: { visible: { id: "challenge-closed" }, timeout: 80000 }
+- assertVisible: "${output.bot} didn't answer in time."
+- takeScreenshot: challenge-expired
+- tapOn: { id: "challenge-again" }
+- extendedWaitUntil: { visible: { id: "challenge-send" }, timeout: 10000 }
+- assertVisible: "${output.bot}"
+- runScript: shared/stop-bot.js

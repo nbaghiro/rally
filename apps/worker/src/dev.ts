@@ -120,6 +120,41 @@ const StaffInput = z.object({
     role: z.enum(["support", "moderator", "reviewer", "admin"]),
 });
 
+const ConfigInput = z.union([
+    z.object({
+        key: z.literal("maintenance"),
+        on: z.boolean(),
+        until: z.iso.datetime({ offset: true }).nullable().default(null),
+        message: z.string().max(200).nullable().default(null),
+    }),
+    z.object({ key: z.literal("min_protocol"), version: z.number().int().min(1) }),
+]);
+
+/**
+ * Sets maintenance or the minimum protocol as the admin console does, without staff sign-in, so
+ * the device flows can show the lobby's maintenance notice and the forced update. Unlike the
+ * console, any protocol version is allowed, since forcing an update means asking for one above
+ * the app's.
+ */
+dev.post("/config", async (c) => {
+    const input = await body(c.req.raw, ConfigInput);
+    const data =
+        input.key === "maintenance"
+            ? { on: input.on, until: input.until, message: input.message }
+            : { version: input.version };
+    await database(c.env).query(
+        audit({
+            staff: DEV_STAFF,
+            action: `config.${input.key}`,
+            target: "config",
+            reason: "Development config",
+            data,
+            at: iso(),
+        }),
+    );
+    return c.json(data);
+});
+
 /** Puts an address on the staff list, so the admin console can be tried with the stand-ins. */
 dev.post("/staff", async (c) => {
     const input = await body(c.req.raw, StaffInput);

@@ -7,6 +7,7 @@ import {
     Settings,
     type DeleteAccount,
     type DeleteAccountReply,
+    type ExportReply,
     type Me,
     type MePatch,
     type SettingsPatch,
@@ -19,6 +20,7 @@ import {
     deleteNeonUser,
     deletePlayers,
     dueDeletions,
+    exportData,
     guestFirstDuel,
     mergeGuest,
     neonAppleTokens,
@@ -53,7 +55,7 @@ import type { Identity } from "./auth.ts";
 import { iso, now } from "./clock.ts";
 import { readConfig } from "./config.ts";
 import { database } from "./database.ts";
-import { deletionEmail, sendEmail, welcomeEmail } from "./email.ts";
+import { deletionEmail, exportEmail, sendEmail, welcomeEmail } from "./email.ts";
 import type { Env } from "./env.ts";
 import { standInAppleTokens, standInMethods, standInSessionFor } from "./fakes.ts";
 import { guestFrom, neonFor } from "./signin.ts";
@@ -358,6 +360,37 @@ account.delete("/v1/me", async (c) => {
         c.executionCtx.waitUntil(sendEmail(c.env, email).catch(() => undefined));
     }
     return c.json(reply);
+});
+
+// The export is put together and emailed straight after the request; the app promises it within
+// 72 hours, which leaves room for a retry by hand if the email fails.
+account.post("/v1/me/export", async (c) => {
+    const me = await identify(c, "POST /v1/me/export");
+    await parsed(c, "POST /v1/me/export");
+    const db = database(c.env);
+    const player = await playerById(db, me.playerId);
+    if (!player || isGuest(player)) throw new ApiError("not_found", "Finish signing up first.");
+    if (player.deletedAt) throw new ApiError("account_deleted");
+    if (!me.email) throw new ApiError("not_found", "This account has no email to send to.");
+    const requestedAt = iso();
+    const to = me.email;
+    c.executionCtx.waitUntil(
+        exportData(db, player.id)
+            .then((data) =>
+                sendEmail(
+                    c.env,
+                    exportEmail({
+                        to,
+                        username: player.username ?? "",
+                        json: JSON.stringify(data, null, 2),
+                        requestedAt,
+                        playerId: player.id,
+                    }),
+                ),
+            )
+            .catch(() => undefined),
+    );
+    return c.json<z.infer<typeof ExportReply>>({ requestedAt });
 });
 
 account.get("/v1/usernames/suggest", async (c) => {

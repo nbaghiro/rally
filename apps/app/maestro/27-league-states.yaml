@@ -1,0 +1,27 @@
+# The league's other states. A new account with no XP this week isn't in a league yet and is asked
+# to play. After the week ends and before the hourly job settles it, amara's table says it's being
+# settled; once the job has run, the table shows again with the week's final places. The clock
+# goes back when the flow ends.
+appId: ${APP_ID}
+name: 27-league-states
+tags: [s3.2, ios, android]
+onFlowComplete:
+  - runScript: shared/clock-reset.js
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: newcomer, OPEN: /league, SCREEN: league-screen } }
+- extendedWaitUntil: { visible: { id: "league-none" }, timeout: 15000 }
+- assertVisible: "Play a rated duel or the daily to join this week's league."
+- assertVisible: { id: "league-play" }
+- takeScreenshot: league-none
+
+- runFlow: { file: shared/dev.yaml, env: { LINK: "as=amara&open=/lobby", SCREEN: "lobby-screen" } }
+- runScript: { file: shared/league-end.js, env: { USER: "amara_o", MINUTES: "10" } }
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/league", SCREEN: "league-screen" } }
+- extendedWaitUntil: { visible: { id: "league-settling" }, timeout: 15000 }
+- assertVisible: "This week's league is being settled.*"
+- takeScreenshot: league-settling
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "job=hourly&open=/league", SCREEN: "league-screen" } }
+- extendedWaitUntil: { notVisible: { id: "league-settling" }, timeout: 20000 }
+- assertVisible: { id: "league-table" }
+- takeScreenshot: league-settled

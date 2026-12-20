@@ -83,9 +83,10 @@ async function runJob(job: Job): Promise<void> {
 
 async function run(link: DevLink, log: (line: string) => void): Promise<void> {
     if (link.as === "out") {
-        await signOut();
         // A failed age gate is kept in the keychain, which iOS keeps when a test clears the app.
+        // It's cleared before signing out, which moves the app to the welcome screen at once.
         await write(KEY.ageBlocked, null);
+        await signOut();
     } else if (link.as === "guest") await becomeGuest();
     else if (link.as) await becomeDemo(link.as);
     if (link.as) log(`as ${link.as}`);

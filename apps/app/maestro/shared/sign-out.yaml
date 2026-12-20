@@ -1,8 +1,19 @@
-# Signs out from the app's account settings: You, then Settings, then Account.
+# Signs out from the app's account settings: You, then Settings, then Account. The You tab can
+# still be settling from the tab switch when the gear is tapped, so a tap that doesn't open
+# Settings is made again once the screen is still.
 appId: ${APP_ID}
 ---
 - tapOn: { id: "tab-you" }
+- extendedWaitUntil: { visible: { id: "you-settings" }, timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 3000 }
 - tapOn: { id: "you-settings" }
+- extendedWaitUntil: { visible: { id: "settings-account" }, timeout: 8000, optional: true }
+- runFlow:
+    when: { notVisible: { id: "settings-account" } }
+    commands:
+      - waitForAnimationToEnd: { timeout: 3000 }
+      - tapOn: { id: "you-settings" }
+      - extendedWaitUntil: { visible: { id: "settings-account" }, timeout: 10000 }
 - tapOn: { id: "settings-account" }
 - extendedWaitUntil: { visible: { id: "account-sign-out" }, timeout: 10000 }
 - assertVisible: "@.*"

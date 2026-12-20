@@ -169,7 +169,9 @@ export const sprint: Game<SprintState> = {
                 lockedUntil: null,
                 score: s.score,
             });
-        if (now < state.startAt) return fx.violation(seat, "answer before the start");
+        // A client whose clock estimate runs a little ahead can answer just before the start; it
+        // is told the answer was too early, and moves back to the first question.
+        if (now < state.startAt) return ack("stale");
         if (message.idx >= s.sent) return fx.violation(seat, "answer to a question not yet sent");
         if (now >= state.startAt + state.durationMs || state.closingAt !== null)
             return ack("stale");

@@ -3,6 +3,7 @@ import { SPRINT_RULES } from "@rally/rules/sprint";
 
 import { PLAY_PATH } from "./links.ts";
 import Phone from "./phone.astro";
+import StoreBadges from "./store-badges.astro";
 
 // Rated Sprint always has a target; only timed rooms leave it out.
 const target = SPRINT_RULES.target ?? 20;
@@ -48,6 +49,14 @@ const seconds = Math.round(SPRINT_RULES.durationMs / 1000);
                 </a>
             </div>
             <p class="fine">Your first duel needs no account.</p>
+            <div class="down" data-part="player-down" hidden>
+                <p role="status">
+                    The browser duel is unavailable right now. You can play in the app.
+                </p>
+                <div class="stores">
+                    <StoreBadges />
+                </div>
+            </div>
         </div>
 
         <div class="art">
@@ -80,8 +89,13 @@ const seconds = Math.round(SPRINT_RULES.durationMs / 1000);
 <script>
     import { playHeroDuel } from "./hero-duel.ts";
 
+    import { checkWebPlayer } from "./player-status.ts";
+
     const hero = document.querySelector<HTMLElement>("[data-hero]");
-    if (hero) playHeroDuel(hero);
+    if (hero) {
+        playHeroDuel(hero);
+        checkWebPlayer(hero);
+    }
 </script>
 
 <style>
@@ -182,6 +196,23 @@ const seconds = Math.round(SPRINT_RULES.durationMs / 1000);
             transform: scaleX(0.2) translateX(200px);
             opacity: 0;
         }
+    }
+    .down p {
+        margin-top: 28px;
+        font-size: 16px;
+        line-height: 1.55;
+        color: var(--ink-2);
+        max-width: 460px;
+    }
+    .stores {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+    }
+    .hero[data-player="down"] .ctas,
+    .hero[data-player="down"] .fine {
+        display: none;
     }
     .grid {
         position: relative;
@@ -321,12 +352,12 @@ const seconds = Math.round(SPRINT_RULES.durationMs / 1000);
     .f2 {
         right: -10px;
         top: 520px;
-        background: var(--sig);
+        background: var(--sig-strong);
         color: #fff;
         animation-delay: -2.5s;
     }
     .f2 small {
-        color: rgba(255, 255, 255, 0.8);
+        color: #fff;
     }
     .f3 {
         right: -24px;

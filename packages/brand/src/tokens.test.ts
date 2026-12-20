@@ -29,6 +29,14 @@ describe("tokens", () => {
         }
     });
 
+    it("keeps small text at WCAG AA where the site and app use it", () => {
+        expect(contrast(COLOR.muted, COLOR.white)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(COLOR.muted, COLOR.wash)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(COLOR.signalText, COLOR.white)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(COLOR.signalText, COLOR.wash)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(COLOR.white, COLOR.signalStrong)).toBeGreaterThanOrEqual(4.5);
+    });
+
     it("lists every embedded font once", () => {
         expect(new Set(FONT_FILES).size).toBe(12);
     });

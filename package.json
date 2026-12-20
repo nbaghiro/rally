@@ -18,7 +18,7 @@
         "check:env": "node scripts/env-check.ts",
         "check:schema": "node scripts/schema-check.ts",
         "check:coverage": "node scripts/coverage.ts",
-        "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:ports && pnpm check:env && pnpm check:schema",
+        "check": "pnpm check:coverage && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:ports && pnpm check:env && pnpm check:schema",
         "services:up": "docker compose up -d --wait",
         "services:down": "docker compose stop",
         "db:migrate": "pnpm --filter @rally/db migrate",

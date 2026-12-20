@@ -9,12 +9,19 @@ export const COLOR = {
     wash2: "#E2E2E2",
     ink: "#111111",
     ink2: "#3A3A3A",
-    muted: "#7A7A7A",
+    /** Secondary text; at least 4.5:1 on white and on wash. */
+    muted: "#6B6B6B",
     line: "#E3E3E3",
     /** The brand colour, and "you" in the default palette. */
     signal: "#FF4A1A",
     signalDeep: "#E0360A",
     signalTint: "#FFE3D9",
+    /**
+     * The brand colour where small text needs WCAG AA: orange text under 18.66 px bold on white or
+     * wash, and the fill behind small white text such as button labels.
+     */
+    signalText: "#C42F08",
+    signalStrong: "#D6330A",
     /** The opponent's hatch is these two inks in diagonal stripes, never a colour. */
     hatchA: "#111111",
     hatchB: "#2A2A2A",

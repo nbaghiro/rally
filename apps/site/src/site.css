@@ -194,12 +194,13 @@ footer .logo .them {
     transform: skewX(10deg);
 }
 .btn.sig {
-    background: var(--sig);
+    background: var(--sig-strong);
     color: #fff;
     box-shadow: 0 10px 24px -10px rgba(255, 74, 26, 0.7);
 }
 .btn.sig:hover {
-    background: var(--sig-d);
+    background: var(--sig-strong);
+    filter: brightness(0.9);
     transform: skewX(-10deg) translateY(-2px);
 }
 .btn.line {
@@ -276,7 +277,7 @@ section.s {
     font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--sig);
+    color: var(--sig-text);
     display: flex;
     align-items: center;
     gap: 10px;

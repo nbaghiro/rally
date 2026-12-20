@@ -85,6 +85,32 @@ for (const viewport of WIDTHS) {
                     .map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target).join(", ")})`);
                 expect(serious).toEqual([]);
 
+                // Policy lists keep each item's bold label, links and text in one flow of lines.
+                const brokenLists = await page.evaluate(() =>
+                    [...document.querySelectorAll(".doc li")]
+                        .filter((li) => {
+                            const range = document.createRange();
+                            range.selectNodeContents(li);
+                            const lines = new Set(
+                                [...range.getClientRects()].map((rect) => Math.round(rect.top)),
+                            ).size;
+                            const words = (li.textContent ?? "").trim().split(/\s+/).length;
+                            const width = li.getBoundingClientRect().width;
+                            // A line of this column holds at least one word per 60 px.
+                            return lines > Math.ceil(words / Math.max(1, width / 60)) + 1;
+                        })
+                        .map((li) => li.textContent?.trim().slice(0, 40)),
+                );
+                expect(brokenLists, "list items broken into narrow columns").toEqual([]);
+
+                // Sections reveal as they scroll into view, so the capture scrolls to each first.
+                for (const section of await page.locator(".reveal").all()) {
+                    await section.scrollIntoViewIfNeeded();
+                    await expect(section).toHaveClass(/\bin\b/);
+                }
+                await page.evaluate(() => window.scrollTo(0, 0));
+                await expect(page.locator(".reveal:not(.in)")).toHaveCount(0);
+
                 mkdirSync(SHOTS, { recursive: true });
                 await page.screenshot({
                     path: join(SHOTS, `${entry.name}-${viewport.width}.png`),
@@ -98,6 +124,10 @@ for (const viewport of WIDTHS) {
 }
 
 test.describe("text contrast @s1.1", () => {
+    // The hero's demo duel presses keys all the time, and a key caught mid-press is between its
+    // two colours for a tenth of a second. Under reduced motion it holds still, so axe measures
+    // the colours a reader actually sees.
+    test.use({ reducedMotion: "reduce" });
     for (const entry of PAGES) {
         test(`${entry.name} meets WCAG AA contrast`, async ({ page }) => {
             await page.goto(entry.path, { waitUntil: "networkidle" });

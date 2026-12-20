@@ -30,7 +30,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       {
-        id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen)",
+        id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen|update-required-screen)",
       }
     timeout: 60000
     optional: true
@@ -41,7 +41,7 @@ appId: ${APP_ID}
       - runFlow: connect.yaml
       - extendedWaitUntil:
           visible:
-            id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen)"
+            id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen|update-required-screen)"
           timeout: 60000
           optional: true
 - runFlow:
@@ -56,7 +56,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible:
       {
-        id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen)",
+        id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen|update-required-screen)",
       }
     timeout: 60000
 # A duel left running by an earlier run reopens on launch; let it finish and leave its result.

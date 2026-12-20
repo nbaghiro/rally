@@ -106,6 +106,29 @@ describe("reduce", () => {
         expect(view.rows[0]).toEqual([{ idx: 0, template: 23, ms: 1100, wrong: 0 }]);
     });
 
+    it("moves back to the server's question when it refuses an answer", () => {
+        const early = run([
+            snapshot(),
+            { type: "local:correct", idx: 0, ms: 900 },
+            { type: "ack", idx: 0, outcome: "stale", lockedUntil: null, score: 0 },
+        ]);
+        expect(early.sprint.idx).toBe(0);
+        expect(early.sprint.combo).toBe(0);
+        expect(early.rows[0]).toEqual([]);
+
+        const scored = run([
+            snapshot(),
+            { type: "local:correct", idx: 0, ms: 900 },
+            { type: "ack", idx: 0, outcome: "correct", lockedUntil: null, score: 1 },
+            { type: "progress", seat: 0, score: 1, idx: 1 },
+            { type: "local:correct", idx: 1, ms: 800 },
+            { type: "error", code: "protocol_violation", message: "elapsed" },
+        ]);
+        expect(scored.sprint.idx).toBe(1);
+        expect(scored.scores[0]).toBe(1);
+        expect(scored.rows[0]?.map((row) => row.idx)).toEqual([0]);
+    });
+
     it("locks for a second on a wrong answer and shows the answer after the third", () => {
         let view = run([
             snapshot(),

@@ -13,7 +13,21 @@ export type Email = {
     html: string;
     /** Repeated sends with the same key are sent once, for webhook retries. */
     idempotencyKey?: string;
+    attachments?: Attachment[];
 };
+
+/** A file sent with an email, its content in base64. */
+export type Attachment = { filename: string; content: string; contentType: string };
+
+/** Base64 of a string's UTF-8 bytes, for an attachment. */
+export function base64(text: string): string {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+}
 
 const RESEND_URL = "https://api.resend.com/emails";
 
@@ -40,6 +54,15 @@ export async function sendEmail(env: Env, email: Email): Promise<void> {
                 Subject: email.subject,
                 Text: email.text,
                 HTML: email.html,
+                ...(email.attachments
+                    ? {
+                          Attachments: email.attachments.map((file) => ({
+                              Content: file.content,
+                              Filename: file.filename,
+                              ContentType: file.contentType,
+                          })),
+                      }
+                    : {}),
             }),
         });
         if (!response.ok) throw new EmailFailed(`Mailpit answered ${response.status}.`);
@@ -60,6 +83,15 @@ export async function sendEmail(env: Env, email: Email): Promise<void> {
             subject: email.subject,
             text: email.text,
             html: email.html,
+            ...(email.attachments
+                ? {
+                      attachments: email.attachments.map((file) => ({
+                          filename: file.filename,
+                          content: file.content,
+                          content_type: file.contentType,
+                      })),
+                  }
+                : {}),
         }),
     });
     if (!response.ok) throw new EmailFailed(`Resend answered ${response.status}.`);
@@ -117,8 +149,8 @@ export function signInEmail(input: {
 <tr><td style="font-size:16px;line-height:1.5">Enter it in the app, or open this link on your phone to sign in.</td></tr>
 <tr><td style="padding:24px 0"><a href="${escape(link.toString())}" style="display:inline-block;background:#FF4A1A;color:#FFFFFF;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">Sign in to ${escape(PRODUCT.name)}</a></td></tr>
 <tr><td style="font-size:14px;line-height:1.5;color:#3A3A3A">${escape(expiry)}</td></tr>
-<tr><td style="padding-top:16px;font-size:14px;line-height:1.5;color:#7A7A7A">If you didn't ask to sign in, you can ignore this email. Nobody can sign in without the code.</td></tr>
-<tr><td style="padding-top:24px;font-size:12px;color:#7A7A7A">${escape(PRODUCT.publisher)}</td></tr>
+<tr><td style="padding-top:16px;font-size:14px;line-height:1.5;color:#6B6B6B">If you didn't ask to sign in, you can ignore this email. Nobody can sign in without the code.</td></tr>
+<tr><td style="padding-top:24px;font-size:12px;color:#6B6B6B">${escape(PRODUCT.publisher)}</td></tr>
 </table></td></tr></table>
 </body>
 </html>`;
@@ -168,7 +200,7 @@ export function noticeEmail(input: {
 <tr><td style="padding-top:24px;font-size:20px;font-weight:800;line-height:1.3">${escape(input.heading)}</td></tr>
 ${body}
 ${link}
-<tr><td style="padding-top:24px;font-size:12px;color:#7A7A7A">${escape(PRODUCT.publisher)}</td></tr>
+<tr><td style="padding-top:24px;font-size:12px;color:#6B6B6B">${escape(PRODUCT.publisher)}</td></tr>
 </table></td></tr></table>
 </body>
 </html>`;
@@ -214,6 +246,36 @@ export function deletionEmail(input: { to: string; deletesAt: string; playerId: 
         ],
         idempotencyKey: `deletion/${input.playerId}/${input.deletesAt}`,
     });
+}
+
+/** The data export a player asked for in Settings, as a JSON file. */
+export function exportEmail(input: {
+    to: string;
+    username: string;
+    json: string;
+    requestedAt: string;
+    playerId: string;
+}): Email {
+    return {
+        ...noticeEmail({
+            to: input.to,
+            subject: `Your ${PRODUCT.name} data`,
+            heading: "Here's the data you asked for",
+            paragraphs: [
+                `The attached file holds everything ${PRODUCT.name} keeps about ${input.username}: your account, ratings, duels with your own answers, dailies, drills, streak, leagues, friends, blocks, purchases, notifications and fair-play decisions.`,
+                "It's a JSON file, which any text editor can open.",
+                "If you didn't ask for this, sign in and change how you sign in.",
+            ],
+            idempotencyKey: `export/${input.playerId}/${input.requestedAt}`,
+        }),
+        attachments: [
+            {
+                filename: `${PRODUCT.name.toLowerCase()}-data-${input.requestedAt.slice(0, 10)}.json`,
+                content: base64(input.json),
+                contentType: "application/json",
+            },
+        ],
+    };
 }
 
 export type FairPlayDecision = "warning" | "reset" | "suspended" | "banned" | "appeal";

@@ -1,0 +1,29 @@
+# The lobby's server states. With maintenance on, the lobby says so above the card and Practice
+# stays open. With a minimum protocol above the app's, the app opens on the forced update screen
+# instead. Both are put back when the flow ends, pass or fail.
+appId: ${APP_ID}
+name: 25-lobby-states
+tags: [s2.1, ios, android]
+onFlowComplete:
+  - runScript: { file: shared/config.js, env: { MAINTENANCE: "0" } }
+  - runScript: { file: shared/config.js, env: { PROTOCOL: "1" } }
+---
+- runScript: { file: shared/config.js, env: { MAINTENANCE: "1" } }
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /lobby, SCREEN: lobby-screen } }
+- extendedWaitUntil: { visible: { id: "lobby-maintenance" }, timeout: 20000 }
+- assertVisible: "Rally is down for maintenance. Practice still works."
+- takeScreenshot: lobby-maintenance
+- scrollUntilVisible:
+    { element: { id: "lobby-practice" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "lobby-practice" }
+- extendedWaitUntil: { visible: { id: "practice-screen" }, timeout: 15000 }
+- runScript: { file: shared/config.js, env: { MAINTENANCE: "0" } }
+
+# A fresh start reads the config again and finds the app too old for the server.
+- runScript: { file: shared/config.js, env: { PROTOCOL: "999" } }
+- runFlow: shared/open.yaml
+- extendedWaitUntil: { visible: { id: "update-required-screen" }, timeout: 30000 }
+- assertVisible: { id: "update-required-action" }
+- assertNotVisible: { id: "welcome-play" }
+- takeScreenshot: update-required
+- runScript: { file: shared/config.js, env: { PROTOCOL: "1" } }

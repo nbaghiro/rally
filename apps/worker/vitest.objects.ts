@@ -1,6 +1,6 @@
 // Global setup for the workerd tests: a throwaway, migrated database on the TEST_DATABASE_URL
 // server (Docker Postgres on 9502), with a ghost pool, handed to the Worker's Hyperdrive binding,
-// and the fakes server (the Apple and Google stand-in pages) on the test port 19509. Sign-in
+// and the fakes server (the Apple and Google stand-in pages) on the test port 19519. Sign-in
 // emails go to Mailpit on 9506, from `pnpm services:up`.
 import { spawn, type ChildProcess } from "node:child_process";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ declare module "vitest" {
     }
 }
 
-export const TEST_FAKES_PORT = 19509;
+export const TEST_FAKES_PORT = 19519;
 
 async function startFakes(): Promise<ChildProcess> {
     const url = `http://127.0.0.1:${TEST_FAKES_PORT}/health`;

@@ -189,9 +189,10 @@ test("deleting an account deactivates it at once and leaves no row behind after 
     expect(await rows("select 1 from matches where id = $1", [matchId])).toHaveLength(1);
 });
 
-test.fixme("exporting my data emails a JSON file @s5.1", async () => {
-    // POST /v1/me/export is in the contract and the app, but the Worker has no handler yet.
+test("exporting my data emails a JSON file @s5.1", async () => {
     const player = await newAccount("export");
     const reply = await call("POST", "/v1/me/export", { jwt: player.jwt, body: {} });
     expect(reply.status).toBe(200);
+    const exported = await mailTo(player.email, (m) => m.subject === "Your Rally data");
+    expect(exported.text).toContain(player.username);
 });

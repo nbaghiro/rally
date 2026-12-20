@@ -47,7 +47,7 @@ export function freshEmail(label: string): string {
 }
 
 export const MAILPIT = "http://localhost:9506";
-export const FAKES = "http://localhost:19509";
+export const FAKES = "http://localhost:19519";
 
 /** The text of the newest email Mailpit caught for an address, waiting up to `ms`. */
 export async function mailTo(

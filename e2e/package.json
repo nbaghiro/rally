@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "site": "playwright test --project site --pass-with-no-tests",
-        "web": "playwright test --project web --pass-with-no-tests",
+        "web": "playwright test --project web --pass-with-no-tests; s=$?; playwright test --project load || exit 1; exit $s",
         "admin": "playwright test --project admin --pass-with-no-tests",
         "store": "playwright test --project store --pass-with-no-tests",
         "api": "node api/run.ts",

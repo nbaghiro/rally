@@ -107,19 +107,25 @@ test("a guest's first duel by keyboard, then Save your rating @s1.2 @s1.3 @s1.4"
     const save = shown(page, "results-save");
     let answered = 0;
     let last = "";
+    let typedAt = 0;
+    let again = 0;
     const until = Date.now() + 150_000;
     let captured = false;
     while (Date.now() < until && !(await save.isVisible())) {
         const text = (await question.textContent({ timeout: 1000 }).catch(() => null)) ?? "";
         const answer = answerTo(text);
-        if (!answer || text === last) {
+        // The same question still showing a while after its answer means the server sent the
+        // player back to it, so it's answered again.
+        if (!answer || (text === last && Date.now() - typedAt < 3000)) {
             await page.waitForTimeout(100);
             continue;
         }
         // A person's pace, well above the human floor the fair-play checks look for.
         await page.waitForTimeout(700);
         await page.keyboard.type(answer, { delay: 60 });
+        if (text === last) again++;
         last = text;
+        typedAt = Date.now();
         answered++;
         if (answered === 3 && !captured) {
             captured = true;
@@ -128,6 +134,13 @@ test("a guest's first duel by keyboard, then Save your rating @s1.2 @s1.3 @s1.4"
     }
     await expect(save).toBeVisible({ timeout: 30_000 });
     expect(answered).toBeGreaterThan(0);
+    // The server scored the typed answers: every one, bar one typed as the duel closed and any it
+    // sent the player back to answer again.
+    const score = (await shown(page, "results-score").textContent()) ?? "";
+    const mine = Number(/^(\d+)/.exec(score)?.[1] ?? "0");
+    expect(mine, `result ${score} after ${answered} right answers`).toBeGreaterThanOrEqual(
+        Math.max(1, answered - 1 - again),
+    );
     await shot(page, "results");
 
     await tabTo(page, "results-save");

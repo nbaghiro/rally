@@ -80,16 +80,20 @@ const { title, description, kicker, date, index } = Astro.props;
         flex-direction: column;
         gap: 10px;
     }
+    .doc :global(ul > li),
+    .doc :global(ol > li) {
+        position: relative;
+    }
     .doc :global(ul > li) {
-        display: grid;
-        grid-template-columns: 22px 1fr;
-        gap: 8px;
+        padding-left: 30px;
     }
     .doc :global(ul > li)::before {
         content: "";
+        position: absolute;
+        left: 0;
+        top: 11px;
         width: 12px;
         height: 7px;
-        margin-top: 11px;
         background: var(--sig);
         transform: skewX(-24deg);
     }
@@ -98,12 +102,13 @@ const { title, description, kicker, date, index } = Astro.props;
     }
     .doc :global(ol > li) {
         counter-increment: step;
-        display: grid;
-        grid-template-columns: 36px 1fr;
-        gap: 8px;
+        padding-left: 44px;
     }
     .doc :global(ol > li)::before {
         content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 0;
         font-family: var(--disp);
         font-style: italic;
         font-weight: 900;

@@ -86,7 +86,7 @@ built.
   routes refused unless stand-ins are on: test players with a token, the dev clock
   (`clock.ts`) and a trigger for each cron job in `jobs.ts`. The object tests
   (`*.workerd.test.ts`) run in workerd against a throwaway database made by
-  `vitest.objects.ts`, with the fakes on 19509 and Mailpit. The settings check refuses stand-ins,
+  `vitest.objects.ts`, with the fakes on 19519 and Mailpit. The settings check refuses stand-ins,
   local addresses and missing email settings when deployed.
 - `apps/fakes`: the sign-in code reader over Mailpit (`mail.ts`), the Apple and Google stand-in pages (with Apple's token exchange and revoke
   endpoints), the RevenueCat webhook sender (purchase, trial, renewal, cancellation, refund and
@@ -304,7 +304,8 @@ iPhone, Android API 29 minimum.
 | 9515          | Device relay for the Maestro runs (push delivery, recordings, offline)       |                         |
 | 9516          | Design pages (`pnpm design`, the scratchpad over `python3 -m http.server`)   |                         |
 | 9517 to 9519  | Spare                                                                        |                         |
-| 19500 to 19519 | Test stacks for the e2e suites                                              |                         |
+| 19500 to 19518 | Test stacks for the e2e suites                                              |                         |
+| 19519         | The fakes for the Worker's object tests, apart from the e2e stack's 19509     |                         |
 
 Nothing outside these blocks; `pnpm check:ports` fails on any address or port setting outside
 them. Every dev server uses a strict port and stops rather than moving. Don't restart Docker or

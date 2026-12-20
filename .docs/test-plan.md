@@ -41,10 +41,10 @@ The e2e suites run against `pnpm stack` (19500 to 19519). Maestro runs on the sh
 | 1.1 | Pricing from `packages/rules` plans, yearly first, 7-day trial | site | `apps/site/src/pricing.test.ts`, `packages/rules/src/plans.test.ts` | Exists (unit) |
 | 1.1 | Privacy, terms, community, fair play, support, delete account, credits and 404 pages | site | `e2e/site/pages.e2e.ts` | Exists |
 | 1.1 | Sitemap, robots, apple-app-site-association and assetlinks paths match `app.config.ts` | site | `apps/site/src/associations.test.ts`, `site.test.ts` | Exists (unit) |
-| 1.1 | Web player down: hero switches to the store buttons | site | none (needs a script the site doesn't have) | Not built, see gaps |
+| 1.1 | Web player down: hero switches to the store buttons | site | `e2e/site/player-down.e2e.ts` | Exists |
 | 1.2 | Welcome, guest ghost duel by keyboard, Save your rating | web | `e2e/web/guest-duel.e2e.ts` | Exists |
-| 1.2 | First load on fast 4G and slow 4G with 4x CPU, fast 4G under 4 s | web | `e2e/web/load.e2e.ts` | Exists |
-| 1.2 | Socket can't connect: "We couldn't reach the game server" | web | `e2e/web/offline.e2e.ts` "server unreachable @s1.2" | Planned |
+| 1.2 | First load on fast 4G and slow 4G with 4x CPU, fast 4G under 4 s | web | `e2e/web/load.e2e.ts` (its own `load` project, run after the rest of the web suite) | Exists |
+| 1.2 | Socket can't connect: "We couldn't reach the game server" | web | `e2e/web/offline.e2e.ts` "server unreachable @s1.2" | Exists |
 | 1.2 | App-only routes show "This part of Rally is in the app" | web | `apps/app/src/web-player.test.ts` | Exists (unit) |
 | 1.3 | Welcome screen, both ways in | ios, android | `apps/app/maestro/01-launch.yaml` | Exists |
 | 1.3 | First ghost duel, result, Save your rating | ios, android, web | `05-first-duel.yaml`, `e2e/web/guest-duel.e2e.ts` | Exists |
@@ -69,7 +69,7 @@ The e2e suites run against `pnpm stack` (19500 to 19519). Maestro runs on the sh
 | Surface | State or behaviour | Platform | Test | Status |
 | --- | --- | --- | --- | --- |
 | 2.1 | Lobby with rating card, mode tiles, queue switch, daily and league rows | ios, android | `apps/app/maestro/10-lobby.yaml` | Exists (ios, android) |
-| 2.1 | Offline, cached values with "Updated", maintenance, forced update | ios, android | `10-lobby.yaml` (dev config switches) | Partly: offline on android; maintenance and forced update not covered |
+| 2.1 | Offline, cached values with "Updated", maintenance, forced update | ios, android | `10-lobby.yaml`, `25-lobby-states.yaml` (`POST /v1/dev/config`) | Partly: maintenance and forced update on both; offline on android only, since a flow can't take the simulator offline |
 | 2.1 | Lobby data | objects | `profile.workerd.test.ts` | Exists |
 | 2.2 | Search, match found, cancel | ios, android | `06-live-bot.yaml` | Exists |
 | 2.2 | Ghost offer at 8 s, pace line offer | ios, android, api | `11-ghost-pace.yaml`, `e2e/api/matchmaking.e2e.ts` | Exists (apps), planned (api) |
@@ -89,12 +89,12 @@ The e2e suites run against `pnpm stack` (19500 to 19519). Maestro runs on the sh
 | 2.8 | Rating placeholder over 1 s, voided match, fair-play adjustment later | api | `e2e/api/results.e2e.ts` | Planned |
 | 2.8 | Outcome and rating updates | rules, objects | `outcome.test.ts`, `glicko.test.ts`, `duel.workerd.test.ts` | Exists |
 | 2.9 | Rematch both ways, declined, timed out, rated pair limit | ios, android, api | `06-live-bot.yaml`, `e2e/api/rematch.e2e.ts` | Exists (apps), planned (api) |
-| 2.10 | Challenge a friend: accept, decline, expire, busy | ios, android, api | `12-friends-rooms.yaml`, `e2e/api/challenge.e2e.ts` | Partly: accept and decline (apps); expire and busy not covered; api planned |
+| 2.10 | Challenge a friend: accept, decline, expire, busy | ios, android, api | `12-friends-rooms.yaml`, `26-challenge-expire.yaml`, `e2e/api/challenge.e2e.ts` | Partly: accept, decline and expire (apps); busy not driven on a device; api planned |
 | 2.10 | Room: make, join by code, ready, start, results board, close | ios, android, api | `12-friends-rooms.yaml`, `e2e/api/rooms.e2e.ts` | Exists (apps), planned (api) |
 | 2.10 | Room not found, full (4 players), closed, playing | api, objects | `e2e/api/rooms.e2e.ts`, `room.workerd.test.ts` | Planned, exists |
 | 2.10 | Codes, host change, 7-day reuse, room of 8 with Pro | objects | `room.workerd.test.ts`, `social.workerd.test.ts` | Exists |
 | 2.11 | Play the daily, already played, share grid, five a day | ios, android, api | `13-daily.yaml`, `e2e/api/daily.e2e.ts` | Exists (apps), planned (api) |
-| 2.11 | Offline start refused, drop after starting submits within 10 min | ios, android | `13-daily.yaml` | Partly: offline start refused on android; drop after starting not covered |
+| 2.11 | Offline start refused, drop after starting submits within 10 min | ios, android | `13-daily.yaml` | Partly: offline start refused on android; drop after starting not covered; neither on iOS, since a flow can't take the simulator offline |
 | 2.11 | Daily pool, percentile against today's players | rules, db, objects | `daily.test.ts`, `social.db.test.ts`, `progress.workerd.test.ts` | Exists |
 | 2.13 | Drills by topic, suggested drill, pace line race, untimed read aloud | ios, android | `14-practice.yaml` | Exists (ios, android) |
 | 2.13 | Drill results sync when back online | api | `e2e/api/drills.e2e.ts` | Planned |
@@ -110,13 +110,13 @@ The e2e suites run against `pnpm stack` (19500 to 19519). Maestro runs on the sh
 | 3.1 | Ratings and divisions in the profile reply | api | `e2e/api/progress.e2e.ts` | Planned |
 | 3.1 | Glicko-2, demotion margin, overall weights | rules | `glicko.test.ts`, `divisions.test.ts`, `ratings.test.ts` | Exists |
 | 3.1 | `rebuild-ratings` matches `ratings` | db | `ratings.db.test.ts` | Exists |
-| 3.2 | League table, promotion and relegation lines, countdown, not joined, settling | ios, android | `16-progress.yaml` | Partly: table, lines and countdown; not joined and settling not covered |
+| 3.2 | League table, promotion and relegation lines, countdown, not joined, settling | ios, android | `16-progress.yaml`, `27-league-states.yaml` | Exists. The settled banner itself isn't asserted: it compares the week's end with the phone's clock, which the dev clock doesn't move |
 | 3.2 | Settlement across timezone bands with the dev clock and the cron | api, objects | `e2e/api/leagues.e2e.ts`, `progress.workerd.test.ts` | Planned, exists |
 | 3.2 | Tiers and settlement | rules | `leagues.test.ts` | Exists |
 | 3.3 | Boards by mode and scope, your place, not eligible reasons (holds never shown) | ios, android, api | `16-progress.yaml`, `e2e/api/leaderboards.e2e.ts` | Exists (apps), planned (api) |
 | 3.3 | Boards view | db | `views.db.test.ts` | Exists |
 | 3.4 | Your profile and another player's, head to head | ios, android, api | `16-progress.yaml`, `e2e/api/profile.e2e.ts` | Exists (apps), planned (api) |
-| 3.5 | Streak with freezes, outage and travel days, freeze_used and streak_lost | ios, android, api | `16-progress.yaml`, `e2e/api/streaks.e2e.ts` | Partly: streak and freezes shown (apps); outage and travel days not driven; api planned |
+| 3.5 | Streak with freezes, outage and travel days, freeze_used and streak_lost | ios, android, api | `16-progress.yaml`, `e2e/api/streaks.e2e.ts` | Partly: streak and freezes shown (apps); outage and travel days not driven on a device; api planned |
 | 3.5 | Streak rules | rules | `streaks.test.ts`, `calendar.test.ts` | Exists |
 | 3.6 | Level and XP screen, XP caps | ios, android, api | `16-progress.yaml`, `e2e/api/xp.e2e.ts` | Exists (apps), planned (api) |
 | 3.6 | XP rules | rules | `xp.test.ts` | Exists |
@@ -129,7 +129,7 @@ The e2e suites run against `pnpm stack` (19500 to 19519). Maestro runs on the sh
 | 4.1 | Request limits, blocked players refused, friend limit | api, db | `e2e/api/friends.e2e.ts`, `social.db.test.ts` | Planned, exists |
 | 4.2 | Push for a challenge arrives in the fake sink within 5 s and opens the right screen | ios, android, api | `17-push.yaml`, `e2e/api/push.e2e.ts` | Exists (apps; on android Maestro grants the permission, so the prompt is not seen), planned (api) |
 | 4.2 | Two reminders a day cap, quiet categories, preferences | api, objects | `e2e/api/push.e2e.ts`, `social.workerd.test.ts` | Planned, exists |
-| 4.2 | Account emails through Mailpit | api, objects | `e2e/api/email.e2e.ts`, `email.workerd.test.ts` | Planned, exists |
+| 4.2 | Account emails through Mailpit: welcome, data export with its JSON file, deletion | api, objects | `e2e/api/email.e2e.ts`, `email.workerd.test.ts` | Exists |
 | 4.2 | Push on a real device through Expo | ios, android | none | Manual (needs env and a device) |
 
 ## 5. Safety, settings and money
@@ -139,7 +139,7 @@ The e2e suites run against `pnpm stack` (19500 to 19519). Maestro runs on the sh
 | 5.1 | Gameplay and accessibility, keypad hand and order, large keys, palette | ios, android | `18-settings.yaml` | Exists (ios, android) |
 | 5.1 | Reduced motion removes slides, blurs and flips | ios, android | `18-settings.yaml` | Exists (ios, android) |
 | 5.1 | Privacy, notifications, account, export, delete, help | ios, android | `18-settings.yaml`, `24-account.yaml` | Exists (ios, android) |
-| 5.1 | Deletion and export | db, objects | `accounts.db.test.ts`, `account.workerd.test.ts` | Exists |
+| 5.1 | Deletion and export | db, objects, api | `accounts.db.test.ts`, `account.workerd.test.ts`, `e2e/api/account.e2e.ts` "exporting my data emails a JSON file" | Exists |
 | 5.2 | Under 13 refused at sign-up, 13 to 15 get friends-only defaults | ios, android | `19-age.yaml` | Exists (ios, android) |
 | 5.2 | Under 13 refused at sign-up and still refused on this device after a reload | web | `e2e/web/age.e2e.ts` | Exists |
 | 5.2 | Age rules | rules | `age.test.ts` | Exists |
@@ -191,13 +191,6 @@ them and no e2e test stands in for them:
 
 ## Known failures
 
-- **Text contrast on the site (1.1).** `e2e/site/pages.e2e.ts` "text contrast" fails on every
-  page. White on the brand orange `#FF4A1A` is 3.36:1, orange text on white 3.36:1 (3:1 on
-  `#F2F2F2`), the muted grey `#7A7A7A` on white 4.29:1 and `#FFDBD1` on orange 2.61:1, where
-  WCAG AA asks 4.5:1 for text under 18.66 px bold. Fixing it changes the approved palette in
-  `packages/brand/src/tokens.ts` (for example a deeper orange behind white text, `#D6330A` is
-  4.84:1, and `#737373` for muted text), so it waits for Naib's decision rather than a test-side
-  exception. The other axe rules run separately and pass.
 - **Launch day with no saved dailies (2.11, 6.2).** The launch day is the earliest row in
   `puzzles`, and a day is saved when a player first opens it or when the console swaps it. On a
   database with no saved days, swapping a day ahead makes that day the launch day: the console
