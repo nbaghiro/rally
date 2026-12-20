@@ -1,0 +1,5 @@
+# Answers the system's notification question with Allow, if it is showing.
+appId: ${APP_ID}
+---
+- extendedWaitUntil: { visible: "Allow", timeout: 5000, optional: true }
+- tapOn: { text: "Allow", optional: true }

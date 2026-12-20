@@ -1,0 +1,29 @@
+# Starts an idle bot, opens its profile and reports it for an offensive username. Sets
+# output.limited when the day's limit of 10 reports refuses it.
+appId: ${APP_ID}
+---
+- runScript: { file: bot.js, env: { ACTION: "idle" } }
+- runFlow: { file: dev.yaml, env: { LINK: "open=/u/${output.bot}", SCREEN: "player-screen" } }
+- repeat:
+    while: { notVisible: { id: "report-screen" } }
+    times: 3
+    commands:
+      - tapOn: { id: "report-open" }
+      - waitForAnimationToEnd: { timeout: 3000 }
+- extendedWaitUntil: { visible: { id: "report-send" }, timeout: 10000 }
+- tapOn: { id: "report-reason-username" }
+- scrollUntilVisible: { element: { id: "report-send" }, timeout: 30000, visibilityPercentage: 100 }
+- tapOn: { id: "report-send" }
+- extendedWaitUntil:
+    { visible: "(Thanks, we've got it|You've sent 10 reports today.*)", timeout: 15000 }
+- runFlow:
+    when: { visible: "You've sent 10 reports today.*" }
+    commands:
+      - evalScript: ${output.limited = true}
+      - scrollUntilVisible: { element: { id: "report-close" }, direction: UP, timeout: 30000 }
+      - tapOn: { id: "report-close" }
+- runFlow:
+    when: { visible: { id: "report-done" } }
+    commands:
+      - tapOn: { id: "report-done" }
+- runScript: stop-bot.js

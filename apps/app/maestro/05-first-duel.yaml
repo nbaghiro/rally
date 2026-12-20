@@ -22,7 +22,8 @@ tags: [s1.3, s1.4, s2.8, ios, android]
 - extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 60000 }
 - takeScreenshot: first-result
 - assertNotVisible: ".*send you notifications.*"
-- scrollUntilVisible: { element: { id: "results-save" }, timeout: 10000, optional: true }
+- scrollUntilVisible:
+    { element: { id: "results-save" }, timeout: 30000, visibilityPercentage: 50, optional: true }
 - tapOn: { id: "results-save" }
 - extendedWaitUntil: { visible: { id: "save-rating-save" }, timeout: 20000 }
 - tapOn: { id: "save-rating-save" }

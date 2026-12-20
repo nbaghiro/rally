@@ -1,0 +1,56 @@
+# Matchmaking with nobody else searching: the search shows its timer and widening range, a ghost
+# is offered after 8 seconds (or, with no ghost near the rating, a pace line after 30), and taking
+# it starts a duel marked as a ghost or a pace line. Cancel leaves the search, and a search left in
+# the background for more than 10 seconds stops, with the lobby saying why.
+appId: ${APP_ID}
+name: 11-ghost-pace
+tags: [s2.2, s2.8, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: priya, OPEN: /lobby, SCREEN: lobby-screen } }
+- tapOn: { id: "lobby-mode-reach" }
+- tapOn: { id: "lobby-queue-unrated" }
+- tapOn: { id: "lobby-play" }
+- extendedWaitUntil: { visible: { id: "matchmaking-screen" }, timeout: 20000 }
+- assertVisible: { id: "search-timer" }
+- assertVisible: { id: "search-range" }
+- takeScreenshot: search
+- extendedWaitUntil: { visible: { id: "(ghost-offer|pace-offer)" }, timeout: 45000 }
+- takeScreenshot: search-offer
+- runFlow:
+    when: { visible: { id: "ghost-offer" } }
+    commands:
+      - assertVisible: "Play .*'s ghost"
+      - tapOn: { id: "ghost-offer-play" }
+      - extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 30000 }
+      - assertVisible: { id: "duel-scoreboard", text: ".*\\(ghost\\).*" }
+      - extendedWaitUntil: { visible: { id: "reach-board" }, timeout: 20000 }
+      - takeScreenshot: ghost-duel
+      - longPressOn: { id: "duel-resign" }
+      - extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 20000 }
+      - assertVisible: ".*[Gg]host.*"
+      - takeScreenshot: ghost-result
+      - runFlow: shared/done.yaml
+- runFlow:
+    when: { visible: { id: "pace-offer" } }
+    commands:
+      - assertVisible: "Race a pace line"
+      - tapOn: { id: "pace-offer-play" }
+      - extendedWaitUntil: { visible: { id: "pace-screen" }, timeout: 20000 }
+      - runFlow: shared/back.yaml
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }
+- tapOn: { id: "lobby-play" }
+- extendedWaitUntil: { visible: { id: "matchmaking-screen" }, timeout: 20000 }
+- tapOn: { id: "search-cancel" }
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }
+- tapOn: { id: "lobby-play" }
+- extendedWaitUntil: { visible: { id: "matchmaking-screen" }, timeout: 20000 }
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 4000 }
+- evalScript: ${output.until = Date.now() + 13000}
+- repeat:
+    while: { true: "${Date.now() < output.until}" }
+    commands: [{ waitForAnimationToEnd: { timeout: 2000 } }]
+- launchApp: { stopApp: false }
+- extendedWaitUntil: { visible: { id: "lobby-stopped" }, timeout: 20000 }
+- assertVisible: "The search stopped while Rally was in the background."
+- takeScreenshot: search-stopped-background

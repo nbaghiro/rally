@@ -1,0 +1,100 @@
+# Progress for amara: the You tab with ratings, division, level and streak; the ratings screen
+# with each mode's division; the streak with its freezes and calendar; level and XP; the league
+# table with the promotion line and the time left; leaderboards by mode and scope with her place;
+# another player's profile with the head to head. A new account shows provisional ratings with a
+# "?" and is told why it isn't on the boards yet.
+appId: ${APP_ID}
+name: 16-progress
+tags: [s3.1, s3.2, s3.3, s3.4, s3.5, s3.6, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /you, SCREEN: you-screen } }
+- extendedWaitUntil: { visible: { id: "you-rating-sprint" }, timeout: 15000 }
+- assertVisible: { id: "you-division" }
+- assertVisible: { id: "you-level", text: ".*Level [0-9]+.*" }
+- assertVisible: { id: "you-streak" }
+- takeScreenshot: you
+
+# Ratings and divisions.
+- tapOn: { id: "you-rating-sprint" }
+- extendedWaitUntil: { visible: { id: "ratings-screen" }, timeout: 10000 }
+- assertVisible: { id: "ratings-sprint", text: ".*(Bronze|Silver|Gold|Platinum|Diamond|Master).*" }
+- assertVisible: { id: "ratings-reach" }
+- assertVisible: { id: "ratings-recall" }
+- takeScreenshot: ratings
+- runFlow: shared/back.yaml
+
+# Streak and freezes.
+- tapOn: { id: "you-streak" }
+- extendedWaitUntil: { visible: { id: "streak-screen" }, timeout: 10000 }
+- assertVisible: { id: "streak-card" }
+- assertVisible: "Longest [0-9]+ days?"
+- assertVisible: "Freezes"
+- assertVisible: "[0-3] of 3 held"
+- assertVisible: "Last 30 days"
+- takeScreenshot: streak
+- runFlow: shared/back.yaml
+
+# Level and XP.
+- scrollUntilVisible: { element: { id: "you-level" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "you-level" }
+- extendedWaitUntil: { visible: { id: "level-screen" }, timeout: 10000 }
+- assertVisible: { id: "level-card" }
+- assertVisible: ".*Level [0-9]+.*"
+- assertVisible: "[0-9,]+ XP in total"
+- assertVisible: "[0-9]+ XP to level [0-9]+"
+- assertVisible: "Rated duel"
+- takeScreenshot: level
+- scrollUntilVisible: { element: { id: "level-league" }, timeout: 30000, visibilityPercentage: 50 }
+- runFlow: { file: shared/tap.yaml, env: { ID: "level-league", NEXT: "league-screen" } }
+
+# League.
+- extendedWaitUntil: { visible: { id: "league-screen" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "league-table" }, timeout: 15000 }
+- assertVisible: { id: "league-head" }
+- assertVisible: ".*league.*"
+- assertVisible: ".* left this week.*"
+- assertVisible: "Promotion to .*"
+- takeScreenshot: league
+- scrollUntilVisible:
+    { element: { id: "league-more" }, timeout: 30000, visibilityPercentage: 50, optional: true }
+- tapOn: { id: "league-more", optional: true }
+- scrollUntilVisible:
+    {
+      element: { id: "league-leaderboards" },
+      timeout: 30000,
+      visibilityPercentage: 100,
+      centerElement: true,
+    }
+- runFlow:
+    { file: shared/tap.yaml, env: { ID: "league-leaderboards", NEXT: "leaderboards-screen" } }
+
+# Leaderboards.
+- extendedWaitUntil: { visible: { id: "leaderboards-screen" }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: "boards-rows" }, timeout: 20000 }
+- assertVisible: { id: "boards-you" }
+- assertVisible: ".*#[0-9,]+.*"
+- takeScreenshot: leaderboards
+- tapOn: { id: "boards-mode-recall" }
+- extendedWaitUntil: { visible: { id: "boards-rows" }, timeout: 20000 }
+- tapOn: { id: "boards-scope-friends" }
+- extendedWaitUntil: { visible: { id: "boards-rows" }, timeout: 20000 }
+- extendedWaitUntil: { visible: ".*priya\\.v.*", timeout: 20000 }
+- tapOn: ".*priya\\.v.*"
+
+# Another player's profile.
+- extendedWaitUntil: { visible: { id: "player-screen" }, timeout: 15000 }
+- assertVisible: { id: "player-h2h" }
+- assertVisible: ".*[0-9]+ won · [0-9]+ lost.*"
+- assertVisible: { id: "player-challenge" }
+- takeScreenshot: player
+- runFlow: shared/back.yaml
+
+# A new account: provisional ratings and why it isn't on the boards.
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "as=newcomer&open=/ratings", SCREEN: "ratings-screen" } }
+- assertVisible: ".*no rated duels yet.*|.*\\?.*"
+- takeScreenshot: ratings-new
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "open=/leaderboards", SCREEN: "leaderboards-screen" } }
+- extendedWaitUntil: { visible: { id: "boards-ineligible" }, timeout: 20000 }
+- assertVisible: "Finish your 10 placement games in Sprint to appear on this board."

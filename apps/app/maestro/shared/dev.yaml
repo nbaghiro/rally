@@ -1,0 +1,21 @@
+# Runs a development link, rally:///dev?LINK, and waits for SCREEN (a testID) to show. The link
+# can sign in as a seeded account, set preferences, move the clock, run a job, send a Pro event,
+# start a bot and open a screen, all in one step (src/dev-link.ts).
+appId: ${APP_ID}
+---
+# The reserved __expo_ parameter hides the development build's floating tools button, which a
+# relaunch brings back and which sits over the top-right of the screen (Done, Share).
+- openLink: rally:///dev?${LINK}&__expo_disable_fab=1
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - extendedWaitUntil: { visible: "Open", timeout: 3000, optional: true }
+      - tapOn: { text: "Open", optional: true }
+- extendedWaitUntil:
+    visible: { id: "${SCREEN}" }
+    timeout: 4000
+    optional: true
+- runFlow: menu.yaml
+- extendedWaitUntil:
+    visible: { id: "${SCREEN}" }
+    timeout: 45000

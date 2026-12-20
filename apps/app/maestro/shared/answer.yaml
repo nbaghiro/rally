@@ -1,7 +1,8 @@
-# Answers the Sprint question on screen with the keypad.
+# Answers the Sprint question on screen (a duel's, a drill's or five a day's) with the keypad.
 appId: ${APP_ID}
 ---
-- copyTextFrom: { id: "sprint-question", optional: true }
+- runFlow: menu.yaml
+- copyTextFrom: { id: "(sprint|drill)-question", optional: true }
 - runScript: answer.js
 - runFlow:
     when: { true: "${output.neg == '1'}" }

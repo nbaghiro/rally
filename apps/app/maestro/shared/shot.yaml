@@ -1,0 +1,7 @@
+# Opens OPEN through the development link, waits for SCREEN and the screen's entrance motion,
+# and saves it as NAME.
+appId: ${APP_ID}
+---
+- runFlow: { file: dev.yaml, env: { LINK: "open=${OPEN}", SCREEN: "${SCREEN}" } }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: ${NAME}

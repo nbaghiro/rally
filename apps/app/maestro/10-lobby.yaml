@@ -1,0 +1,52 @@
+# The lobby for an account with a history: the rating card, a tile per mode that moves the card,
+# the queue switch that turns Play into Challenge a friend, the daily and league rows opening
+# their tabs, and Practice. On Android the phone then goes offline (airplane mode): the lobby says
+# so and offers Practice, which opens without a connection.
+appId: ${APP_ID}
+name: 10-lobby
+tags: [s2.1, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /lobby, SCREEN: lobby-screen } }
+- extendedWaitUntil: { visible: { id: "lobby-rating", text: "[0-9]+\\??" }, timeout: 20000 }
+- assertVisible: { id: "lobby-streak" }
+- assertVisible: { id: "lobby-daily", text: "Daily No\\. [0-9]+.*" }
+- assertVisible: { id: "lobby-league" }
+- takeScreenshot: lobby
+- tapOn: { id: "lobby-mode-reach" }
+- assertVisible: "Reach rating"
+- assertVisible: { id: "lobby-play", text: "Play Reach.*" }
+- tapOn: { id: "lobby-mode-recall" }
+- assertVisible: "Recall rating"
+- assertVisible: { id: "lobby-play", text: "Play Recall.*" }
+- tapOn: { id: "lobby-mode-sprint" }
+- assertVisible: "Sprint rating"
+- tapOn: { id: "lobby-queue-friend" }
+- assertVisible: { id: "lobby-play", text: "Challenge a friend.*" }
+- tapOn: { id: "lobby-queue-unrated" }
+- assertVisible: { id: "lobby-play", text: "Play Sprint.*" }
+- tapOn: { id: "lobby-queue-rated" }
+- tapOn: { id: "lobby-daily" }
+- extendedWaitUntil: { visible: { id: "daily-screen" }, timeout: 15000 }
+- tapOn: { id: "tab-lobby" }
+- tapOn: { id: "lobby-league" }
+- extendedWaitUntil: { visible: { id: "league-screen" }, timeout: 15000 }
+- tapOn: { id: "tab-lobby" }
+- scrollUntilVisible:
+    { element: { id: "lobby-practice" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "lobby-practice" }
+- extendedWaitUntil: { visible: { id: "practice-screen" }, timeout: 15000 }
+- runFlow: shared/back.yaml
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 15000 }
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - setAirplaneMode: enabled
+      - extendedWaitUntil: { visible: { id: "lobby-offline-practice" }, timeout: 20000 }
+      - assertVisible: "You're offline. Practice works offline."
+      - assertNotVisible: { id: "lobby-play" }
+      - takeScreenshot: lobby-offline
+      - tapOn: { id: "lobby-offline-practice" }
+      - extendedWaitUntil: { visible: { id: "practice-screen" }, timeout: 15000 }
+      - setAirplaneMode: disabled
+      - runFlow: shared/back.yaml
+      - extendedWaitUntil: { visible: { id: "lobby-play" }, timeout: 30000 }

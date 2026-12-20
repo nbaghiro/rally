@@ -1,0 +1,106 @@
+# Practice. A new account with under 15 answers is offered the balanced mixed drill. An untimed
+# drill reads its questions aloud with no clock, keeps the question after a wrong answer and
+# resets the combo, and finishes when asked; a timed drill runs its
+# 2 minutes against the pace line; the pace line race on its own runs to 20; Reach and Recall
+# drills start. An account with rated Sprint history gets a suggested drill for its slowest type.
+appId: ${APP_ID}
+name: 14-practice
+tags: [s2.13, ios, android]
+---
+- runFlow:
+    { file: shared/as.yaml, env: { WHO: newcomer, OPEN: /practice, SCREEN: practice-screen } }
+- extendedWaitUntil: { visible: "A balanced mixed drill", timeout: 15000 }
+- assertVisible: "Suggestions appear after a few rated Sprint duels."
+- takeScreenshot: practice
+
+# Untimed, read aloud.
+- tapOn: { id: "practice-untimed" }
+- tapOn: { id: "practice-mixed" }
+- extendedWaitUntil: { visible: { id: "drill-intro" }, timeout: 10000 }
+- assertVisible: "No clock. Each question is read aloud. Finish when you like."
+- tapOn: { id: "drill-start" }
+- extendedWaitUntil: { visible: { id: "drill-question" }, timeout: 15000 }
+- assertVisible: { id: "drill-finish" }
+- runFlow: shared/answer.yaml
+- copyTextFrom: { id: "drill-question" }
+- evalScript: ${output.question = String(maestro.copiedText).replace(/[^0-9 ]/g, ".")}
+- runFlow: shared/wrong.yaml
+- assertVisible: "Combo reset"
+- assertVisible: { id: "drill-question", text: "${output.question}" }
+- runFlow: shared/answer.yaml
+- takeScreenshot: drill-untimed
+- runFlow: shared/menu.yaml
+- tapOn: { id: "drill-finish" }
+- extendedWaitUntil: { visible: { id: "drill-summary" }, timeout: 15000 }
+- assertVisible: "(Saved to your account\\.|Saved on this device.*)"
+- tapOn: { id: "drill-practice" }
+- extendedWaitUntil: { visible: { id: "practice-screen" }, timeout: 10000 }
+- tapOn: { id: "practice-untimed" }
+
+# A timed drill against the pace line.
+- tapOn: { id: "practice-suggested-go" }
+- extendedWaitUntil: { visible: { id: "drill-intro" }, timeout: 10000 }
+- assertVisible: "2 minutes. Get as many right as you can."
+- assertVisible: { id: "drill-pace", text: "Pace: .*" }
+- tapOn: { id: "drill-start" }
+- extendedWaitUntil: { visible: { id: "drill-question" }, timeout: 15000 }
+- takeScreenshot: drill-timed
+- repeat:
+    while: { notVisible: { id: "drill-summary" } }
+    times: 80
+    commands:
+      - runFlow:
+          when: { visible: { id: "drill-question" } }
+          file: shared/answer.yaml
+- extendedWaitUntil: { visible: { id: "drill-summary" }, timeout: 30000 }
+- assertVisible: { id: "drill-versus", text: "(.* the pace line|Level with the pace line)" }
+- takeScreenshot: drill-summary
+- tapOn: { id: "drill-practice" }
+
+# The pace line race.
+- extendedWaitUntil: { visible: { id: "practice-pace" }, timeout: 10000 }
+- copyTextFrom: { id: "practice-pace-rating" }
+- evalScript: ${output.pace = maestro.copiedText}
+- tapOn: { id: "practice-pace-lower" }
+- assertNotVisible: { id: "practice-pace-rating", text: "${output.pace}" }
+- tapOn: { id: "practice-pace-go" }
+- extendedWaitUntil: { visible: { id: "pace-race", enabled: true }, timeout: 15000 }
+- tapOn: { id: "pace-race" }
+- extendedWaitUntil: { visible: { id: "drill-question" }, timeout: 15000 }
+- assertVisible: { id: "lane-them" }
+- repeat:
+    while: { notVisible: { id: "pace-result" } }
+    times: 60
+    commands:
+      - runFlow:
+          when: { visible: { id: "drill-question" } }
+          file: shared/answer.yaml
+- extendedWaitUntil: { visible: { id: "pace-result" }, timeout: 120000 }
+- assertVisible: "(You beat the pace line|The pace line got there first)"
+- takeScreenshot: pace-result
+- runFlow: shared/back.yaml
+
+# Reach and Recall drills open and start.
+- extendedWaitUntil: { visible: { id: "practice-screen" }, timeout: 10000 }
+- scrollUntilVisible:
+    { element: { id: "practice-reach" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "practice-reach" }
+- assertVisible: "2 minutes of short puzzles. Skip one if you're stuck."
+- tapOn: { id: "drill-start" }
+- extendedWaitUntil: { visible: { id: "drill-puzzle" }, timeout: 15000 }
+- tapOn: { id: "drill-skip" }
+- assertVisible: { id: "drill-puzzle" }
+- runFlow: shared/back.yaml
+- extendedWaitUntil: { visible: { id: "practice-screen" }, timeout: 10000 }
+- scrollUntilVisible:
+    { element: { id: "practice-recall" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "practice-recall" }
+- assertVisible: "2 minutes of sequences at a fixed length. One try each."
+- runFlow: shared/back.yaml
+
+# Rated Sprint history: a suggested drill. Pro, so every past duel can be opened for its answers.
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "as=pro&open=/practice", SCREEN: "practice-screen" } }
+- extendedWaitUntil: { visible: "Suggested drill", timeout: 15000 }
+- assertVisible: ".* a question against .* for the rest, over your recent rated Sprint duels"
+- assertNotVisible: "A balanced mixed drill"

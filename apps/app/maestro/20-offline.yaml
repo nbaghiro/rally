@@ -1,0 +1,33 @@
+# Offline, on Android, where the relay can cut the emulator's connection (airplane mode and the
+# Worker's adb tunnel together). A first launch with no connection says so on the welcome screen
+# and offers practice, and a drill runs to its summary with no connection at all. The signed-in
+# "waiting to sync" path isn't covered here: requests made before going offline keep their adb
+# tunnel open on the emulator, so the drill still reaches the Worker.
+appId: ${APP_ID}
+name: 20-offline
+tags: [s1.3, s2.13, android]
+---
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - runFlow: shared/open.yaml
+      - runScript: { file: shared/network.js, env: { ONLINE: "0" } }
+      - extendedWaitUntil:
+          visible: "You're offline. You can practise until you're connected again."
+          timeout: 20000
+      - takeScreenshot: welcome-offline
+      - tapOn: { id: "welcome-practice" }
+      - extendedWaitUntil: { visible: { id: "practice-screen" }, timeout: 15000 }
+      - tapOn: { id: "practice-untimed" }
+      - tapOn: { id: "practice-mixed" }
+      - tapOn: { id: "drill-start" }
+      - extendedWaitUntil: { visible: { id: "drill-question" }, timeout: 15000 }
+      - repeat:
+          times: 3
+          commands: [{ runFlow: shared/answer.yaml }]
+      - runFlow: shared/menu.yaml
+      - tapOn: { id: "drill-finish" }
+      - extendedWaitUntil: { visible: { id: "drill-summary" }, timeout: 15000 }
+      - assertVisible: "3 right"
+      - takeScreenshot: drill-offline
+      - runScript: { file: shared/network.js, env: { ONLINE: "1" } }

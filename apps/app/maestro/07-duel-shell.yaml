@@ -1,0 +1,34 @@
+# The live duel shell against bots, in Reach for its longer clock: the mode and Unrated line,
+# the scoreboard naming the bot, Resign that needs a one-second hold and ends the duel as a loss
+# with no rating change, and a second Reach duel that survives a trip to the home screen and runs
+# to its result. The wrong-answer lock is checked on the same keypad in 14-practice: typing in a
+# live duel through Maestro takes longer than the duel's clock on a loaded emulator.
+appId: ${APP_ID}
+name: 07-duel-shell
+tags: [s2.3, s2.5, s2.8, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /lobby, SCREEN: lobby-screen } }
+- runFlow: { file: shared/unrated-bot.yaml, env: { MODE: reach, SPEED: "20000" } }
+- assertVisible: { id: "duel-mode-line", text: "Reach · Unrated" }
+- assertVisible: { id: "duel-scoreboard", text: ".*${output.bot}.*" }
+- assertVisible: { id: "duel-timer" }
+- takeScreenshot: duel-reach
+- tapOn: { id: "duel-resign" }
+- assertVisible: { id: "duel-screen" }
+- runFlow: shared/resign.yaml
+- assertVisible: "You lost"
+- assertVisible: "Unrated. Your rating hasn't changed."
+- takeScreenshot: duel-resigned
+- runFlow: shared/done.yaml
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }
+- runFlow: { file: shared/unrated-bot.yaml, env: { MODE: reach, SPEED: "2500" } }
+- assertVisible: { id: "reach-board" }
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 4000 }
+- launchApp: { stopApp: false }
+- extendedWaitUntil: { visible: { id: "duel-screen|results-screen" }, timeout: 20000 }
+- extendedWaitUntil: { notVisible: { id: "duel-reconnecting" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 300000 }
+- takeScreenshot: reach-after-home
+- runFlow: shared/done.yaml
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }

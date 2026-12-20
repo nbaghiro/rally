@@ -1,0 +1,117 @@
+# Friends, challenges and rooms. A friend request by username from new_player to priya.v, which
+# priya accepts from her requests and then removes again. Amara challenges a bot from its profile
+# (the first challenge asks for notifications), the bot accepts and the duel starts. A bot
+# challenges amara, who accepts from the Friends tab. Then amara makes a room, two bots join with
+# its code and ready up, she starts it, and the room's board shows the match.
+appId: ${APP_ID}
+name: 12-friends-rooms
+tags: [s2.10, s4.1, s3.4, ios, android]
+---
+# A request by username, accepted and removed.
+- runFlow: { file: shared/as.yaml, env: { WHO: newcomer, OPEN: /friends, SCREEN: friends-screen } }
+- runFlow:
+    when: { visible: { id: "friend-priya.v" } }
+    commands:
+      - tapOn: { id: "friend-priya.v" }
+      - tapOn: { id: "friend-remove" }
+      - tapOn: { id: "friend-confirm-remove" }
+      - extendedWaitUntil: { notVisible: { id: "friend-priya.v" }, timeout: 10000 }
+- tapOn: { id: "friends-add" }
+- extendedWaitUntil: { visible: { id: "add-friend-screen" }, timeout: 10000 }
+- assertVisible: { id: "add-friend-code" }
+- tapOn: { id: "add-friend-username" }
+- inputText: "priya.v"
+- hideKeyboard
+- tapOn: { id: "add-friend-send" }
+- extendedWaitUntil: { visible: "Request sent to priya.v.*", timeout: 15000 }
+- takeScreenshot: friend-request-sent
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "as=priya&open=/friend-requests", SCREEN: "friend-requests-screen" }
+- extendedWaitUntil: { visible: { id: "request-new_player" }, timeout: 15000 }
+- takeScreenshot: friend-requests
+- tapOn: { id: "request-accept-new_player" }
+- extendedWaitUntil: { notVisible: { id: "request-accept-new_player" }, timeout: 10000 }
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/friends", SCREEN: "friends-screen" } }
+- extendedWaitUntil: { visible: { id: "friend-new_player" }, timeout: 15000 }
+- tapOn: { id: "friend-new_player" }
+- tapOn: { id: "friend-remove" }
+- assertVisible: "Remove new_player.*"
+- tapOn: { id: "friend-confirm-remove" }
+- extendedWaitUntil: { notVisible: { id: "friend-new_player" }, timeout: 10000 }
+
+# Amara challenges a bot from its profile.
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /friends, SCREEN: friends-screen } }
+- runScript:
+    file: shared/bot.js
+    env: { ACTION: "accept", FROM: "*", MODE: "reach", RATED: "0", SPEED: "4000" }
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "open=/u/${output.bot}", SCREEN: "player-screen" }
+- assertVisible: "${output.bot}"
+- tapOn: { id: "player-challenge" }
+- extendedWaitUntil: { visible: { id: "challenge-screen" }, timeout: 10000 }
+- tapOn: { id: "challenge-mode-reach" }
+- tapOn: { id: "challenge-rated-unrated" }
+- takeScreenshot: challenge
+- tapOn: { id: "challenge-send" }
+- runFlow: shared/allow-push.yaml
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 60000 }
+- assertVisible: { id: "duel-scoreboard", text: ".*${output.bot}.*" }
+- takeScreenshot: challenge-duel
+- runFlow: shared/resign.yaml
+- runFlow: shared/done.yaml
+
+# A bot challenges amara; she accepts on the Friends tab.
+- extendedWaitUntil: { visible: { id: "(lobby-screen|friends-screen)" }, timeout: 20000 }
+- tapOn: { id: "tab-friends" }
+- extendedWaitUntil: { visible: { id: "friends-screen" }, timeout: 10000 }
+- runScript:
+    file: shared/bot.js
+    env: { ACTION: "challenge", TO: "amara_o", MODE: "reach", RATED: "0", SPEED: "3000" }
+- extendedWaitUntil: { visible: { id: "incoming-challenge" }, timeout: 20000 }
+- assertVisible: "${output.bot} challenged you"
+- takeScreenshot: challenge-incoming
+- tapOn: { id: "challenge-accept" }
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 30000 }
+- assertVisible: { id: "reach-board" }
+- runFlow: shared/resign.yaml
+- runFlow: shared/done.yaml
+
+# A room with two bots.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/rooms", SCREEN: "rooms-screen" } }
+- tapOn: { id: "rooms-make" }
+- extendedWaitUntil: { visible: { id: "room-screen" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { id: "room-start" }, timeout: 20000 }
+- copyTextFrom: { id: "room-code" }
+- evalScript: ${output.code = String(maestro.copiedText).replace(/Room code/, "").replace(/[^A-Z0-9]/g, "")}
+- assertTrue: ${output.code.length == 6}
+- runScript:
+    file: shared/bot.js
+    env: { ACTION: "room", CODE: "${output.code}", SPEED: "3000" }
+- runScript:
+    file: shared/bot.js
+    env: { ACTION: "room", CODE: "${output.code}", SPEED: "3500" }
+- extendedWaitUntil: { visible: "3 of [0-9]+ players.*|.*3 of [0-9]+.*", timeout: 20000 }
+- scrollUntilVisible:
+    { element: { id: "room-mode" }, timeout: 30000, visibilityPercentage: 50, optional: true }
+- tapOn: { id: "room-mode-reach", optional: true }
+- extendedWaitUntil: { visible: { id: "room-start", enabled: true }, timeout: 20000 }
+- takeScreenshot: room-ready
+- tapOn: { id: "room-start" }
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 30000 }
+- takeScreenshot: room-duel
+# The bots play the room match out quickly; wait for its result.
+- extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 300000 }
+- runFlow: shared/done.yaml
+# Done after a room match goes to the lobby; the room is still open, so go back to it.
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "open=/room/${output.code}", SCREEN: "room-screen" }
+- scrollUntilVisible: { element: { id: "room-board" }, timeout: 120000, visibilityPercentage: 50 }
+- takeScreenshot: room-board
+- scrollUntilVisible: { element: { id: "room-close" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "room-close" }
+- tapOn: { id: "room-close-confirm" }
+- extendedWaitUntil:
+    { visible: { id: "rooms-screen|room-unavailable|lobby-screen" }, timeout: 20000 }

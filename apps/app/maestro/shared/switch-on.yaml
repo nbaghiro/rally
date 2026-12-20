@@ -1,0 +1,10 @@
+# Turns the switch ID on, whatever an earlier run left it at, and checks it took.
+appId: ${APP_ID}
+---
+- repeat:
+    while: { visible: { id: "${ID}", checked: false } }
+    times: 3
+    commands:
+      - tapOn: { id: "${ID}" }
+      - waitForAnimationToEnd: { timeout: 2000 }
+- assertVisible: { id: "${ID}", checked: true }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+    duelShowing,
+    holdDuringDuel,
     needsFor,
     pushPath,
     readLink,
@@ -8,6 +10,7 @@ import {
     roomCode,
     routeFor,
     takeNext,
+    takeWaiting,
 } from "./deep-link.ts";
 
 const SITE = "https://rally.app";
@@ -95,5 +98,18 @@ describe("roomCode and the path after sign-in", () => {
         expect(takeNext()).toBeNull();
         rememberNext("//example.com");
         expect(takeNext()).toBeNull();
+    });
+});
+
+describe("links during a duel", () => {
+    it("holds a link until the duel has gone, and gives it back once", () => {
+        expect(holdDuringDuel("/u/priya.v")).toBeNull();
+        expect(takeWaiting()).toBeNull();
+        duelShowing("/duel/m1");
+        expect(holdDuringDuel("/duel/m1")).toBeNull();
+        expect(holdDuringDuel("/u/priya.v")).toBe("/duel/m1");
+        duelShowing(null);
+        expect(takeWaiting()).toBe("/u/priya.v");
+        expect(takeWaiting()).toBeNull();
     });
 });

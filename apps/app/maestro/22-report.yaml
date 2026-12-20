@@ -1,0 +1,75 @@
+# Reporting and fair play. A new account reports a bot it just lost to from the result, for
+# cheating, and blocks it in the same sheet; the block shows under Blocked players, where it is
+# lifted. Reports by username from profiles stop at 10 a day. The fair play screen lists the
+# reports sent without their outcome. An account on a fair-play hold sees no hold anywhere: its
+# fair play screen has no decisions, and the leaderboards only say a review is open.
+appId: ${APP_ID}
+name: 22-report
+tags: [s5.3, s5.4, s2.8, ios, android]
+---
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "report-" + maestro.platform + "-" + Date.now() + "@")}
+- runFlow: shared/open.yaml
+- tapOn: { id: "welcome-sign-in" }
+- runFlow: { file: shared/sign-in-email.yaml, env: { EMAIL: "${output.email}", SHOT: "report" } }
+- runFlow: { file: shared/dev.yaml, env: { LINK: "motion=on&open=/lobby", SCREEN: "lobby-screen" } }
+
+# Report and block from a result.
+- runFlow: { file: shared/unrated-bot.yaml, env: { MODE: sprint, SPEED: "3000" } }
+- runFlow: shared/resign.yaml
+- scrollUntilVisible: { element: { id: "report-open" }, timeout: 30000, visibilityPercentage: 50 }
+- repeat:
+    while: { notVisible: { id: "report-screen" } }
+    times: 3
+    commands:
+      - tapOn: { id: "report-open" }
+      - waitForAnimationToEnd: { timeout: 3000 }
+- extendedWaitUntil: { visible: { id: "report-screen" }, timeout: 10000 }
+- assertVisible: "The duel you just played is included, so we can look at its answers."
+- tapOn: { id: "report-reason-cheating" }
+- tapOn: { id: "report-block" }
+- takeScreenshot: report-sheet
+- scrollUntilVisible: { element: { id: "report-send" }, timeout: 30000, visibilityPercentage: 100 }
+- tapOn: { id: "report-send" }
+- extendedWaitUntil: { visible: { id: "report-sent" }, timeout: 15000 }
+- assertVisible: "Thanks, we've got it"
+- assertVisible: "You've also blocked .*"
+- takeScreenshot: report-sent
+- tapOn: { id: "report-done" }
+- runFlow: shared/done.yaml
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "open=/settings/blocked", SCREEN: "blocked-screen" } }
+- assertVisible: { id: "blocked-unblock-0" }
+- takeScreenshot: blocked
+- tapOn: { id: "blocked-unblock-0" }
+- extendedWaitUntil: { visible: { id: "blocked-empty" }, timeout: 10000 }
+
+# Ten a day.
+- evalScript: ${output.limited = false}
+- repeat:
+    while: { true: "${!output.limited}" }
+    times: 11
+    commands: [{ runFlow: shared/report-bot.yaml }]
+- assertTrue: ${output.limited}
+- takeScreenshot: report-limit
+
+# The reports sent, without outcomes.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/fair-play", SCREEN: "fair-play-screen" } }
+- assertVisible: "There are no decisions on your account."
+- assertVisible: { id: "fair-play-report-0" }
+- assertVisible: ".*(Cheating|Offensive username).*"
+- takeScreenshot: fair-play-reports
+
+# A held account sees no hold.
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "as=held&open=/fair-play", SCREEN: "fair-play-screen" } }
+- assertVisible: "There are no decisions on your account."
+- assertNotVisible: ".*[Hh]old.*"
+- takeScreenshot: fair-play-held
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "open=/leaderboards", SCREEN: "leaderboards-screen" } }
+# Left off the boards without being told why (product.md 5.4).
+- extendedWaitUntil: { visible: { id: "boards-rows" }, timeout: 20000 }
+- assertNotVisible: { id: "boards-you" }
+- assertNotVisible: { id: "boards-ineligible" }
+- assertNotVisible: ".*fair-play review.*"
+- takeScreenshot: boards-held

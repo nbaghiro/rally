@@ -1,0 +1,151 @@
+# Every screen, with motion on, for the design review: `run.sh ios gallery` copies the shots into
+# .docs/design/<platform>/ and the relay records the animated screens (matchmaking, the duel, the
+# result, the daily and the league) into .tmp/motion/<platform>/. Seeded accounts and bots make
+# each screen show real content. It checks only that each screen opens; the numbered flows test
+# behaviour.
+appId: ${APP_ID}
+name: gallery
+---
+- runFlow: ../shared/open.yaml
+- takeScreenshot: 01-welcome
+- tapOn: { id: "welcome-sign-in", waitToSettleTimeoutMs: 500 }
+- extendedWaitUntil: { visible: { id: "sign-in-screen" }, timeout: 15000 }
+- takeScreenshot: 02-sign-in
+- tapOn: { id: "sign-in-email", waitToSettleTimeoutMs: 500 }
+- extendedWaitUntil: { visible: { id: "sign-in-email-screen" }, timeout: 15000 }
+- takeScreenshot: 03-sign-in-email
+
+# A guest's first screens.
+- runFlow:
+    file: ../shared/dev.yaml
+    env: { LINK: "as=guest&motion=off&open=/save", SCREEN: "save-rating-screen" }
+- takeScreenshot: 04-save-rating
+- runFlow:
+    {
+      file: ../shared/shot.yaml,
+      env: { OPEN: /join, SCREEN: join-room-screen, NAME: 05-join-room },
+    }
+
+# Amara, the account in the design.
+- runFlow:
+    file: ../shared/dev.yaml
+    env:
+      LINK: "as=amara&motion=off&palette=orange&hand=right&size=standard&layout=phone&open=/lobby"
+      SCREEN: "lobby-screen"
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: 10-lobby
+- runScript: { file: ../shared/record.js, env: { NAME: "league", SECONDS: "6" } }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /league, SCREEN: league-screen, NAME: 11-league } }
+- waitForAnimationToEnd: { timeout: 5000 }
+- runScript: { file: ../shared/record.js, env: { NAME: "daily", SECONDS: "6" } }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /daily, SCREEN: daily-screen, NAME: 12-daily } }
+- waitForAnimationToEnd: { timeout: 5000 }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /friends, SCREEN: friends-screen, NAME: 13-friends } }
+- runFlow: { file: ../shared/shot.yaml, env: { OPEN: /you, SCREEN: you-screen, NAME: 14-you } }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /ratings, SCREEN: ratings-screen, NAME: 15-ratings } }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /streak, SCREEN: streak-screen, NAME: 16-streak } }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /level, SCREEN: level-screen, NAME: 17-level } }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /leaderboards, SCREEN: leaderboards-screen, NAME: 18-leaderboards }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /history, SCREEN: history-screen, NAME: 19-history } }
+- runFlow:
+    {
+      file: ../shared/shot.yaml,
+      env: { OPEN: /practice, SCREEN: practice-screen, NAME: 20-practice },
+    }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /drill/mixed, SCREEN: drill-screen, NAME: 21-drill } }
+- runFlow: { file: ../shared/shot.yaml, env: { OPEN: /pace, SCREEN: pace-screen, NAME: 22-pace } }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /five, SCREEN: five-screen, NAME: 23-five-a-day } }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /daily-archive, SCREEN: daily-archive-screen, NAME: 24-daily-archive }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /u/priya.v, SCREEN: player-screen, NAME: 25-player } }
+- runFlow:
+    {
+      file: ../shared/shot.yaml,
+      env: { OPEN: /add-friend, SCREEN: add-friend-screen, NAME: 26-add-friend },
+    }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /friend-requests, SCREEN: friend-requests-screen, NAME: 27-friend-requests }
+- runFlow:
+    {
+      file: ../shared/shot.yaml,
+      env: { OPEN: /challenge, SCREEN: challenge-screen, NAME: 28-challenge },
+    }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /rooms, SCREEN: rooms-screen, NAME: 29-rooms } }
+- tapOn: { id: "rooms-make", waitToSettleTimeoutMs: 500 }
+- extendedWaitUntil: { visible: { id: "room-start" }, timeout: 20000 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: 30-room
+# Close the room when the scroll finds its button; an open room closes itself after 30 minutes.
+- scrollUntilVisible: { element: "Close room", timeout: 20000, optional: true }
+- tapOn: { text: "Close room", optional: true }
+- tapOn: { id: "room-close-confirm", waitToSettleTimeoutMs: 500, optional: true }
+- runFlow:
+    {
+      file: ../shared/shot.yaml,
+      env: { OPEN: /settings, SCREEN: settings-screen, NAME: 40-settings },
+    }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /settings/gameplay, SCREEN: settings-gameplay-screen, NAME: 41-settings-gameplay }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /settings/privacy, SCREEN: settings-privacy-screen, NAME: 42-settings-privacy }
+- runFlow:
+    file: ../shared/shot.yaml
+    env:
+      OPEN: /settings/notifications
+      SCREEN: settings-notifications-screen
+      NAME: 43-settings-notifications
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /settings/account, SCREEN: settings-account-screen, NAME: 44-settings-account }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /settings/subscription, SCREEN: subscription-screen, NAME: 45-subscription }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /settings/blocked, SCREEN: blocked-screen, NAME: 46-blocked }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /settings/export, SCREEN: export-data-screen, NAME: 47-export }
+- runFlow:
+    file: ../shared/shot.yaml
+    env: { OPEN: /settings/delete, SCREEN: delete-account-screen, NAME: 48-delete-account }
+- runFlow:
+    { file: ../shared/shot.yaml, env: { OPEN: /settings/help, SCREEN: help-screen, NAME: 49-help } }
+- runFlow:
+    {
+      file: ../shared/shot.yaml,
+      env: { OPEN: /fair-play, SCREEN: fair-play-screen, NAME: 50-fair-play },
+    }
+
+# The blue palette.
+- runFlow:
+    file: ../shared/dev.yaml
+    env: { LINK: "palette=blue&open=/lobby", SCREEN: "lobby-screen" }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: 51-lobby-blue
+- runFlow:
+    file: ../shared/dev.yaml
+    env: { LINK: "palette=orange&open=/lobby", SCREEN: "lobby-screen" }
+
+# Matchmaking, a duel in each mode and the result, recorded. The search runs alone for a few
+# seconds before a bot joins the queue.
+- runFlow: { file: ../shared/gallery-duel.yaml, env: { MODE: sprint, RECORD: "1" } }
+- runFlow: { file: ../shared/gallery-duel.yaml, env: { MODE: reach, RECORD: "0" } }
+- runFlow: { file: ../shared/gallery-duel.yaml, env: { MODE: recall, RECORD: "0" } }

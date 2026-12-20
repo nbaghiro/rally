@@ -1,0 +1,46 @@
+# The age gate. A new account born ten years ago is refused at sign-up with the 13-and-over page,
+# which leads back to the start. A 15-year-old's privacy stays friends-only for challenges and
+# search, and the choices can't be widened until 16.
+appId: ${APP_ID}
+name: 19-age
+tags: [s5.2, s1.4, ios, android]
+---
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "child-" + maestro.platform + "-" + Date.now() + "@")}
+- evalScript: ${output.year = String(new Date().getFullYear() - 10)}
+- runFlow: shared/open.yaml
+- tapOn: { id: "welcome-sign-in" }
+- extendedWaitUntil: { visible: { id: "sign-in-email" }, timeout: 20000 }
+- tapOn: { id: "sign-in-email" }
+- tapOn: { id: "sign-in-email-field" }
+- inputText: ${output.email}
+- tapOn: { id: "sign-in-send" }
+- extendedWaitUntil: { visible: { id: "sign-in-code" }, timeout: 20000 }
+- runFlow: { file: shared/email-code.yaml, env: { EMAIL: "${output.email}" } }
+- tapOn: { id: "sign-in-code" }
+- inputText: ${output.code}
+- extendedWaitUntil: { visible: { id: "sign-up-submit" }, timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { id: "sign-up-month-5" }
+- tapOn: { id: "sign-up-year" }
+- inputText: ${output.year}
+- tapOn: "Set up your account"
+- tapOn: { id: "sign-up-submit" }
+- extendedWaitUntil: { visible: { id: "age-blocked-screen" }, timeout: 20000 }
+- assertVisible: "Rally is for players aged 13 and over"
+- takeScreenshot: age-blocked
+- tapOn: "Back to the start"
+- extendedWaitUntil: { visible: { id: "welcome-screen" }, timeout: 20000 }
+
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "as=teen&open=/settings/privacy", SCREEN: "settings-privacy-screen" }
+- assertVisible: "Challenges and search stay with friends until you turn 16.*"
+- assertVisible: { id: "privacy-challenges-friends", selected: true }
+- assertVisible: { id: "privacy-findable", checked: false }
+- tapOn: { id: "privacy-challenges-everyone" }
+- assertVisible: { id: "privacy-challenges-friends", selected: true }
+- tapOn: { id: "privacy-findable" }
+- assertVisible: { id: "privacy-findable", checked: false }
+- takeScreenshot: teen-privacy
+# Clear the refusal this device keeps, so the flows after this one can sign up.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "as=out&open=/", SCREEN: "welcome-sign-in" } }

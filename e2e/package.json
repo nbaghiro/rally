@@ -8,12 +8,18 @@
         "web": "playwright test --project web --pass-with-no-tests",
         "admin": "playwright test --project admin --pass-with-no-tests",
         "store": "playwright test --project store --pass-with-no-tests",
-        "api": "playwright test --project api --pass-with-no-tests",
+        "api": "node api/run.ts",
         "typecheck": "tsc"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
         "@playwright/test": "^1.66.1",
         "@types/node": "^26.0.0",
         "typescript": "catalog:"
+    },
+    "dependencies": {
+        "@rally/contract": "workspace:*",
+        "@rally/db": "workspace:*",
+        "@rally/rules": "workspace:*"
     }
 }

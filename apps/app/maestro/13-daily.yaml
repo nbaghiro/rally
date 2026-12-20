@@ -1,0 +1,67 @@
+# The daily as a new guest who hasn't played it: the intro with the target hidden, five a day
+# first, then the puzzle with its clock, giving up with the two-tap confirm, the result with the
+# share grid and the system share sheet, and the countdown to the next one. Coming back shows the
+# result, not a second attempt. On Android a phone with no connection can't start the daily and
+# is offered practice instead.
+appId: ${APP_ID}
+name: 13-daily
+tags: [s2.11, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: guest, OPEN: /daily, SCREEN: daily-screen } }
+- extendedWaitUntil: { visible: { id: "daily-intro" }, timeout: 20000 }
+- assertVisible: "Daily No\\. [0-9]+"
+- assertVisible: "Today's puzzle"
+- takeScreenshot: daily-intro
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - setAirplaneMode: enabled
+      - extendedWaitUntil:
+          visible: "The daily needs a connection to start. You can practise meanwhile."
+          timeout: 20000
+      - assertVisible: { id: "daily-start", enabled: false }
+      - takeScreenshot: daily-offline
+      - setAirplaneMode: disabled
+      - extendedWaitUntil: { visible: { id: "daily-start", enabled: true }, timeout: 30000 }
+- tapOn: { id: "daily-start" }
+- extendedWaitUntil: { visible: { id: "five-start" }, timeout: 15000 }
+- tapOn: { id: "five-start" }
+- extendedWaitUntil: { visible: { id: "drill-question" }, timeout: 15000 }
+- repeat:
+    while: { visible: { id: "drill-question" } }
+    times: 12
+    commands: [{ runFlow: shared/answer.yaml }]
+- extendedWaitUntil: { visible: { id: "puzzle-target" }, timeout: 20000 }
+- assertVisible: { id: "puzzle-clock" }
+- assertVisible: { id: "puzzle-tile-0" }
+- takeScreenshot: daily-puzzle
+# A tap can miss while the puzzle clock redraws, so retry until the confirm shows.
+- repeat:
+    while: { notVisible: "Tap again to give up" }
+    times: 3
+    commands: [{ tapOn: { id: "daily-give-up" } }]
+- assertVisible: "Tap again to give up"
+- tapOn: { id: "daily-give-up" }
+- extendedWaitUntil: { visible: { id: "daily-result" }, timeout: 20000 }
+- assertVisible: "(Solved|Not solved)"
+- assertVisible: "Five a day: [0-9] of 5 right in .*"
+- takeScreenshot: daily-result
+- scrollUntilVisible:
+    { element: { id: "daily-share-button" }, timeout: 30000, visibilityPercentage: 50 }
+- assertVisible: { id: "daily-share" }
+- tapOn: { id: "daily-share-button" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: daily-share-sheet
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - tapOn: { text: "Close", optional: true }
+- runFlow:
+    when: { platform: Android }
+    commands: [{ back: {} }]
+- scrollUntilVisible: { element: { id: "daily-next" }, timeout: 30000, visibilityPercentage: 50 }
+- assertVisible: "Next daily in .*"
+# Played already: opening the daily again shows the result, not a new start.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/daily", SCREEN: "daily-screen" } }
+- extendedWaitUntil: { visible: { id: "daily-result" }, timeout: 15000 }
+- assertNotVisible: { id: "daily-start" }

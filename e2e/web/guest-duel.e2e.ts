@@ -1,3 +1,6 @@
+import { mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // The web player's first duel with no account (product.md 1.2 and 1.3), by keyboard only: Tab to
@@ -6,6 +9,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const CODE_URL = process.env.CODE_URL ?? "http://localhost:19509/mail";
 const EMAIL_BASE = process.env.EMAIL_BASE ?? "rally-e2e@example.com";
+const SHOTS = join(resolve(import.meta.dirname, "../.."), ".docs/design/web");
 
 test.describe.configure({ timeout: 240_000 });
 
@@ -27,6 +31,11 @@ async function codeFor(email: string): Promise<string> {
         await new Promise((resolve) => setTimeout(resolve, 1000));
     }
     throw new Error(`No sign-in code arrived for ${email}.`);
+}
+
+async function shot(page: Page, name: string): Promise<void> {
+    mkdirSync(SHOTS, { recursive: true });
+    await page.screenshot({ path: join(SHOTS, `${name}.png`), animations: "disabled" });
 }
 
 // Earlier screens stay mounted under the router's stack, so only the shown copy counts.
@@ -74,6 +83,7 @@ test("a guest's first duel by keyboard, then Save your rating @s1.2 @s1.3 @s1.4"
 
     await page.goto("./");
     await expect(page.getByTestId("welcome-play")).toBeVisible({ timeout: 30_000 });
+    await shot(page, "welcome");
     await tabTo(page, "welcome-play");
     await page.keyboard.press("Enter");
 
@@ -85,6 +95,7 @@ test("a guest's first duel by keyboard, then Save your rating @s1.2 @s1.3 @s1.4"
     let answered = 0;
     let last = "";
     const until = Date.now() + 150_000;
+    let captured = false;
     while (Date.now() < until && !(await save.isVisible())) {
         const text = (await question.textContent({ timeout: 1000 }).catch(() => null)) ?? "";
         const answer = answerTo(text);
@@ -97,13 +108,19 @@ test("a guest's first duel by keyboard, then Save your rating @s1.2 @s1.3 @s1.4"
         await page.keyboard.type(answer, { delay: 60 });
         last = text;
         answered++;
+        if (answered === 3 && !captured) {
+            captured = true;
+            await shot(page, "duel");
+        }
     }
     await expect(save).toBeVisible({ timeout: 30_000 });
     expect(answered).toBeGreaterThan(0);
+    await shot(page, "results");
 
     await tabTo(page, "results-save");
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("save-rating-screen")).toBeVisible({ timeout: 20_000 });
+    await shot(page, "save-rating");
     await tabTo(page, "save-rating-save");
     await page.keyboard.press("Enter");
 
@@ -125,6 +142,7 @@ test("a guest's first duel by keyboard, then Save your rating @s1.2 @s1.3 @s1.4"
     await expect(page.getByText("That username is free.")).toBeVisible({ timeout: 20_000 });
     await page.getByTestId("sign-up-submit").click();
     await expect(page.getByTestId("account-sign-out")).toBeVisible({ timeout: 20_000 });
+    await shot(page, "account");
 
     // The ghost duel became the account's first rated Sprint game.
     const jwt = await page.evaluate(async () => {

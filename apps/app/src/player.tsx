@@ -240,7 +240,11 @@ export function Player() {
                                 size="md"
                                 disabled={!relation?.canChallenge}
                                 icon={<Icon name="bolt" size={16} color={COLOR.white} />}
-                                onPress={() => router.push(`/challenge?to=${profile.player.id}`)}
+                                onPress={() =>
+                                    router.push(
+                                        `/challenge?to=${profile.player.id}&name=${encodeURIComponent(profile.player.username ?? "")}`,
+                                    )
+                                }
                                 testID="player-challenge"
                             />
                         </View>

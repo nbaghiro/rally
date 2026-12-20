@@ -1,6 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View, type DimensionValue } from "react-native";
+import {
+    AppState,
+    Platform,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+    type DimensionValue,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -107,11 +115,21 @@ export function Matchmaking() {
         live.send({ type: "search", mode, rated });
     }, [live, status, mode, rated]);
 
+    // The socket closes when the app goes to the background, which ends the search too.
+    const backgrounded = useRef(false);
+    useEffect(() => {
+        const sub = AppState.addEventListener("change", (next) => {
+            if (next === "background") backgrounded.current = true;
+        });
+        return () => sub.remove();
+    }, []);
+
     // Losing the connection ends the search, and the lobby says so.
     const searching = since !== null && !matched && !stopped;
     useEffect(() => {
         if (searching && (status === "reconnecting" || status === "closed")) {
-            router.replace("/lobby?stopped=disconnected");
+            const reason = backgrounded.current ? "background" : "disconnected";
+            router.replace(`/lobby?stopped=${reason}`);
         }
     }, [searching, status, router]);
 

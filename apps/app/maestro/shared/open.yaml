@@ -1,9 +1,9 @@
-# Starts the development build fresh on Metro (9503) and waits for the welcome screen. A session
+# Starts the development build fresh on Metro (METRO_PORT, 9503 by default) and waits for the welcome screen. A session
 # left in the secure store from an earlier run is signed out first.
 appId: ${APP_ID}
 ---
 - launchApp: { clearState: true, stopApp: true }
-- openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
+- openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A${METRO_PORT}&disableOnboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
 # iOS asks before a link opens the app; the question can take a moment to show.
 - runFlow:
     when: { platform: iOS }
@@ -20,25 +20,30 @@ appId: ${APP_ID}
 - runFlow:
     when: { visible: "DEVELOPMENT SERVERS|Development servers" }
     commands:
-      - openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A9503&disableOnboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
+      - openLink: exp+rally://expo-development-client/?url=http%3A%2F%2Flocalhost%3A${METRO_PORT}&disableOnboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1
       - extendedWaitUntil:
           notVisible: "DEVELOPMENT SERVERS|Development servers"
           timeout: 8000
           optional: true
-- runFlow:
-    when: { visible: "New development server" }
-    commands:
-      - tapOn: "New development server"
-      - tapOn: "http://.*"
-      - eraseText
-      - inputText: "http://localhost:9503"
-      - hideKeyboard
-      - tapOn: "Connect"
+- runFlow: connect.yaml
 # The development build can open its developer menu over the app on a first launch.
 - extendedWaitUntil:
-    visible: { id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen)" }
+    visible:
+      {
+        id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen)",
+      }
     timeout: 60000
     optional: true
+# The launcher can still come back late, after the first link was taken.
+- runFlow:
+    when: { visible: "DEVELOPMENT SERVERS|Development servers|.*isn't responding" }
+    commands:
+      - runFlow: connect.yaml
+      - extendedWaitUntil:
+          visible:
+            id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen)"
+          timeout: 60000
+          optional: true
 - runFlow:
     when: { visible: "Runtime version.*" }
     commands:
@@ -49,7 +54,10 @@ appId: ${APP_ID}
           commands:
             - back
 - extendedWaitUntil:
-    visible: { id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen)" }
+    visible:
+      {
+        id: "(welcome-sign-in|lobby-screen|sign-up-sign-out|duel-screen|results-screen|age-blocked-screen)",
+      }
     timeout: 60000
 # A duel left running by an earlier run reopens on launch; let it finish and leave its result.
 - runFlow:
@@ -68,12 +76,23 @@ appId: ${APP_ID}
     commands:
       - tapOn: { id: "sign-up-sign-out" }
       - extendedWaitUntil: { visible: { id: "welcome-sign-in" }, timeout: 20000 }
+# iOS keeps a failed age gate from an earlier run (19-age) in the keychain; signing out through
+# the development link clears it.
+- runFlow:
+    when: { visible: { id: "age-blocked-screen" } }
+    commands:
+      - openLink: rally:///dev?as=out&open=/&__expo_disable_fab=1
+      - runFlow:
+          when: { platform: iOS }
+          commands:
+            - tapOn: { text: "Open", optional: true }
+      - extendedWaitUntil: { visible: { id: "welcome-sign-in" }, timeout: 30000 }
 # A guest or an account from an earlier run opens on the lobby. The development link signs out
 # without touching the guest kept in the keychain, which reopens on the welcome screen.
 - runFlow:
     when: { visible: { id: "lobby-screen" } }
     commands:
-      - openLink: rally:///dev?as=out&open=/
+      - openLink: rally:///dev?as=out&open=/&__expo_disable_fab=1
       - runFlow:
           when: { platform: iOS }
           commands:

@@ -97,4 +97,28 @@ export function takeNext(): string | null {
     return next;
 }
 
+// A link opened during a duel waits until the player leaves the result (product.md 1.5).
+
+let duelOnScreen: string | null = null;
+let waiting: string | null = null;
+
+/** The duel on screen (`/duel/:id`), or null once it has gone. */
+export function duelShowing(path: string | null): void {
+    duelOnScreen = path;
+}
+
+/** Keeps a link that arrives mid-duel and returns the duel's path to stay on, or null. */
+export function holdDuringDuel(path: string): string | null {
+    if (!duelOnScreen || path === duelOnScreen) return null;
+    waiting = path;
+    return duelOnScreen;
+}
+
+/** The link that waited for the duel to end, once. */
+export function takeWaiting(): string | null {
+    const next = waiting;
+    waiting = null;
+    return next;
+}
+
 export const SITE = siteUrl(process.env.EXPO_PUBLIC_SITE_URL);

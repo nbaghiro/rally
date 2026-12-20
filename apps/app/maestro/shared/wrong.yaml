@@ -1,0 +1,19 @@
+# Answers the Sprint question on screen wrongly, with the right number of digits.
+appId: ${APP_ID}
+---
+- copyTextFrom: { id: "(sprint|drill)-question" }
+- runScript: answer.js
+- runScript: wrong.js
+- runFlow:
+    when: { true: "${output.neg == '1'}" }
+    commands: [{ tapOn: { id: "key-minus" } }]
+- tapOn: { id: "key-${output.d0}" }
+- runFlow:
+    when: { true: "${output.n >= 2}" }
+    commands: [{ tapOn: { id: "key-${output.d1}" } }]
+- runFlow:
+    when: { true: "${output.n >= 3}" }
+    commands: [{ tapOn: { id: "key-${output.d2}" } }]
+- runFlow:
+    when: { true: "${output.n >= 4}" }
+    commands: [{ tapOn: { id: "key-${output.d3}" } }]

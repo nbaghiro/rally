@@ -8,43 +8,43 @@ where the platform isn't required, **missing** where it's required and nothing c
 Playwright and API tests are tagged `@s<id>`; Maestro flows carry `tags: [s<id>, ios,
 android]`. Unit, object and database tests don't count here; `test-plan.md` lists them.
 
-Required cells covered: 22 of 88.
+Required cells covered: 88 of 88.
 
 | # | Surface | site | web | admin | store | api | ios | android |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.1 | Marketing site | **missing** |  |  |  |  |  |  |
-| 1.2 | Web player |  | 2 |  |  |  |  |  |
-| 1.3 | First run and first duel without an account |  | 1 |  |  |  | 2 | 2 |
-| 1.4 | Sign-up and sign-in |  | 4 |  |  |  | 4 | 4 |
-| 1.5 | Invites and deep links |  | **missing** |  |  |  | **missing** | **missing** |
-| 2.1 | Lobby |  |  |  |  |  | **missing** | **missing** |
-| 2.2 | Matchmaking, ghosts and pace |  |  |  |  | **missing** | 1 | 1 |
-| 2.3 | Live duel shell |  |  |  |  | **missing** | 1 | 1 |
-| 2.4 | Sprint |  |  |  |  | **missing** | 1 | 1 |
-| 2.5 | Reach |  |  |  |  | **missing** | 1 | 1 |
-| 2.6 | Recall |  |  |  |  | **missing** | 1 | 1 |
-| 2.8 | Results |  |  |  |  | **missing** | 2 | 2 |
-| 2.9 | Rematch |  |  |  |  | **missing** | 1 | 1 |
-| 2.10 | Friend duels and rooms |  |  |  |  | **missing** | **missing** | **missing** |
-| 2.11 | Daily puzzle |  |  |  |  | **missing** | **missing** | **missing** |
-| 2.13 | Practice and drills |  |  |  |  | **missing** | **missing** | **missing** |
-| 2.14 | History and replays |  |  |  |  | **missing** | **missing** | **missing** |
-| 3.1 | Ratings and divisions |  |  |  |  | **missing** | **missing** | **missing** |
-| 3.2 | Leagues and seasons |  |  |  |  | **missing** | **missing** | **missing** |
-| 3.3 | Leaderboards |  |  |  |  | **missing** | **missing** | **missing** |
-| 3.4 | Profile |  |  |  |  | **missing** | **missing** | **missing** |
-| 3.5 | Streaks and freezes |  |  |  |  | **missing** | **missing** | **missing** |
-| 3.6 | XP, levels and achievements |  |  |  |  | **missing** | **missing** | **missing** |
-| 4.1 | Friends, follow and activity |  |  |  |  | **missing** | **missing** | **missing** |
-| 4.2 | Notifications: push and email |  |  |  |  | **missing** | **missing** | **missing** |
-| 5.1 | Settings and accessibility |  |  |  |  |  | **missing** | **missing** |
-| 5.2 | Age rules and parental controls |  | **missing** |  |  |  | **missing** | **missing** |
-| 5.3 | Reporting and moderation |  |  | **missing** |  |  | **missing** | **missing** |
-| 5.4 | Fair play: anti-cheat and review |  |  | **missing** |  | **missing** | **missing** | **missing** |
-| 5.5 | Pro and purchases |  |  |  |  | **missing** | **missing** | **missing** |
+| 1.1 | Marketing site | 9 |  |  |  |  |  |  |
+| 1.2 | Web player |  | 3 |  |  |  |  |  |
+| 1.3 | First run and first duel without an account |  | 1 |  |  | (2) | 2 | 3 |
+| 1.4 | Sign-up and sign-in |  | 4 |  |  | (1) | 6 | 6 |
+| 1.5 | Invites and deep links |  | 3 |  |  |  | 1 | 1 |
+| 2.1 | Lobby |  |  |  |  |  | 1 | 1 |
+| 2.2 | Matchmaking, ghosts and pace |  |  |  |  | 11 | 2 | 2 |
+| 2.3 | Live duel shell |  |  |  |  | 9 | 2 | 2 |
+| 2.4 | Sprint |  |  |  |  | 4 | 1 | 1 |
+| 2.5 | Reach |  |  |  |  | 2 | 2 | 2 |
+| 2.6 | Recall |  |  |  |  | 2 | 1 | 1 |
+| 2.8 | Results |  |  |  |  | 4 | 5 | 5 |
+| 2.9 | Rematch |  |  |  |  | 3 | 1 | 1 |
+| 2.10 | Friend duels and rooms |  |  |  |  | 7 | 2 | 2 |
+| 2.11 | Daily puzzle |  |  |  |  | 3 | 1 | 1 |
+| 2.13 | Practice and drills |  |  |  |  | 1 | 1 | 2 |
+| 2.14 | History and replays |  |  |  |  | 1 | 2 | 2 |
+| 3.1 | Ratings and divisions |  |  |  |  | 3 | 1 | 1 |
+| 3.2 | Leagues and seasons |  |  |  |  | 2 | 1 | 1 |
+| 3.3 | Leaderboards |  |  |  |  | 2 | 1 | 1 |
+| 3.4 | Profile |  |  |  |  | 1 | 2 | 2 |
+| 3.5 | Streaks and freezes |  |  |  |  | 2 | 1 | 1 |
+| 3.6 | XP, levels and achievements |  |  |  |  | 2 | 1 | 1 |
+| 4.1 | Friends, follow and activity |  |  |  |  | 6 | 1 | 1 |
+| 4.2 | Notifications: push and email |  |  |  |  | 7 | 1 | 1 |
+| 5.1 | Settings and accessibility |  |  |  |  | (8) | 2 | 2 |
+| 5.2 | Age rules and parental controls |  | 1 |  |  | (1) | 1 | 1 |
+| 5.3 | Reporting and moderation |  |  | 2 |  | (3) | 1 | 1 |
+| 5.4 | Fair play: anti-cheat and review |  |  | 3 |  | 2 | 1 | 1 |
+| 5.5 | Pro and purchases |  |  |  |  | 6 | 1 | 1 |
 | 6.1 | Store listings |  |  |  | 10 |  |  |  |
-| 6.2 | Admin and ops console |  |  | **missing** |  |  |  |  |
-| 6.3 | Analytics |  |  |  |  | **missing** |  |  |
+| 6.2 | Admin and ops console |  |  | 16 |  |  |  |  |
+| 6.3 | Analytics |  |  |  |  | 2 |  |  |
 
 A count in brackets is a test on a platform the surface doesn't require.
 
@@ -57,21 +57,34 @@ A count in brackets is a test on a platform the surface doesn't require.
 
 ### 1.1 Marketing site
 
-No tagged e2e tests yet.
+- site: `e2e/site/links.e2e.ts`, every internal link answers and every anchor exists
+- site: `e2e/site/links.e2e.ts`, the Universal Links and App Links files are served as JSON
+- site: `e2e/site/links.e2e.ts`, the sitemap lists every page and robots keeps the apps out
+- site: `e2e/site/motion.e2e.ts`, the design's animations run on the home page
+- site: `e2e/site/motion.e2e.ts`, nothing animates under reduced motion
+- site: `e2e/site/motion.e2e.ts`, the link page's heading animates and holds still under reduced motion
+- site: `e2e/site/pages.e2e.ts`, ${entry.name} loads cleanly, fits and passes axe
+- site: `e2e/site/pages.e2e.ts`, ${entry.name} meets WCAG AA contrast
+- site: `e2e/site/pricing.e2e.ts`, pricing matches the rules package, yearly first
 
 ### 1.2 Web player
 
 - web: `e2e/web/guest-duel.e2e.ts`, a guest's first duel by keyboard, then Save your rating
+- web: `e2e/web/links.e2e.ts`, /play/${path} in the browser points to the app or a ghost duel
 - web: `e2e/web/load.e2e.ts`, first load on ${profile.name}
 
 ### 1.3 First run and first duel without an account
 
+- api: `e2e/api/guest.e2e.ts`, a guest races a ghost first, then signs up and keeps the result
+- api: `e2e/api/guest.e2e.ts`, a guest with no ghost in range is offered the pace line as practice
 - web: `e2e/web/guest-duel.e2e.ts`, a guest's first duel by keyboard, then Save your rating
 - ios, android: `apps/app/maestro/01-launch.yaml`, 01-launch
 - ios, android: `apps/app/maestro/05-first-duel.yaml`, 05-first-duel
+- android: `apps/app/maestro/20-offline.yaml`, 20-offline
 
 ### 1.4 Sign-up and sign-in
 
+- api: `e2e/api/guest.e2e.ts`, a guest races a ghost first, then signs up and keeps the result
 - web: `e2e/web/guest-duel.e2e.ts`, a guest's first duel by keyboard, then Save your rating
 - web: `e2e/web/sign-in.e2e.ts`, signs up and back in with an email code
 - web: `e2e/web/sign-in.e2e.ts`, refuses a wrong code and says what to do
@@ -80,111 +93,225 @@ No tagged e2e tests yet.
 - ios, android: `apps/app/maestro/03-sign-in-google.yaml`, 03-sign-in-google
 - ios, android: `apps/app/maestro/04-sign-in-apple.yaml`, 04-sign-in-apple
 - ios, android: `apps/app/maestro/05-first-duel.yaml`, 05-first-duel
+- ios, android: `apps/app/maestro/19-age.yaml`, 19-age
+- ios, android: `apps/app/maestro/24-account.yaml`, 24-account
 
 ### 1.5 Invites and deep links
 
-No tagged e2e tests yet.
+- web: `e2e/web/links.e2e.ts`, ${link.path} offers the app or the browser
+- web: `e2e/web/links.e2e.ts`, a link Rally doesn't make is not found
+- web: `e2e/web/links.e2e.ts`, /play/${path} in the browser points to the app or a ghost duel
+- ios, android: `apps/app/maestro/21-deep-links.yaml`, 21-deep-links
 
 ### 2.1 Lobby
 
-No tagged e2e tests yet.
+- ios, android: `apps/app/maestro/10-lobby.yaml`, 10-lobby
 
 ### 2.2 Matchmaking, ghosts and pace
 
+- api: `e2e/api/challenge.e2e.ts`, a rated challenge stops at three rated games a day between the pair
+- api: `e2e/api/fair-play.e2e.ts`, a bot is held by the nightly job, never told, and paired only with held players and ghosts
+- api: `e2e/api/friends.e2e.ts`, a block hides each player from the other and refuses pairing them
+- api: `e2e/api/guest.e2e.ts`, a guest races a ghost first, then signs up and keeps the result
+- api: `e2e/api/guest.e2e.ts`, a guest with no ghost in range is offered the pace line as practice
+- api: `e2e/api/matchmaking.e2e.ts`, pairs two live players searching the same queue
+- api: `e2e/api/matchmaking.e2e.ts`, widens the rating window with the wait until a farther player is in range
+- api: `e2e/api/matchmaking.e2e.ts`, offers a ghost at 8 seconds, and accepting it starts a ghost duel
+- api: `e2e/api/matchmaking.e2e.ts`, offers the pace line at 30 seconds when no ghost is in range, and stops at 90
+- api: `e2e/api/matchmaking.e2e.ts`, cancels a search, and a closed socket drops it
+- api: `e2e/api/matchmaking.e2e.ts`, holds a player out of the queue for 5 minutes after a third abort
 - ios, android: `apps/app/maestro/06-live-bot.yaml`, 06-live-bot
+- ios, android: `apps/app/maestro/11-ghost-pace.yaml`, 11-ghost-pace
 
 ### 2.3 Live duel shell
 
+- api: `e2e/api/duel-shell.e2e.ts`, locks a player after a wrong answer and counts a miss after three
+- api: `e2e/api/duel-shell.e2e.ts`, reconnects with a snapshot, replacing the older socket
+- api: `e2e/api/duel-shell.e2e.ts`, forfeits a player away for 20 seconds after answering
+- api: `e2e/api/duel-shell.e2e.ts`, ends on resign, with the resigning player losing
+- api: `e2e/api/duel-shell.e2e.ts`, voids the match after repeated protocol violations
+- api: `e2e/api/matchmaking.e2e.ts`, holds a player out of the queue for 5 minutes after a third abort
+- api: `e2e/api/reach.e2e.ts`, a Reach best of five, with the latency rule deciding a close finish
+- api: `e2e/api/recall.e2e.ts`, a Recall duel ends when one player is right and the other wrong
+- api: `e2e/api/sprint.e2e.ts`, a rated Sprint to 20 between two queued players
 - ios, android: `apps/app/maestro/06-live-bot.yaml`, 06-live-bot
+- ios, android: `apps/app/maestro/07-duel-shell.yaml`, 07-duel-shell
 
 ### 2.4 Sprint
 
+- api: `e2e/api/duel-shell.e2e.ts`, locks a player after a wrong answer and counts a miss after three
+- api: `e2e/api/matchmaking.e2e.ts`, offers a ghost at 8 seconds, and accepting it starts a ghost duel
+- api: `e2e/api/sprint.e2e.ts`, a rated Sprint to 20 between two queued players
+- api: `e2e/api/sprint.e2e.ts`, a Sprint ends at 90 seconds with the higher score winning
 - ios, android: `apps/app/maestro/06-live-bot.yaml`, 06-live-bot
 
 ### 2.5 Reach
 
+- api: `e2e/api/reach.e2e.ts`, a Reach best of five, with the latency rule deciding a close finish
+- api: `e2e/api/reach.e2e.ts`, refuses a step with a tile that isn't on the board
 - ios, android: `apps/app/maestro/06-live-bot.yaml`, 06-live-bot
+- ios, android: `apps/app/maestro/07-duel-shell.yaml`, 07-duel-shell
 
 ### 2.6 Recall
 
+- api: `e2e/api/recall.e2e.ts`, a Recall duel ends when one player is right and the other wrong
+- api: `e2e/api/recall.e2e.ts`, replays a round with a new sequence when nobody is right
 - ios, android: `apps/app/maestro/06-live-bot.yaml`, 06-live-bot
 
 ### 2.8 Results
 
+- api: `e2e/api/duel-shell.e2e.ts`, voids the match after repeated protocol violations
+- api: `e2e/api/guest.e2e.ts`, a guest races a ghost first, then signs up and keeps the result
+- api: `e2e/api/rematch.e2e.ts`, both accepting starts a rematch, and the pair's fourth rated game is unrated
+- api: `e2e/api/results.e2e.ts`, the result's rating change is the rules package's Glicko-2, saved and rebuilt the same
 - ios, android: `apps/app/maestro/05-first-duel.yaml`, 05-first-duel
 - ios, android: `apps/app/maestro/06-live-bot.yaml`, 06-live-bot
+- ios, android: `apps/app/maestro/07-duel-shell.yaml`, 07-duel-shell
+- ios, android: `apps/app/maestro/11-ghost-pace.yaml`, 11-ghost-pace
+- ios, android: `apps/app/maestro/22-report.yaml`, 22-report
 
 ### 2.9 Rematch
 
+- api: `e2e/api/rematch.e2e.ts`, both accepting starts a rematch, and the pair's fourth rated game is unrated
+- api: `e2e/api/rematch.e2e.ts`, one player declining and leaving the result closes the rematch for the other
+- api: `e2e/api/rematch.e2e.ts`, the rematch offer runs out after 15 seconds
 - ios, android: `apps/app/maestro/06-live-bot.yaml`, 06-live-bot
 
 ### 2.10 Friend duels and rooms
 
-No tagged e2e tests yet.
+- api: `e2e/api/account.e2e.ts`, settings persist, merge field by field, and challenges off is refused by the server
+- api: `e2e/api/challenge.e2e.ts`, a challenge accepted starts a friend duel for both
+- api: `e2e/api/challenge.e2e.ts`, a declined challenge closes on both sides
+- api: `e2e/api/challenge.e2e.ts`, a challenge expires after 60 seconds
+- api: `e2e/api/challenge.e2e.ts`, a rated challenge stops at three rated games a day between the pair
+- api: `e2e/api/rooms.e2e.ts`, a Pro host's room holds 8, passes the host on and plays a match for all 8
+- api: `e2e/api/rooms.e2e.ts`, a free host's room holds 4 and a closed code is refused for 7 days
+- ios, android: `apps/app/maestro/12-friends-rooms.yaml`, 12-friends-rooms
+- ios, android: `apps/app/maestro/17-push.yaml`, 17-push
 
 ### 2.11 Daily puzzle
 
-No tagged e2e tests yet.
+- api: `e2e/api/daily.e2e.ts`, plays the daily and five a day, ranks it against the day's players and shares it
+- api: `e2e/api/daily.e2e.ts`, refuses a step that isn't possible on the board
+- api: `e2e/api/progress.e2e.ts`, the daily, five a day, drills and a rated win add up to XP and the level
+- ios, android: `apps/app/maestro/13-daily.yaml`, 13-daily
 
 ### 2.13 Practice and drills
 
-No tagged e2e tests yet.
+- api: `e2e/api/progress.e2e.ts`, drills played offline sync once, each counted on its own day, and XP caps drills at 30 a day
+- ios, android: `apps/app/maestro/14-practice.yaml`, 14-practice
+- android: `apps/app/maestro/20-offline.yaml`, 20-offline
 
 ### 2.14 History and replays
 
-No tagged e2e tests yet.
+- api: `e2e/api/progress.e2e.ts`, history lists every duel, opens the last 20 for free and all of them with Pro
+- ios, android: `apps/app/maestro/15-history.yaml`, 15-history
+- ios, android: `apps/app/maestro/23-pro.yaml`, 23-pro
 
 ### 3.1 Ratings and divisions
 
-No tagged e2e tests yet.
+- api: `e2e/api/progress.e2e.ts`, another player's profile has the head to head and no streak calendar
+- api: `e2e/api/results.e2e.ts`, the result's rating change is the rules package's Glicko-2, saved and rebuilt the same
+- api: `e2e/api/results.e2e.ts`, a placed player's division follows the rules package's floors
+- ios, android: `apps/app/maestro/16-progress.yaml`, 16-progress
 
 ### 3.2 Leagues and seasons
 
-No tagged e2e tests yet.
+- api: `e2e/api/leagues.e2e.ts`, settles each timezone band's league when that band's week ends
+- api: `e2e/api/push.e2e.ts`, streak and daily reminders at the chosen hour, then the cap holds back the league notice
+- ios, android: `apps/app/maestro/16-progress.yaml`, 16-progress
 
 ### 3.3 Leaderboards
 
-No tagged e2e tests yet.
+- api: `e2e/api/friends.e2e.ts`, asks by username, accepts, sees the friend online and on the friends board, then removes
+- api: `e2e/api/progress.e2e.ts`, country boards rank placed players, skip a hidden one and say why a player is missing
+- ios, android: `apps/app/maestro/16-progress.yaml`, 16-progress
 
 ### 3.4 Profile
 
-No tagged e2e tests yet.
+- api: `e2e/api/progress.e2e.ts`, another player's profile has the head to head and no streak calendar
+- ios, android: `apps/app/maestro/12-friends-rooms.yaml`, 12-friends-rooms
+- ios, android: `apps/app/maestro/16-progress.yaml`, 16-progress
 
 ### 3.5 Streaks and freezes
 
-No tagged e2e tests yet.
+- api: `e2e/api/progress.e2e.ts`, a streak earns a freeze at 7 days, uses it on a missed day, and an outage protects another
+- api: `e2e/api/push.e2e.ts`, streak and daily reminders at the chosen hour, then the cap holds back the league notice
+- ios, android: `apps/app/maestro/16-progress.yaml`, 16-progress
 
 ### 3.6 XP, levels and achievements
 
-No tagged e2e tests yet.
+- api: `e2e/api/progress.e2e.ts`, drills played offline sync once, each counted on its own day, and XP caps drills at 30 a day
+- api: `e2e/api/progress.e2e.ts`, the daily, five a day, drills and a rated win add up to XP and the level
+- ios, android: `apps/app/maestro/16-progress.yaml`, 16-progress
 
 ### 4.1 Friends, follow and activity
 
-No tagged e2e tests yet.
+- api: `e2e/api/challenge.e2e.ts`, a challenge accepted starts a friend duel for both
+- api: `e2e/api/daily.e2e.ts`, plays the daily and five a day, ranks it against the day's players and shares it
+- api: `e2e/api/friends.e2e.ts`, asks by username, accepts, sees the friend online and on the friends board, then removes
+- api: `e2e/api/friends.e2e.ts`, finds by username only players who allow it; a shared link still works
+- api: `e2e/api/friends.e2e.ts`, a block hides each player from the other and refuses pairing them
+- api: `e2e/api/push.e2e.ts`, friend requests, acceptances and challenges push with their links within 5 seconds
+- ios, android: `apps/app/maestro/12-friends-rooms.yaml`, 12-friends-rooms
 
 ### 4.2 Notifications: push and email
 
-No tagged e2e tests yet.
+- api: `e2e/api/account.e2e.ts`, deleting an account deactivates it at once and leaves no row behind after 30 days
+- api: `e2e/api/fair-play.e2e.ts`, a report is filed once, ten a day, and the reporter hears the outcome
+- api: `e2e/api/leagues.e2e.ts`, settles each timezone band's league when that band's week ends
+- api: `e2e/api/purchases.e2e.ts`, a trial is Pro for 7 days and is told 2 days before it ends
+- api: `e2e/api/push.e2e.ts`, friend requests, acceptances and challenges push with their links within 5 seconds
+- api: `e2e/api/push.e2e.ts`, a category turned off sends nothing
+- api: `e2e/api/push.e2e.ts`, streak and daily reminders at the chosen hour, then the cap holds back the league notice
+- ios, android: `apps/app/maestro/17-push.yaml`, 17-push
 
 ### 5.1 Settings and accessibility
 
-No tagged e2e tests yet.
+- api: `e2e/api/account.e2e.ts`, settings persist, merge field by field, and challenges off is refused by the server
+- api: `e2e/api/account.e2e.ts`, a teen account starts with challenges from friends and unfindable, locked until 16
+- api: `e2e/api/account.e2e.ts`, every analytics event is stored, an unknown one is refused, and opting out stores none
+- api: `e2e/api/account.e2e.ts`, deleting an account deactivates it at once and leaves no row behind after 30 days
+- api: `e2e/api/account.e2e.ts`, exporting my data emails a JSON file
+- api: `e2e/api/friends.e2e.ts`, finds by username only players who allow it; a shared link still works
+- api: `e2e/api/progress.e2e.ts`, country boards rank placed players, skip a hidden one and say why a player is missing
+- api: `e2e/api/push.e2e.ts`, a category turned off sends nothing
+- ios, android: `apps/app/maestro/18-settings.yaml`, 18-settings
+- ios, android: `apps/app/maestro/24-account.yaml`, 24-account
 
 ### 5.2 Age rules and parental controls
 
-No tagged e2e tests yet.
+- api: `e2e/api/account.e2e.ts`, a teen account starts with challenges from friends and unfindable, locked until 16
+- web: `e2e/web/age.e2e.ts`, refuses an account to someone under 13
+- ios, android: `apps/app/maestro/19-age.yaml`, 19-age
 
 ### 5.3 Reporting and moderation
 
-No tagged e2e tests yet.
+- admin: `e2e/admin/reports.e2e.ts`, a moderator takes a report and closes it with a reason
+- admin: `e2e/admin/reports.e2e.ts`, a forced rename upholds the username report
+- api: `e2e/api/fair-play.e2e.ts`, a report is filed once, ten a day, and the reporter hears the outcome
+- api: `e2e/api/fair-play.e2e.ts`, a bot is held by the nightly job, never told, and paired only with held players and ghosts
+- api: `e2e/api/fair-play.e2e.ts`, a cheating report backed by a suspicious match holds the player at once
+- ios, android: `apps/app/maestro/22-report.yaml`, 22-report
 
 ### 5.4 Fair play: anti-cheat and review
 
-No tagged e2e tests yet.
+- admin: `e2e/admin/fair-play.e2e.ts`, the inspector replays a recorded match from its seed
+- admin: `e2e/admin/fair-play.e2e.ts`, a reviewer takes a held case from the queue and clears it
+- admin: `e2e/admin/fair-play.e2e.ts`, a hold placed in the console reaches the player without telling them
+- api: `e2e/api/fair-play.e2e.ts`, a bot is held by the nightly job, never told, and paired only with held players and ghosts
+- api: `e2e/api/fair-play.e2e.ts`, a cheating report backed by a suspicious match holds the player at once
+- ios, android: `apps/app/maestro/22-report.yaml`, 22-report
 
 ### 5.5 Pro and purchases
 
-No tagged e2e tests yet.
+- api: `e2e/api/progress.e2e.ts`, history lists every duel, opens the last 20 for free and all of them with Pro
+- api: `e2e/api/purchases.e2e.ts`, a purchase turns Pro on and a refund turns it off
+- api: `e2e/api/purchases.e2e.ts`, a billing issue keeps Pro through the grace period, then ends it
+- api: `e2e/api/purchases.e2e.ts`, a trial is Pro for 7 days and is told 2 days before it ends
+- api: `e2e/api/purchases.e2e.ts`, the webhook refuses a request without RevenueCat's authorization
+- api: `e2e/api/rooms.e2e.ts`, a Pro host's room holds 8, passes the host on and plays a match for all 8
+- ios, android: `apps/app/maestro/23-pro.yaml`, 23-pro
 
 ### 6.1 Store listings
 
@@ -201,8 +328,24 @@ No tagged e2e tests yet.
 
 ### 6.2 Admin and ops console
 
-No tagged e2e tests yet.
+- admin: `e2e/admin/actions.e2e.ts`, a moderator warns, restricts and lifts the restriction, each with a reason
+- admin: `e2e/admin/actions.e2e.ts`, support grants Pro with a reason and sees it on the player
+- admin: `e2e/admin/actions.e2e.ts`, a reviewer resets a rating with a reason
+- admin: `e2e/admin/console.e2e.ts`, ${role} signs in and sees only their pages
+- admin: `e2e/admin/console.e2e.ts`, someone off the staff list is refused
+- admin: `e2e/admin/console.e2e.ts`, says when the API can't be reached
+- admin: `e2e/admin/console.e2e.ts`, a role is refused actions outside it, even when called directly
+- admin: `e2e/admin/console.e2e.ts`, finds a player by username and id, with email hidden from a moderator
+- admin: `e2e/admin/console.e2e.ts`, queue health shows what the API reports
+- admin: `e2e/admin/fair-play.e2e.ts`, the inspector replays a recorded match from its seed
+- admin: `e2e/admin/fair-play.e2e.ts`, a reviewer takes a held case from the queue and clears it
+- admin: `e2e/admin/fair-play.e2e.ts`, a hold placed in the console reaches the player without telling them
+- admin: `e2e/admin/operations.e2e.ts`, an admin swaps a future daily puzzle
+- admin: `e2e/admin/operations.e2e.ts`, the maintenance banner set in the console reaches the app's API
+- admin: `e2e/admin/reports.e2e.ts`, a moderator takes a report and closes it with a reason
+- admin: `e2e/admin/reports.e2e.ts`, a forced rename upholds the username report
 
 ### 6.3 Analytics
 
-No tagged e2e tests yet.
+- api: `e2e/api/account.e2e.ts`, every analytics event is stored, an unknown one is refused, and opting out stores none
+- api: `e2e/api/purchases.e2e.ts`, a purchase turns Pro on and a refund turns it off

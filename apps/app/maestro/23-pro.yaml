@@ -1,0 +1,55 @@
+# Pro through the development build's purchase stub, which sends the fakes' RevenueCat webhook to
+# the Worker. A free account picks the yearly plan with its 7-day trial terms and starts the free
+# week; the status shows the trial and the Pro history trend opens. Restore finds the
+# subscription. A refund from the fakes turns Pro off again, and the plans come back.
+appId: ${APP_ID}
+name: 23-pro
+tags: [s5.5, s2.14, ios, android]
+---
+# A new account each run, since the free week is offered once per account.
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+" + "pro-" + maestro.platform + "-" + Date.now() + "@")}
+- runFlow: shared/open.yaml
+- tapOn: { id: "welcome-sign-in" }
+- runFlow: { file: shared/sign-in-email.yaml, env: { EMAIL: "${output.email}", SHOT: "pro" } }
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "motion=on&open=/settings/subscription", SCREEN: "subscription-screen" }
+- extendedWaitUntil: { visible: { id: "subscription-plans" }, timeout: 20000 }
+- assertVisible: "Rally Free"
+- assertVisible: "Development build: purchases go through the local fakes, and no store is charged."
+- assertVisible: "Nothing in Pro changes a rating, matchmaking, XP or streaks."
+- tapOn: { id: "subscription-plan-yearly" }
+- assertVisible: { id: "subscription-terms", text: "Free for 7 days\\. If you keep Pro, .*" }
+- takeScreenshot: pro-plans
+- scrollUntilVisible:
+    { element: { id: "subscription-buy" }, timeout: 30000, visibilityPercentage: 50 }
+- assertVisible: { id: "subscription-buy", text: "Start my free week.*" }
+- tapOn: { id: "subscription-buy" }
+- extendedWaitUntil:
+    visible: "(You have Rally Pro\\. Thanks for supporting Rally\\.|Free trial until .*)"
+    timeout: 30000
+- extendedWaitUntil:
+    { visible: { id: "subscription-status-title", text: "Free trial until .*" }, timeout: 30000 }
+- takeScreenshot: pro-trial
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/history", SCREEN: "history-screen" } }
+- tapOn: { id: "history-mode-sprint" }
+- extendedWaitUntil: { visible: { id: "history-trend|history-screen" }, timeout: 10000 }
+- assertNotVisible: { id: "history-trend-pro" }
+- runFlow:
+    {
+      file: shared/dev.yaml,
+      env: { LINK: "open=/settings/subscription", SCREEN: "subscription-screen" },
+    }
+- scrollUntilVisible:
+    { element: { id: "subscription-restore" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "subscription-restore" }
+- extendedWaitUntil: { visible: "Pro is back on this account.", timeout: 20000 }
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "pro=refund&open=/settings/subscription", SCREEN: "subscription-screen" }
+- extendedWaitUntil: { visible: { id: "subscription-plans" }, timeout: 30000 }
+- assertNotVisible: { id: "subscription-status-title", text: "Free trial until .*" }
+- takeScreenshot: pro-refunded
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/history", SCREEN: "history-screen" } }
+- tapOn: { id: "history-mode-sprint" }
+- extendedWaitUntil: { visible: { id: "history-trend-pro" }, timeout: 15000 }

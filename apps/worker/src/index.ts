@@ -227,14 +227,20 @@ app.all("*", async (c) => {
     if (app) return c.env.ASSETS.fetch(new Request(new URL(app, url), c.req.raw));
     const link = /^\/([rud])\/([^/]+)\/?$/.exec(url.pathname);
     const text = link ? linkText(link[1] ?? "", link[2] ?? "") : null;
+    // Both pages are rewritten from another file, so the browser's validators for this address
+    // mustn't reach the assets, which would answer 304 for the file and leave nothing to send.
     if (text) {
-        const page = await c.env.ASSETS.fetch(new Request(new URL("/link/", url), c.req.raw));
+        const page = await c.env.ASSETS.fetch(new URL("/link/", url));
         if (page.ok) return linkPage(page, text);
     }
-    return c.env.ASSETS.fetch(new Request(new URL("/404.html", url), c.req.raw)).then(
-        (page) => new Response(page.body, { status: 404, headers: page.headers }),
-    );
+    return c.env.ASSETS.fetch(new URL("/404", url)).then((page) => withoutEtag(page, 404));
 });
+
+function withoutEtag(page: Response, status = page.status): Response {
+    const headers = new Headers(page.headers);
+    headers.delete("etag");
+    return new Response(page.body, { status, headers });
+}
 
 /** The site's link page with the text for this link written into its marked elements. */
 function linkPage(page: Response, text: LinkText): Response {
@@ -248,7 +254,7 @@ function linkPage(page: Response, text: LinkText): Response {
         .on('[data-link="name"]', fill(text.name))
         .on('[data-link="help"]', fill(text.help))
         .on("title", fill(`${text.name} · Rally`))
-        .transform(page);
+        .transform(withoutEtag(page));
 }
 
 export default {

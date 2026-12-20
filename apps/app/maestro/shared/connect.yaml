@@ -1,0 +1,25 @@
+# On the development launcher's home, picks Metro from the servers it found, or enters Metro's
+# address by hand. Also answers Android's "isn't responding" question with Wait, which a loaded
+# emulator can raise while the app starts.
+appId: ${APP_ID}
+---
+- runFlow:
+    when: { visible: ".*isn't responding" }
+    commands:
+      - tapOn: "Wait"
+- runFlow:
+    when: { visible: "http://.*:${METRO_PORT}" }
+    commands:
+      - tapOn: "http://.*:${METRO_PORT}"
+- runFlow:
+    when: { visible: "New development server" }
+    commands:
+      - tapOn: "New development server"
+- runFlow:
+    when: { visible: "Connect", platform: Android }
+    commands:
+      - tapOn: "http://.*"
+      - eraseText
+      - inputText: "http://localhost:${METRO_PORT}"
+      - hideKeyboard
+      - tapOn: "Connect"

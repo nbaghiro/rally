@@ -138,6 +138,14 @@ built.
   `scripts/stack.ts` (`pnpm stack`) starts that stack: a fresh database, the fakes on 19509 and
   the Worker on 19501. `scripts/signin-e2e.ts` (`pnpm e2e:signin`) runs the sign-in suites on
   iOS, Android and the web, with `--dry-run` against the stand-ins or, without it, against Neon.
+- `e2e/site`, `e2e/web` and `e2e/admin` (`pnpm e2e:site`, `e2e:web`, `e2e:admin`): Playwright
+  against the test stack. `playwright.config.ts` starts `pnpm stack` when nothing answers on
+  19501, and for the admin suite the console's Vite server on 19505 with its `/v1` and `/access`
+  proxies pointed at the stack (`RALLY_API_URL`, `FAKES_URL`). The Worker serves the site, so the
+  site suite sees the link pages and headers as deployed. The admin suites seed their players,
+  matches, holds and reports into the stack's database, which `pnpm stack` names in
+  `.tmp/stack/database-url`. Site and web captures go to `.docs/design/site` and
+  `.docs/design/web`.
 - `apps/site`: Astro on 9500: the home page, the policy and support pages, the 404 and the
   link page (`link.astro`) that the Worker fills in for `/r/CODE`, `/u/name` and `/d/N` when
   the app isn't installed (`apps/worker/src/links.ts`).
@@ -290,7 +298,9 @@ iPhone, Android API 29 minimum.
 | 9510          | Wrangler inspector                                                           |                         |
 | 9511          | Bots control                                                                 |                         |
 | 9512 / 9513   | Spike Worker / its inspector                                                 |                         |
-| 9514 to 9519  | Spare                                                                        |                         |
+| 9514          | Sign-in code relay for `pnpm e2e:signin`                                     |                         |
+| 9515          | Device relay for the Maestro runs (push delivery, recordings, offline)       |                         |
+| 9516 to 9519  | Spare                                                                        |                         |
 | 19500 to 19519 | Test stacks for the e2e suites                                              |                         |
 
 Nothing outside these blocks; `pnpm check:ports` fails on any address or port setting outside

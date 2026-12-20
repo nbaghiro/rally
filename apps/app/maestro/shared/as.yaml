@@ -1,0 +1,14 @@
+# Starts the app fresh and becomes a seeded account (WHO: amara, priya, newcomer, pro, trial,
+# held, teen, leaving, review) through the development link, ending on OPEN with SCREEN showing.
+# The account's display settings go back to the defaults, with reduced motion on unless MOTION
+# says otherwise: the lobby card's stripes drift forever, and Maestro waits for a still screen
+# before each tap.
+appId: ${APP_ID}
+---
+- runFlow: open.yaml
+- evalScript: '${output.motion = typeof MOTION === "undefined" ? "on" : MOTION}'
+- runFlow:
+    file: dev.yaml
+    env:
+      LINK: "as=${WHO}&motion=${output.motion}&palette=orange&hand=right&size=standard&layout=phone&open=${OPEN}"
+      SCREEN: "${SCREEN}"

@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { DEMO_ACCOUNTS } from "@rally/db/demo";
 
 import { devCall, forgetGuest } from "./api.ts";
+import { KEY, write } from "./device.ts";
 import { copy } from "./copy.ts";
 import { parseDevLink, PRO_EVENTS, type BotRequest, type DevLink, type Job } from "./dev-link.ts";
 import { setPrefs } from "./prefs.ts";
@@ -80,8 +81,11 @@ async function runJob(job: Job): Promise<void> {
 }
 
 async function run(link: DevLink, log: (line: string) => void): Promise<void> {
-    if (link.as === "out") await signOut();
-    else if (link.as === "guest") await becomeGuest();
+    if (link.as === "out") {
+        await signOut();
+        // A failed age gate is kept in the keychain, which iOS keeps when a test clears the app.
+        await write(KEY.ageBlocked, null);
+    } else if (link.as === "guest") await becomeGuest();
     else if (link.as) await becomeDemo(link.as);
     if (link.as) log(`as ${link.as}`);
 

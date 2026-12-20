@@ -31,7 +31,5 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 30000 }
 - extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 300000 }
 - takeScreenshot: bot-${MODE}-rematch-result
-- scrollUntilVisible:
-    { element: { id: "results-done" }, timeout: 15000, direction: DOWN, optional: true }
-- tapOn: { id: "results-done" }
+- runFlow: done.yaml
 - extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }

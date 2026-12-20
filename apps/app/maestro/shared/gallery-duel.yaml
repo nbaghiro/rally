@@ -1,0 +1,55 @@
+# For the gallery: an unrated MODE duel against a bot, saving the search, the duel and the
+# result, and recording them when RECORD is "1".
+appId: ${APP_ID}
+---
+- tapOn: { id: "lobby-mode-${MODE}", waitToSettleTimeoutMs: 500 }
+- tapOn: { id: "lobby-queue-unrated", waitToSettleTimeoutMs: 500 }
+- copyTextFrom: { id: "lobby-rating" }
+- evalScript: ${output.rating = parseInt(String(maestro.copiedText).replace(/[^0-9]/g, ""), 10) || 1200}
+- runFlow:
+    when: { true: "${RECORD == '1'}" }
+    commands:
+      - runScript: { file: record.js, env: { NAME: "matchmaking", SECONDS: "10" } }
+- tapOn: { id: "lobby-play", waitToSettleTimeoutMs: 500 }
+- extendedWaitUntil: { visible: { id: "matchmaking-screen" }, timeout: 20000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 60-matchmaking-${MODE}
+- runScript:
+    file: bot.js
+    env:
+      ACTION: "queue"
+      MODE: "${MODE}"
+      RATED: "0"
+      RATING: "${output.rating}"
+      SPEED: "2500"
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 60000 }
+- runFlow:
+    when: { true: "${RECORD == '1'}" }
+    commands:
+      - runScript: { file: record.js, env: { NAME: "duel", SECONDS: "15" } }
+- extendedWaitUntil: { notVisible: { id: "duel-countdown" }, timeout: 20000, optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 61-duel-${MODE}
+- runFlow:
+    when: { visible: { id: "sprint-question" } }
+    commands:
+      - repeat:
+          times: 4
+          commands: [{ runFlow: answer.yaml }]
+      - takeScreenshot: 62-duel-${MODE}-playing
+- runFlow:
+    when: { true: "${RECORD == '1'}" }
+    commands:
+      - runScript: { file: record.js, env: { NAME: "results", SECONDS: "8" } }
+# Resign if the duel is still on; a quick bot can finish it first.
+- runFlow:
+    when: { visible: { id: "duel-resign" } }
+    commands: [{ longPressOn: { id: "duel-resign" } }]
+- extendedWaitUntil: { visible: { id: "(results-screen|lobby-screen)" }, timeout: 300000 }
+- runFlow:
+    when: { visible: { id: "results-screen" } }
+    commands:
+      - waitForAnimationToEnd: { timeout: 3000 }
+      - takeScreenshot: 63-results-${MODE}
+      - runFlow: done.yaml
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }

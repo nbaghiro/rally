@@ -1,0 +1,11 @@
+# Taps ID until NEXT shows: a tap straight after a scroll can land while the list is still moving.
+appId: ${APP_ID}
+---
+- runFlow: menu.yaml
+- repeat:
+    while: { notVisible: { id: "${NEXT}" } }
+    times: 3
+    commands:
+      - tapOn: { id: "${ID}" }
+      - waitForAnimationToEnd: { timeout: 3000 }
+- extendedWaitUntil: { visible: { id: "${NEXT}" }, timeout: 15000 }

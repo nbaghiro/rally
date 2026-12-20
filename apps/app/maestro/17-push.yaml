@@ -1,0 +1,49 @@
+# Notifications. Nothing asks for permission at launch; turning on the streak reminder asks, at
+# that moment. With Rally in the background, a bot's challenge reaches the push sink within the
+# relay's 10 seconds; the relay delivers it (a simulator notification on iOS, which is tapped, or
+# the push's deep link on Android) and the challenge opens, ready to accept.
+appId: ${APP_ID}
+name: 17-push
+tags: [s4.2, s2.10, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /lobby, SCREEN: lobby-screen } }
+- assertNotVisible: ".*send you notifications.*"
+- assertNotVisible: "Allow"
+- runFlow:
+    file: shared/dev.yaml
+    env: { LINK: "open=/settings/notifications", SCREEN: "settings-notifications-screen" }
+- assertVisible: { id: "notify-streak", checked: false }
+- tapOn: { id: "notify-streak" }
+- runFlow: shared/allow-push.yaml
+- extendedWaitUntil: { visible: { id: "notify-streak", checked: true }, timeout: 10000 }
+- assertVisible: { id: "notify-streak-at" }
+- takeScreenshot: notifications-streak-on
+- tapOn: { id: "notify-streak" }
+- assertVisible: { id: "notify-streak", checked: false }
+- assertNotVisible: { id: "notify-denied" }
+
+# A challenge push while Rally is in the background.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/lobby", SCREEN: "lobby-screen" } }
+- runScript: shared/relay-count.js
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 3000 }
+- runScript:
+    file: shared/bot.js
+    env: { ACTION: "challenge", TO: "amara_o", MODE: "sprint", RATED: "0", SPEED: "3000" }
+- runScript: shared/relay-push.js
+- assertTrue: ${output.push.title == output.bot + " challenged you"}
+- assertTrue: ${output.push.url.indexOf("rally:///challenge?id=") == 0}
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - extendedWaitUntil: { visible: ".*challenged you.*", timeout: 15000 }
+      - takeScreenshot: push-banner
+      - tapOn: ".*challenged you.*"
+- extendedWaitUntil: { visible: { id: "challenge-screen" }, timeout: 30000 }
+- extendedWaitUntil: { visible: { id: "challenge-accept" }, timeout: 15000 }
+- assertVisible: "${output.bot} challenged you"
+- takeScreenshot: push-challenge
+- tapOn: { id: "challenge-accept" }
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 30000 }
+- runFlow: shared/resign.yaml
+- runFlow: shared/done.yaml

@@ -20,6 +20,7 @@ export const PORTS = {
     bots: 9511,
     spike: 9512,
     spikeInspector: 9513,
+    deviceRelay: 9515,
 } as const;
 
 export const RANGES = [
@@ -47,6 +48,7 @@ export const EXPECTED: [file: string, needle: string][] = [
     ["packages/db/package.json", `--port ${PORTS.studio}`],
     ["apps/fakes/src/server.ts", `FAKES_PORT = ${PORTS.fakes}`],
     ["scripts/bots.ts", `BOTS_PORT = ${PORTS.bots}`],
+    ["scripts/device-relay.ts", `RELAY_PORT = ${PORTS.deviceRelay}`],
     ["apps/spike/wrangler.jsonc", `"port": ${PORTS.spike}`],
     ["apps/spike/wrangler.jsonc", `"inspector_port": ${PORTS.spikeInspector}`],
     ["apps/spike/scripts/dev.ts", `spike: ${PORTS.spike}, inspector: ${PORTS.spikeInspector}`],

@@ -81,6 +81,7 @@ export function Challenge() {
         id?: string;
         answer?: string;
         to?: string;
+        name?: string;
         mode?: string;
     }>();
     const prefs = usePrefs();
@@ -116,11 +117,13 @@ export function Challenge() {
 
     useEffect(load, [load]);
 
-    // A friend chosen from Friends or a profile, until another is picked here.
+    // A friend chosen from Friends, or anyone whose profile allowed the challenge, until another
+    // is picked here.
     const target =
         picked !== undefined
             ? picked
-            : (friends?.find((f) => f.player.id === params.to)?.player ?? null);
+            : (friends?.find((f) => f.player.id === params.to)?.player ??
+              (params.to && params.name ? { id: params.to, username: params.name } : null));
 
     const lastOutgoing = useRef(state.outgoing);
     useEffect(() => {

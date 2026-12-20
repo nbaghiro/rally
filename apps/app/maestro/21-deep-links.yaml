@@ -1,0 +1,64 @@
+# Invite links opened as links, not through the development screen. Amara makes a room and leaves
+# it to a bot; priya opens rally://r/CODE (lower case, with a dash, as people type it) and lands in
+# that room. A profile link and a daily link open their screens. A link opened mid-duel waits until
+# the result is left. A guest opening a room link is asked for an account first, with the code
+# kept, and a code that doesn't exist says the room isn't there.
+appId: ${APP_ID}
+name: 21-deep-links
+tags: [s1.5, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /rooms, SCREEN: rooms-screen } }
+- tapOn: { id: "rooms-make" }
+- extendedWaitUntil: { visible: { id: "room-start" }, timeout: 20000 }
+- copyTextFrom: { id: "room-code" }
+- evalScript: ${output.code = String(maestro.copiedText).replace(/Room code/, "").replace(/[^A-Z0-9]/g, "")}
+- assertTrue: ${output.code.length == 6}
+- runScript:
+    file: shared/bot.js
+    env: { ACTION: "room", CODE: "${output.code}", SPEED: "3000" }
+- runFlow: { file: shared/dev.yaml, env: { LINK: "as=priya&open=/lobby", SCREEN: "lobby-screen" } }
+
+# The room link, typed loosely.
+- evalScript: ${output.loose = output.code.slice(0, 3).toLowerCase() + "-" + output.code.slice(3).toLowerCase()}
+- runFlow: { file: shared/link.yaml, env: { URL: "rally://r/${output.loose}" } }
+- extendedWaitUntil: { visible: { id: "room-screen" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { id: "room-members" }, timeout: 20000 }
+- assertVisible: { id: "room-member-${output.bot}" }
+- takeScreenshot: link-room
+- tapOn: { id: "room-leave" }
+
+# A profile link and a daily link.
+- runFlow: { file: shared/link.yaml, env: { URL: "rally:///u/amara_o" } }
+- extendedWaitUntil: { visible: { id: "player-screen" }, timeout: 20000 }
+- assertVisible: "amara_o"
+- takeScreenshot: link-profile
+- runFlow: { file: shared/link.yaml, env: { URL: "rally:///d/1" } }
+- extendedWaitUntil: { visible: { id: "daily-screen" }, timeout: 20000 }
+# Daily No. 1 is a past daily: a free account sees the Pro card, Pro sees the puzzle.
+- assertVisible: "(Daily No\\. 1|Past dailies open with Pro.*)"
+- takeScreenshot: link-daily
+
+# Mid-duel, a link waits for the result to be left.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/lobby", SCREEN: "lobby-screen" } }
+- runFlow: { file: shared/unrated-bot.yaml, env: { MODE: sprint, SPEED: "3000" } }
+- runFlow: { file: shared/link.yaml, env: { URL: "rally:///u/amara_o" } }
+- waitForAnimationToEnd: { timeout: 3000 }
+- assertVisible: { id: "duel-screen" }
+- assertNotVisible: { id: "player-screen" }
+- runFlow: shared/resign.yaml
+- assertNotVisible: { id: "player-screen" }
+- runFlow: shared/done.yaml
+- extendedWaitUntil: { visible: { id: "player-screen" }, timeout: 20000 }
+- assertVisible: "amara_o"
+
+# A guest on a room link, and a room that isn't there.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "as=guest&open=/lobby", SCREEN: "lobby-screen" } }
+- runFlow: { file: shared/link.yaml, env: { URL: "rally:///r/${output.code}" } }
+- extendedWaitUntil: { visible: { id: "save-rating-screen" }, timeout: 20000 }
+- assertVisible: "Rooms need an account"
+- assertVisible: "Make an account or sign in to join room ${output.code}.*"
+- takeScreenshot: link-room-guest
+- runFlow: { file: shared/dev.yaml, env: { LINK: "as=priya&open=/lobby", SCREEN: "lobby-screen" } }
+- runFlow: { file: shared/link.yaml, env: { URL: "rally:///r/ZZZZZZ" } }
+- extendedWaitUntil: { visible: { id: "room-unavailable" }, timeout: 20000 }
+- takeScreenshot: link-room-missing

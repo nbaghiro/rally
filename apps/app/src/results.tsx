@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
 
@@ -11,6 +11,7 @@ import { XP } from "@rally/rules/xp";
 
 import { api } from "./api.ts";
 import { copy } from "./copy.ts";
+import { takeWaiting } from "./deep-link.ts";
 import { ReportActions } from "./report.tsx";
 import {
     Cancelled,
@@ -203,7 +204,7 @@ export function Results() {
 
     const done = () => {
         if (id) leaveMatch(id);
-        router.replace(Platform.OS === "web" ? "/" : "/lobby");
+        router.replace((takeWaiting() ?? (Platform.OS === "web" ? "/" : "/lobby")) as Href);
     };
     const again = () => {
         if (id) leaveMatch(id);

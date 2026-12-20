@@ -4,7 +4,7 @@
 // 19510), stand-ins on, object storage under .tmp/stack. Mailpit is the dev one on 9506; every suite uses its own addresses. The Worker
 // serves whatever `pnpm build:assets` put in apps/worker/public, the web player included.
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
@@ -17,6 +17,7 @@ const ROOT = join(import.meta.dirname, "..");
 const STATE = join(ROOT, ".tmp/stack");
 
 export const STACK_URL = `http://localhost:${STACK.worker}`;
+export const STACK_DATABASE = join(STATE, "database-url");
 
 function free(port: number): Promise<boolean> {
     return new Promise((resolve) => {
@@ -58,6 +59,8 @@ export async function startStack(log: (line: string) => void = () => undefined):
     await database.db.close();
     rmSync(STATE, { recursive: true, force: true });
     mkdirSync(STATE, { recursive: true });
+    // The admin suite seeds its cases into the stack's database, so it needs to find it.
+    writeFileSync(STACK_DATABASE, database.url);
     const children: ChildProcess[] = [];
     const stop = async () => {
         for (const child of children) if (child.exitCode === null) child.kill("SIGTERM");

@@ -1,0 +1,148 @@
+# Every setting, as new_player, put back to the defaults at the end. Gameplay: left-handed moves
+# backspace to the keypad's left, large keys, the blue palette and reduced motion, kept after
+# leaving and coming back, then a drill played on the left-handed large keypad. Privacy: who can
+# challenge, findable, leaderboards and analytics. Notifications: each category on and off.
+# Account: the username and the export and delete screens. Help: the questions and the message
+# form, which waits for 10 characters.
+appId: ${APP_ID}
+name: 18-settings
+tags: [s5.1, ios, android]
+---
+- runFlow:
+    file: shared/as.yaml
+    env: { WHO: newcomer, OPEN: /settings, SCREEN: settings-screen, MOTION: system }
+- takeScreenshot: settings
+
+# Gameplay and accessibility.
+- tapOn: { id: "settings-gameplay" }
+- extendedWaitUntil: { visible: { id: "settings-gameplay-screen" }, timeout: 10000 }
+# The keypad sits below the switches on a tall screen.
+- scrollUntilVisible: { element: { id: "key-0" }, timeout: 30000, visibilityPercentage: 100 }
+- assertVisible: { id: "key-backspace", rightOf: { id: "key-0" } }
+- scrollUntilVisible: { element: { id: "gameplay-hand-left" }, direction: UP, timeout: 30000 }
+- tapOn: { id: "gameplay-hand-left" }
+- scrollUntilVisible: { element: { id: "key-0" }, timeout: 30000, visibilityPercentage: 100 }
+- extendedWaitUntil:
+    visible: { id: "key-backspace", leftOf: { id: "key-0" } }
+    timeout: 5000
+- scrollUntilVisible: { element: { id: "gameplay-hand-left" }, direction: UP, timeout: 30000 }
+- assertVisible: "Left-handed puts backspace and minus on the left."
+- tapOn: { id: "gameplay-size-large" }
+- assertVisible: { id: "gameplay-hand-left", selected: true }
+- assertVisible: { id: "gameplay-size-large", selected: true }
+# The large keypad preview pushes the rest of the screen down.
+- scrollUntilVisible:
+    { element: { id: "gameplay-palette-blue" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "gameplay-palette-blue" }
+- scrollUntilVisible:
+    { element: { id: "gameplay-motion-on" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "gameplay-motion-on" }
+- assertVisible: { id: "gameplay-palette-blue", selected: true }
+- assertVisible: { id: "gameplay-motion-on", selected: true }
+- scrollUntilVisible:
+    { element: { id: "gameplay-haptics" }, timeout: 30000, visibilityPercentage: 50 }
+- runFlow: { file: shared/switch-off.yaml, env: { ID: "gameplay-haptics" } }
+- runFlow: { file: shared/switch-on.yaml, env: { ID: "gameplay-haptics" } }
+- takeScreenshot: settings-gameplay
+- runFlow: shared/back.yaml
+- tapOn: { id: "settings-gameplay" }
+- extendedWaitUntil: { visible: { id: "settings-gameplay-screen" }, timeout: 10000 }
+- assertVisible: { id: "gameplay-hand-left", selected: true }
+- assertVisible: { id: "gameplay-size-large", selected: true }
+- scrollUntilVisible:
+    { element: { id: "gameplay-motion-on" }, timeout: 30000, visibilityPercentage: 50 }
+- assertVisible: { id: "gameplay-palette-blue", selected: true }
+- assertVisible: { id: "gameplay-motion-on", selected: true }
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/drill/mixed", SCREEN: "drill-screen" } }
+- tapOn: { id: "drill-untimed" }
+- tapOn: { id: "drill-start" }
+- extendedWaitUntil: { visible: { id: "drill-question" }, timeout: 15000 }
+- assertVisible: { id: "key-backspace", leftOf: { id: "key-0" } }
+- repeat:
+    times: 2
+    commands: [{ runFlow: shared/answer.yaml }]
+- takeScreenshot: drill-left-large-blue
+- runFlow: shared/menu.yaml
+- tapOn: { id: "drill-finish" }
+- extendedWaitUntil: { visible: { id: "drill-summary" }, timeout: 15000 }
+- assertVisible: "2 right"
+- runFlow:
+    {
+      file: shared/dev.yaml,
+      env: { LINK: "open=/settings/gameplay", SCREEN: "settings-gameplay-screen" },
+    }
+- tapOn: { id: "gameplay-hand-right" }
+- tapOn: { id: "gameplay-size-standard" }
+- scrollUntilVisible: { element: { id: "key-0" }, timeout: 30000, visibilityPercentage: 100 }
+- assertVisible: { id: "key-backspace", rightOf: { id: "key-0" } }
+- scrollUntilVisible:
+    { element: { id: "gameplay-palette-orange" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "gameplay-palette-orange" }
+- scrollUntilVisible:
+    { element: { id: "gameplay-motion-system" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "gameplay-motion-system" }
+
+# Privacy.
+- runFlow:
+    {
+      file: shared/dev.yaml,
+      env: { LINK: "open=/settings/privacy", SCREEN: "settings-privacy-screen" },
+    }
+- tapOn: { id: "privacy-challenges-friends" }
+- assertVisible: { id: "privacy-challenges-friends", selected: true }
+- runFlow: { file: shared/switch-off.yaml, env: { ID: "privacy-findable" } }
+- runFlow: { file: shared/switch-off.yaml, env: { ID: "privacy-leaderboards" } }
+- runFlow: { file: shared/switch-off.yaml, env: { ID: "privacy-analytics" } }
+- takeScreenshot: settings-privacy
+# Reopened from Settings, the choices are still there.
+- runFlow: { file: shared/dev.yaml, env: { LINK: "open=/settings", SCREEN: "settings-screen" } }
+- runFlow:
+    { file: shared/tap.yaml, env: { ID: "settings-privacy", NEXT: "settings-privacy-screen" } }
+- assertVisible: { id: "privacy-challenges-friends", selected: true }
+- assertVisible: { id: "privacy-findable", checked: false }
+- tapOn: { id: "privacy-challenges-everyone" }
+- runFlow: { file: shared/switch-on.yaml, env: { ID: "privacy-findable" } }
+- runFlow: { file: shared/switch-on.yaml, env: { ID: "privacy-leaderboards" } }
+- runFlow: { file: shared/switch-on.yaml, env: { ID: "privacy-analytics" } }
+- runFlow: shared/back.yaml
+
+# Notifications.
+- tapOn: { id: "settings-notifications" }
+- extendedWaitUntil: { visible: { id: "settings-notifications-screen" }, timeout: 10000 }
+- runFlow: { file: shared/switch-off.yaml, env: { ID: "notify-challenge" } }
+- runFlow: { file: shared/switch-off.yaml, env: { ID: "notify-friend" } }
+- takeScreenshot: settings-notifications
+- runFlow: { file: shared/switch-on.yaml, env: { ID: "notify-challenge" } }
+- runFlow: { file: shared/switch-on.yaml, env: { ID: "notify-friend" } }
+- runFlow: shared/back.yaml
+
+# Account.
+- tapOn: { id: "settings-account" }
+- extendedWaitUntil: { visible: { id: "settings-account-screen" }, timeout: 10000 }
+- assertVisible: { id: "account-username", text: ".*new_player.*" }
+- takeScreenshot: settings-account
+- scrollUntilVisible:
+    { element: { id: "settings-export" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "settings-export" }
+- extendedWaitUntil: { visible: { id: "export-data-screen" }, timeout: 10000 }
+- runFlow: shared/back.yaml
+- scrollUntilVisible:
+    { element: { id: "settings-delete" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "settings-delete" }
+- extendedWaitUntil: { visible: { id: "delete-account-screen" }, timeout: 10000 }
+- runFlow: shared/back.yaml
+- runFlow: shared/back.yaml
+
+# Help.
+- scrollUntilVisible: { element: { id: "settings-help" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "settings-help" }
+- extendedWaitUntil: { visible: { id: "help-screen" }, timeout: 10000 }
+- tapOn: { id: "help-question-0" }
+- takeScreenshot: help
+- scrollUntilVisible: { element: { id: "help-send" }, timeout: 30000, visibilityPercentage: 50 }
+- tapOn: { id: "help-topic-play" }
+- assertVisible: { id: "help-send", enabled: false }
+- tapOn: { id: "help-message" }
+- inputText: "A duel froze after the countdown."
+- hideKeyboard
+- assertVisible: { id: "help-send", enabled: true }

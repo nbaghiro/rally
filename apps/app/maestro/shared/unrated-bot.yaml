@@ -1,0 +1,21 @@
+# Starts an unrated MODE duel from the lobby against a bot from the bots control at the player's
+# rating, ending on the duel with the countdown over. SPEED is the bot's time per answer in ms.
+appId: ${APP_ID}
+---
+- tapOn: { id: "lobby-mode-${MODE}" }
+- extendedWaitUntil: { visible: { id: "lobby-rating", text: "[0-9]+.*" }, timeout: 20000 }
+- tapOn: { id: "lobby-queue-unrated" }
+- copyTextFrom: { id: "lobby-rating" }
+- evalScript: ${output.rating = parseInt(String(maestro.copiedText).replace(/[^0-9]/g, ""), 10) || 1200}
+- runScript:
+    file: bot.js
+    env:
+      ACTION: "queue"
+      MODE: "${MODE}"
+      RATED: "0"
+      RATING: "${output.rating}"
+      SPEED: "${SPEED}"
+- tapOn: { id: "lobby-play" }
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 60000 }
+- assertNotVisible: { id: "duel-scoreboard", text: ".*\\((ghost|pace line)\\).*" }
+- extendedWaitUntil: { notVisible: { id: "duel-countdown" }, timeout: 20000, optional: true }

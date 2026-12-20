@@ -9,6 +9,7 @@ import type { DuelClientMessage, SeatPlate } from "@rally/contract/duel";
 
 import { track, trackFirstDuel } from "./analytics.ts";
 import { copy } from "./copy.ts";
+import { duelShowing } from "./deep-link.ts";
 import {
     clockText,
     emptyMatch,
@@ -190,6 +191,12 @@ export function Duel() {
     const you = useYou();
     const now = useNow(100, view?.phase !== "ended");
     useKeepAwake();
+
+    useEffect(() => {
+        if (!id) return;
+        duelShowing(`/duel/${id}`);
+        return () => duelShowing(null);
+    }, [id]);
 
     useEffect(() => {
         if (!session) return;

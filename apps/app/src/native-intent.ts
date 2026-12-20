@@ -1,4 +1,4 @@
-import { readLink, routeFor, SITE } from "./deep-link.ts";
+import { holdDuringDuel, readLink, routeFor, SITE } from "./deep-link.ts";
 import { currentSession } from "./session.ts";
 
 /**
@@ -10,7 +10,8 @@ export function redirectSystemPath({ path }: { path: string; initial: boolean })
     try {
         const target = readLink(path, SITE);
         if (!target) return path;
-        return routeFor(target, currentSession().status);
+        const route = routeFor(target, currentSession().status);
+        return holdDuringDuel(route) ?? route;
     } catch {
         return path;
     }

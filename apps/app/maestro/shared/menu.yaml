@@ -1,0 +1,16 @@
+# Closes the development build's own menu if it has opened over the app, which a link or a reload
+# can trigger on a development build.
+appId: ${APP_ID}
+---
+- runFlow:
+    when: { visible: "Runtime version.*" }
+    commands:
+      - tapOn: { text: "Continue", optional: true }
+      - runFlow:
+          when: { visible: "Runtime version.*", platform: Android }
+          commands:
+            - back
+      - runFlow:
+          when: { visible: "Runtime version.*", platform: iOS }
+          commands:
+            - tapOn: { text: "Close", optional: true }

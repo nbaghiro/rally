@@ -1,0 +1,20 @@
+# Holds Resign for the second it needs, ending the duel on screen as a loss. Resign is hidden
+# between Reach rounds, and a hold the busy emulator cuts short is held again.
+appId: ${APP_ID}
+---
+- extendedWaitUntil: { notVisible: { id: "duel-countdown" }, timeout: 20000, optional: true }
+- runFlow: menu.yaml
+- repeat:
+    while: { notVisible: { id: "results-screen" } }
+    times: 5
+    commands:
+      - extendedWaitUntil:
+          visible: { id: "(duel-resign|results-screen)" }
+          timeout: 30000
+          optional: true
+      - runFlow:
+          when: { visible: { id: "duel-resign" } }
+          commands: [{ longPressOn: { id: "duel-resign" } }]
+      - extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 8000, optional: true }
+      - runFlow: menu.yaml
+- assertVisible: { id: "results-screen" }

@@ -1,0 +1,35 @@
+# History for a free account: every duel, filtered by mode and by rated, with an entry opening its
+# full result; a mode filter shows the Pro card where the trend would be. A Pro account sees the
+# rating trend for the mode instead.
+appId: ${APP_ID}
+name: 15-history
+tags: [s2.14, ios, android]
+---
+- runFlow: { file: shared/as.yaml, env: { WHO: amara, OPEN: /history, SCREEN: history-screen } }
+# Other runs can leave Pro on, so end it first.
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "pro=expire&open=/history", SCREEN: "history-screen" } }
+- extendedWaitUntil: { visible: { id: "history-[0-9a-f-]{36}", index: 0 }, timeout: 15000 }
+- takeScreenshot: history
+# The newest duel is always among the ones a free player can open.
+- tapOn: { id: "history-[0-9a-f-]{36}", index: 0 }
+- extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 15000 }
+- takeScreenshot: history-result
+- runFlow: shared/back.yaml
+- extendedWaitUntil: { visible: { id: "history-screen" }, timeout: 10000 }
+- tapOn: { id: "history-mode-reach" }
+- extendedWaitUntil: { visible: { id: "history-trend-pro" }, timeout: 10000 }
+- assertVisible: "Rating trends per mode come with Pro."
+- assertNotVisible: { id: "history-[0-9a-f-]{36}", text: ".*(Sprint|Recall) · .*" }
+- tapOn: { id: "history-rated-unrated" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- assertNotVisible: { id: "history-[0-9a-f-]{36}", text: ".*Rated.*" }
+- tapOn: { id: "history-rated-rated" }
+- extendedWaitUntil: { visible: { id: "history-[0-9a-f-]{36}", index: 0 }, timeout: 10000 }
+- assertNotVisible: { id: "history-[0-9a-f-]{36}", text: ".*Unrated.*" }
+- runFlow:
+    { file: shared/dev.yaml, env: { LINK: "as=pro&open=/history", SCREEN: "history-screen" } }
+- tapOn: { id: "history-mode-sprint" }
+- extendedWaitUntil: { visible: { id: "history-trend" }, timeout: 15000 }
+- assertNotVisible: { id: "history-trend-pro" }
+- takeScreenshot: history-pro-trend
