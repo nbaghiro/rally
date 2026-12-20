@@ -149,3 +149,4 @@ name: gallery
 - runFlow: { file: ../shared/gallery-duel.yaml, env: { MODE: sprint, RECORD: "1" } }
 - runFlow: { file: ../shared/gallery-duel.yaml, env: { MODE: reach, RECORD: "0" } }
 - runFlow: { file: ../shared/gallery-duel.yaml, env: { MODE: recall, RECORD: "0" } }
+- runFlow: ../shared/gallery-rated.yaml

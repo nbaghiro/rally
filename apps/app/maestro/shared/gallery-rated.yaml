@@ -1,0 +1,45 @@
+# For the gallery: a rated Sprint duel against a bot. It saves matchmaking once the ghost offer
+# shows at 8 seconds, then the result while the rematch is open, the rating maths opened and the
+# drill card for the slowest question type.
+appId: ${APP_ID}
+---
+- tapOn: { id: "lobby-mode-sprint", waitToSettleTimeoutMs: 500 }
+- tapOn: { id: "lobby-queue-rated", waitToSettleTimeoutMs: 500 }
+- copyTextFrom: { id: "lobby-rating" }
+- evalScript: ${output.rating = parseInt(String(maestro.copiedText).replace(/[^0-9]/g, ""), 10) || 1200}
+- tapOn: { id: "lobby-play", waitToSettleTimeoutMs: 500 }
+- extendedWaitUntil: { visible: { id: "matchmaking-screen" }, timeout: 20000 }
+- extendedWaitUntil: { visible: { id: "ghost-offer" }, timeout: 20000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 60-matchmaking-ghost
+- runScript:
+    file: bot.js
+    env:
+      ACTION: "queue"
+      MODE: "sprint"
+      RATED: "1"
+      RATING: "${output.rating}"
+      SPEED: "2500"
+- extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 60000 }
+- extendedWaitUntil: { notVisible: { id: "duel-countdown" }, timeout: 20000, optional: true }
+- repeat:
+    times: 6
+    commands: [{ runFlow: answer.yaml }]
+- extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 300000 }
+- extendedWaitUntil: { visible: { id: "results-change" }, timeout: 20000, optional: true }
+- takeScreenshot: 64-results-rated-rematch
+- tapOn: { id: "results-maths", optional: true }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 65-results-rated-maths
+- scrollUntilVisible:
+    element: { id: "results-drill" }
+    timeout: 10000
+    optional: true
+- takeScreenshot: 66-results-rated-drill
+- scrollUntilVisible:
+    element: { id: "results-done" }
+    direction: UP
+    timeout: 10000
+    optional: true
+- runFlow: done.yaml
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 20000 }

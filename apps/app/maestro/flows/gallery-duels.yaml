@@ -1,0 +1,15 @@
+# The gallery's duel captures on their own, as Amara: a Recall duel and its result, and the rated
+# Sprint result with the ghost offer, the rematch, the maths and the drill card. For topping up a
+# gallery run that stopped in the duels: `run.sh <platform> flows/gallery-duels.yaml`, then copy
+# .tmp/maestro/<platform>/shots into .docs/design/<platform>/.
+appId: ${APP_ID}
+name: gallery-duels
+---
+- runFlow: ../shared/open.yaml
+- runFlow:
+    file: ../shared/dev.yaml
+    env:
+      LINK: "as=amara&motion=off&palette=orange&hand=right&size=standard&layout=phone&open=/lobby"
+      SCREEN: "lobby-screen"
+- runFlow: { file: ../shared/gallery-duel.yaml, env: { MODE: recall, RECORD: "0" } }
+- runFlow: ../shared/gallery-rated.yaml

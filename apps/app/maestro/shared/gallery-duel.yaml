@@ -44,7 +44,7 @@ appId: ${APP_ID}
 # Resign if the duel is still on; a quick bot can finish it first.
 - runFlow:
     when: { visible: { id: "duel-resign" } }
-    commands: [{ longPressOn: { id: "duel-resign" } }]
+    commands: [{ longPressOn: { id: "duel-resign", optional: true } }]
 - extendedWaitUntil: { visible: { id: "(results-screen|lobby-screen)" }, timeout: 300000 }
 - runFlow:
     when: { visible: { id: "results-screen" } }

@@ -17,7 +17,7 @@ them as Reanimated CSS animations in `apps/app/src/motion.tsx`, one preset per k
 | hot | 0.5s, cubic-bezier(.2,1.6,.4,1) | The combo pill swells when the run grows | `phone.astro` | `hot` |
 | segin | 0.45s, cubic-bezier(.2,1.4,.4,1) | A new lane segment slides into place | `site.css` | `segin` |
 | shake | 0.32s, ease | A wrong answer shakes the answer box | `phone.astro` | `shake` |
-| zoomin | 0.32s, cubic-bezier(.2,1,.3,1) | The next question slides in, leaning forward, out of a blur | `phone.astro`, `link.astro` (0.4s) | `zoomin`, without the blur |
+| zoomin | 0.32s, cubic-bezier(.2,1,.3,1) | The next question slides in, leaning forward, out of a blur | `phone.astro`, `link.astro` | `zoomin`, without the blur |
 
 ## The site (index.html)
 
@@ -39,13 +39,20 @@ them as Reanimated CSS animations in `apps/app/src/motion.tsx`, one preset per k
 reuse a site piece.
 
 Step two's race in the design is a script that fills one segment every 320 ms. The site draws
-it in CSS instead (`race-you` and `race-opp` in `how.astro`, 6.72 s in 21 steps), so it runs
-without JavaScript.
+it in CSS instead (`race-you` and `race-opp` in `how.astro`, one 6.72 s loop of 21 ticks), so it
+runs without JavaScript. Each segment slides in from 14 px to the left as the tick count passes
+it, which is `segin`'s movement driven by the loop rather than its own animation. The
+opponent's keyframes are uneven, so their lane stalls now and then as the design's does; unlike
+the design's random ticks, the stalls fall in the same places on every loop.
 
-The design also has three scroll effects that are transitions, not keyframes: sections fade
-and rise into place (0.7s opacity, 0.8s transform), the rating chart's line draws itself (2s)
-and the league bars grow one after another (1.2s, 70 ms apart). The site drives these from the
-scroll position with `animation-timeline: view()` in `site.css` and `ratings.astro`.
+The design also has three effects that are transitions, not keyframes, each played once as its
+section comes into view: sections fade and rise into place (0.7s opacity, 0.8s transform), the
+rating chart's line draws itself (2s) and the league bars grow one after another (1.2s, 70 ms
+apart). The site does the same: a small inline script in `layout.astro` adds `js` to the page
+and adds `in` to each `.reveal` once 15% of it is in view, and `site.css` and `ratings.astro`
+hold the transitions. Without script nothing is hidden. Scroll-driven animations
+(`animation-timeline: view()`) don't survive the CSS minifier, which folds them into the
+`animation` shorthand, so `apps/site/src/motion.test.ts` keeps them out.
 
 ## The app (app.html)
 
@@ -62,9 +69,14 @@ scroll position with `animation-timeline: view()` in `site.css` and `ratings.ast
 On the site, `prefers-reduced-motion: reduce` turns off every animation and transition through
 one rule in `site.css`. The hero duel's script doesn't start, so the phone stays on its first
 frame (12 to 10 with 52 seconds left), the race in step two shows 13 to 11, and the Recall card
-shows its first number instead of an empty card. Scroll effects don't run and everything is
+shows its first number instead of an empty card. The reveals don't run and everything is
 visible from the start.
 
 In the app, reduced motion follows the system setting unless the player overrides it in
 Settings (product.md 5.1). It removes slides, blurs, rushing lines and score flips, and duels
 keep their timing. Recall's flashes are the game, so `fl` keeps a plain on and off.
+
+One-shot animations play only on a change, never on a screen's first render: the score `flip`
+on a gain, the combo `hot` when the run grows past one, and `shake` on each wrong answer (not
+when the lock ends). `Motion`'s `still` and `useRise` in `motion.tsx` do this. Keypad presses
+ease over 100 ms and the answer box's colour over 150 ms, as `shared.css` has them.
