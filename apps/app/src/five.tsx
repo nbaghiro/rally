@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { DAILY_VERSION, fiveADay } from "@rally/rules/daily";
 
@@ -8,6 +8,7 @@ import { copy } from "./copy.ts";
 import { fiveFor, rememberFive, today } from "./daily.tsx";
 import { RunScreen, SoloSprint } from "./drill.tsx";
 import { clockText } from "./match.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, FONT, Num, Panel, Screen, SPACE, TYPE } from "./ui.tsx";
 
 /**

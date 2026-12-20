@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { Mode } from "@rally/contract/primitives";
 import type {
@@ -18,8 +18,10 @@ import { api } from "./api.ts";
 import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
 import { playerId, useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Avatar,
+    Banner,
     Button,
     COLOR,
     FONT,
@@ -32,9 +34,9 @@ import {
     Progress,
     RADIUS,
     Row,
+    SPACE,
     Screen,
     Skeleton,
-    SPACE,
     Stripes,
     TYPE,
     useYou,
@@ -122,6 +124,9 @@ export function Profile() {
             }
             testID="you-screen"
         >
+            {profile && failed ? (
+                <Banner text={copy.you.stale} tone="wash" testID="you-stale" />
+            ) : null}
             {profile ? (
                 <ProfileBody profile={profile} guest={guest} />
             ) : failed ? (
@@ -498,8 +503,8 @@ const styles = StyleSheet.create({
     barFrozen: { borderWidth: 1.5, borderColor: COLOR.white },
     barMissed: { backgroundColor: "rgba(255,255,255,0.12)", height: "40%" },
     axis: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
-    axisText: { fontFamily: FONT.sans500, fontSize: 10, color: "rgba(255,255,255,0.5)" },
-    axisDark: { fontFamily: FONT.sans500, fontSize: 10, color: COLOR.muted },
+    axisText: { fontFamily: FONT.mono400, fontSize: 10, color: "rgba(255,255,255,0.5)" },
+    axisDark: { fontFamily: FONT.mono400, fontSize: 10, color: COLOR.muted },
     ratings: { flexDirection: "row", gap: 8, marginHorizontal: 16, marginTop: 10 },
     tile: {
         flex: 1,
@@ -522,7 +527,8 @@ const styles = StyleSheet.create({
     overallWrap: { marginTop: 8 },
     overall: {
         marginHorizontal: 16,
-        height: 48,
+        minHeight: 48,
+        paddingVertical: SPACE.xs,
         borderRadius: RADIUS.card,
         backgroundColor: COLOR.wash,
         flexDirection: "row",

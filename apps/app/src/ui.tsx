@@ -1,7 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
@@ -9,7 +9,6 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
     TextInput,
     View,
     type DimensionValue,
@@ -20,7 +19,7 @@ import {
 } from "react-native";
 import Animated from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, Path, Pattern, Polygon, Rect } from "react-native-svg";
+import Svg, { Circle, Path, Polygon, Rect } from "react-native-svg";
 
 import { MARK } from "@rally/brand/mark";
 import type { SoundName } from "@rally/brand/sounds";
@@ -28,8 +27,10 @@ import { COLOR, FONT, PALETTES } from "@rally/brand/tokens";
 import { keyFromHardware, type Key } from "@rally/rules/keypad";
 
 import { copy } from "./copy.ts";
-import { Motion, useTransition } from "./motion.tsx";
+import { stripePeriod, stripePolygons, type Band } from "./stripes.ts";
+import { Motion, useRise, useTransition } from "./motion.tsx";
 import { currentPrefs, usePrefs } from "./prefs.ts";
+import { MAX_FONT_SCALE, Text } from "./text.tsx";
 
 /**
  * The Rally kit: tokens, type, the primitives every screen is built from, and haptics and sounds.
@@ -47,7 +48,10 @@ export const SPACE = { xxs: 2, xs: 4, sm: 8, md: 14, lg: 18, xl: 28, xxl: 40 } a
 
 export const RADIUS = { sharp: 3, key: 4, tile: 5, card: 6, panel: 8 } as const;
 
-/** Text styles from the design: Kanit italic for display and numbers, Manrope for the rest. */
+/**
+ * Text styles from the design: Kanit italic for display and numbers, Manrope for text and
+ * JetBrains Mono for small labels.
+ */
 export const TYPE = StyleSheet.create({
     hero: { fontFamily: FONT.display900, fontSize: 92, letterSpacing: -3.7, lineHeight: 96 },
     display: { fontFamily: FONT.display900, fontSize: 34, letterSpacing: -0.6, lineHeight: 40 },
@@ -58,16 +62,18 @@ export const TYPE = StyleSheet.create({
     bodyStrong: { fontFamily: FONT.sans700, fontSize: 15, lineHeight: 22 },
     small: { fontFamily: FONT.sans600, fontSize: 13, lineHeight: 18 },
     caption: { fontFamily: FONT.sans500, fontSize: 11.5, lineHeight: 16 },
-    /** The design's small mono labels, in Manrope until a mono face is embedded. */
+    /** The design's small mono labels (`.lbl`). */
     label: {
-        fontFamily: FONT.sans700,
+        fontFamily: FONT.mono400,
         fontSize: 10.5,
-        letterSpacing: 0.75,
+        letterSpacing: 0.735,
         textTransform: "uppercase",
     },
 });
 
 export type Side = "you" | "them";
+
+const WEB = Platform.OS === "web";
 
 /** Your colours in the chosen palette: orange by default, blue as the alternative. */
 export function useYou() {
@@ -161,8 +167,6 @@ export const feedback = {
 
 // Stripes and the hatch
 
-type Band = { color: string; width: number };
-
 /** The opponent: 7 of ink and 3 of lighter ink at -62 degrees (shared.css `--hatch`). */
 export const HATCH: readonly Band[] = [
     { color: COLOR.hatchA, width: 7 },
@@ -187,16 +191,32 @@ export const PACE: readonly Band[] = [
     { color: COLOR.wash2, width: 2 },
 ];
 
-/** How far stripes at an angle repeat along a horizontal line, so a drift can loop seamlessly. */
-export function stripePeriod(bands: readonly Band[], angle = -62): number {
-    const period = bands.reduce((sum, band) => sum + band.width, 0);
-    const sin = Math.abs(Math.sin((angle * Math.PI) / 180));
-    return sin < 0.01 ? period : period / sin;
+function StripeArt({ bands, angle }: { bands: readonly Band[]; angle: number }) {
+    const [size, setSize] = useState({ width: 0, height: 0 });
+    const polygons = stripePolygons(bands, angle, size.width, size.height);
+    return (
+        <View
+            style={StyleSheet.absoluteFill}
+            onLayout={(event) => {
+                const { width, height } = event.nativeEvent.layout;
+                if (width !== size.width || height !== size.height) setSize({ width, height });
+            }}
+        >
+            {polygons.length > 0 ? (
+                <Svg width={size.width} height={size.height}>
+                    {polygons.map((polygon, i) => (
+                        <Polygon key={i} points={polygon.points} fill={polygon.color} />
+                    ))}
+                </Svg>
+            ) : null}
+        </View>
+    );
 }
 
 /**
- * Stripes filling their parent, drawn as an SVG pattern. `angle` is the CSS gradient angle from
- * the design. `drift` moves them sideways forever, as the searching plate and lobby card do.
+ * Stripes filling their parent, drawn as explicit SVG polygons (a rotated pattern tile renders as
+ * a sawtooth on iOS). `angle` is the CSS gradient angle from the design. `drift` moves them
+ * sideways forever, as the searching plate and lobby card do.
  */
 export function Stripes({
     bands = HATCH,
@@ -209,39 +229,10 @@ export function Stripes({
     drift?: "stripemove" | "sw";
     style?: StyleProp<ViewStyle>;
 }) {
-    const id = `s${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-    const period = bands.reduce((sum, band) => sum + band.width, 0);
     const step = stripePeriod(bands, angle);
     const loops = drift === "sw" ? Math.max(1, Math.round(120 / step)) : 2;
     const travel = drift ? step * loops : 0;
-    const starts = bands.map((_, i) =>
-        bands.slice(0, i).reduce((sum, band) => sum + band.width, 0),
-    );
-    const svg = (
-        <Svg width="100%" height="100%">
-            <Defs>
-                <Pattern
-                    id={id}
-                    patternUnits="userSpaceOnUse"
-                    width={period}
-                    height={period}
-                    patternTransform={`rotate(${angle + 90})`}
-                >
-                    {bands.map((band, i) => (
-                        <Rect
-                            key={i}
-                            x={starts[i]}
-                            y={0}
-                            width={band.width}
-                            height={period}
-                            fill={band.color}
-                        />
-                    ))}
-                </Pattern>
-            </Defs>
-            <Rect width="100%" height="100%" fill={`url(#${id})`} />
-        </Svg>
-    );
+    const art = <StripeArt bands={bands} angle={angle} />;
     return (
         <View style={[StyleSheet.absoluteFill, styles.clip, style]} pointerEvents="none">
             {drift ? (
@@ -254,10 +245,10 @@ export function Stripes({
                         drift === "sw" ? { left: -travel, right: 0 } : { left: 0, right: -travel },
                     ]}
                 >
-                    {svg}
+                    {art}
                 </Motion>
             ) : (
-                svg
+                art
             )}
         </View>
     );
@@ -560,6 +551,7 @@ export function Button({
     testID?: string;
     accessibilityHint?: string;
 }) {
+    const you = useYou();
     const off = disabled || busy;
     const ink = kind === "primary" || kind === "ink" ? COLOR.white : COLOR.ink;
     return (
@@ -576,6 +568,7 @@ export function Button({
                 styles.button,
                 styles[`button_${size}`],
                 styles[kind],
+                kind === "primary" ? { backgroundColor: you.you, shadowColor: you.you } : null,
                 pressed && kind !== "quiet" ? styles.pressed : null,
                 off && !busy ? styles.off : null,
             ]}
@@ -615,23 +608,28 @@ export function Field({
     problem?: string | null;
     large?: boolean;
 }) {
+    const you = useYou();
     return (
         <View style={styles.fieldWrap}>
             <Text style={[TYPE.label, styles.fieldLabel]}>{label}</Text>
             <TextInput
                 accessibilityLabel={label}
                 placeholderTextColor={COLOR.muted}
-                selectionColor={COLOR.signal}
-                cursorColor={COLOR.signal}
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                selectionColor={you.you}
+                cursorColor={you.you}
                 {...input}
                 style={[
                     styles.input,
                     large && styles.inputLarge,
-                    problem ? styles.inputWrong : null,
+                    problem ? { borderColor: you.youDeep } : null,
                 ]}
             />
             {problem ? (
-                <Text style={styles.fieldProblem} accessibilityLiveRegion="polite">
+                <Text
+                    style={[styles.fieldProblem, { color: you.youDeep }]}
+                    accessibilityLiveRegion="polite"
+                >
                     {problem}
                 </Text>
             ) : help ? (
@@ -643,12 +641,16 @@ export function Field({
 
 /** A message above a form or list: what happened and what to do next. */
 export function Notice({ text, tone = "problem" }: { text: string; tone?: "problem" | "info" }) {
+    const you = useYou();
     return (
         <Text
             accessibilityLiveRegion="polite"
             accessibilityRole="alert"
             testID="notice"
-            style={[styles.notice, tone === "info" ? styles.noticeInfo : styles.noticeProblem]}
+            style={[
+                styles.notice,
+                tone === "info" ? styles.noticeInfo : { backgroundColor: you.youTint },
+            ]}
         >
             {text}
         </Text>
@@ -766,20 +768,13 @@ export function Screen({
     const top = (
         <>
             {back ? (
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={copy.kit.back}
+                <BackButton
+                    label={copy.kit.back}
                     onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-                    style={styles.backButton}
-                    hitSlop={10}
-                    testID="back"
-                >
-                    <Icon name="back" size={20} color={COLOR.ink} />
-                    <Text style={styles.backText}>{copy.kit.back}</Text>
-                </Pressable>
+                />
             ) : null}
             {title || header || right ? (
-                <View style={styles.titleRow}>
+                <View style={[styles.titleRow, WEB && styles.titleRowWeb]}>
                     {header ?? (
                         <Text
                             style={[TYPE.title, styles.titleText]}
@@ -799,24 +794,51 @@ export function Screen({
         </>
     );
     const body = <View style={[styles.screenBody, padded && styles.padded]}>{children}</View>;
+    // The web player keeps each screen to a phone-width column, as the design draws it.
+    const column = WEB ? styles.column : null;
     return (
         <SafeAreaView style={styles.screen} edges={["top", "left", "right"]} testID={testID}>
             {scroll ? (
                 <ScrollView
-                    contentContainerStyle={styles.scrollContent}
+                    contentContainerStyle={[styles.scrollContent, column]}
                     keyboardShouldPersistTaps="handled"
                 >
                     {top}
                     {body}
                 </ScrollView>
             ) : (
-                <View style={styles.screen}>
+                <View style={[styles.screen, column]}>
                     {top}
                     {body}
                 </View>
             )}
             {footer}
         </SafeAreaView>
+    );
+}
+
+/** The chevron and label at the top left of every screen but the duel. */
+function BackButton({
+    label,
+    onPress,
+    style,
+}: {
+    label: string;
+    onPress: () => void;
+    style?: StyleProp<ViewStyle>;
+}) {
+    return (
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={onPress}
+            style={[styles.backButton, style]}
+            hitSlop={10}
+            testID="back"
+        >
+            <Icon name="back" size={20} color={COLOR.ink} />
+            <Text style={styles.backText}>{label}</Text>
+        </Pressable>
     );
 }
 
@@ -847,11 +869,9 @@ export function Page({
                     keyboardShouldPersistTaps="handled"
                 >
                     {back && backLabel ? (
-                        <View style={styles.pageBack}>
-                            <Button kind="quiet" label={backLabel} onPress={back} testID="back" />
-                        </View>
+                        <BackButton label={backLabel} onPress={back} style={styles.pageBack} />
                     ) : null}
-                    <Text style={TYPE.display} accessibilityRole="header">
+                    <Text style={TYPE.title} accessibilityRole="header">
                         {title}
                     </Text>
                     {line ? <Text style={styles.pageLine}>{line}</Text> : null}
@@ -1300,6 +1320,8 @@ export function Scoreboard({
     testID?: string;
 }) {
     const palette = useYou();
+    const youRose = useRise(mine.score);
+    const themRose = useRise(them.score);
     const [width, setWidth] = useState(0);
     const height = 92;
     const split = width / 2 + 10;
@@ -1331,7 +1353,7 @@ export function Scoreboard({
                     <Text style={styles.bugName}>{mine.name}</Text>
                     {mine.rating ? <Text style={styles.bugRating}>{mine.rating}</Text> : null}
                 </View>
-                <Motion name="flip" replay={mine.score}>
+                <Motion name="flip" replay={mine.score} still={!youRose}>
                     <Text style={styles.bugScore} testID="score-you">
                         {mine.score}
                     </Text>
@@ -1347,7 +1369,7 @@ export function Scoreboard({
                     </View>
                     {them.rating ? <Text style={styles.bugRating}>{them.rating}</Text> : null}
                 </View>
-                <Motion name="flip" replay={them.score}>
+                <Motion name="flip" replay={them.score} still={!themRose}>
                     <Text style={styles.bugScore} testID="score-them">
                         {them.score}
                     </Text>
@@ -1476,10 +1498,12 @@ export function Progress({
 export function ComboPill({ count, label }: { count: number; label: string }) {
     const you = useYou();
     const active = count > 1;
+    const rose = useRise(count);
     return (
         <Motion
             name="hot"
-            replay={active ? count : undefined}
+            replay={count}
+            still={!(active && rose)}
             style={[styles.combo, active ? styles.comboOn : styles.comboOff]}
         >
             <View style={styles.comboInner}>
@@ -1514,14 +1538,17 @@ export function AnswerField({
     const you = useYou();
     const background = state === "correct" ? you.you : state === "wrong" ? COLOR.ink : COLOR.white;
     const color = state === "typing" ? COLOR.ink : COLOR.white;
+    const fade = useTransition("backgroundColor", 150);
     return (
-        <Motion name="shake" replay={state === "wrong" ? `w${wrongCount}` : "typing"}>
-            <View
+        <Motion name="shake" replay={wrongCount} still={state !== "wrong" || wrongCount === 0}>
+            <Animated.View
                 style={[
                     styles.answer,
                     large && styles.answerLarge,
                     { backgroundColor: background },
-                    state === "typing" ? styles.answerRing : null,
+                    styles.answerRing,
+                    { borderColor: state === "typing" ? COLOR.ink : background },
+                    fade,
                 ]}
                 accessibilityLiveRegion="polite"
                 accessibilityLabel={value ? copy.kit.answer(value) : copy.kit.answerEmpty}
@@ -1533,7 +1560,7 @@ export function AnswerField({
                 {caret && state === "typing" ? (
                     <Motion name="blink" style={[styles.caret, { backgroundColor: you.you }]} />
                 ) : null}
-            </View>
+            </Animated.View>
         </Motion>
     );
 }
@@ -1651,6 +1678,8 @@ export function Keypad({
     );
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 function KeypadKey({
     value,
     large,
@@ -1669,12 +1698,13 @@ function KeypadKey({
     onPressOut: () => void;
 }) {
     const you = useYou();
+    const ease = useTransition(["backgroundColor", "borderColor", "transform"], 100);
     const fn = value === "minus" || value === "backspace";
     if (hidden) return <View style={[styles.key, large && styles.keyLarge, styles.keyFn]} />;
     const label =
         value === "minus" ? copy.kit.minus : value === "backspace" ? copy.kit.backspace : value;
     return (
-        <Pressable
+        <AnimatedPressable
             accessibilityRole="keyboardkey"
             accessibilityLabel={label}
             onPressIn={onPressIn}
@@ -1684,8 +1714,9 @@ function KeypadKey({
                 styles.key,
                 large && styles.keyLarge,
                 fn ? styles.keyFn : styles.keyDigit,
-                pressed && [styles.keyPressed, { backgroundColor: you.you }],
+                pressed && [styles.keyPressed, { backgroundColor: you.you, borderColor: you.you }],
                 dim && styles.keyDim,
+                ease,
             ]}
         >
             {fn || pressed ? null : <View style={styles.keyEdge} />}
@@ -1703,7 +1734,7 @@ function KeypadKey({
                     {value === "minus" ? "−" : value}
                 </Text>
             )}
-        </Pressable>
+        </AnimatedPressable>
     );
 }
 
@@ -1724,8 +1755,6 @@ const styles = StyleSheet.create({
     button_md: { minHeight: 52 },
     button_sm: { minHeight: 36, paddingHorizontal: SPACE.md, borderRadius: RADIUS.key },
     primary: {
-        backgroundColor: COLOR.signal,
-        shadowColor: COLOR.signal,
         shadowOpacity: 0.5,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 10 },
@@ -1761,13 +1790,11 @@ const styles = StyleSheet.create({
         letterSpacing: 10,
         textAlign: "center",
     },
-    inputWrong: { borderColor: COLOR.signalDeep },
     fieldHelp: { fontFamily: FONT.sans500, fontSize: 13, lineHeight: 19, color: COLOR.muted },
     fieldProblem: {
         fontFamily: FONT.sans700,
         fontSize: 13,
         lineHeight: 19,
-        color: COLOR.signalDeep,
     },
     notice: {
         borderRadius: RADIUS.card,
@@ -1775,10 +1802,10 @@ const styles = StyleSheet.create({
         fontFamily: FONT.sans600,
         fontSize: 14,
         lineHeight: 20,
+        color: COLOR.ink,
         overflow: "hidden",
     },
-    noticeProblem: { backgroundColor: COLOR.signalTint, color: COLOR.ink },
-    noticeInfo: { backgroundColor: COLOR.wash, color: COLOR.ink },
+    noticeInfo: { backgroundColor: COLOR.wash },
 
     segmented: { flexDirection: "row", gap: SPACE.sm },
     segment: {
@@ -1797,6 +1824,8 @@ const styles = StyleSheet.create({
 
     screen: { flex: 1, backgroundColor: COLOR.white },
     scrollContent: { paddingBottom: 110 },
+    column: { width: "100%", maxWidth: 440, alignSelf: "center" },
+    titleRowWeb: { paddingTop: SPACE.lg },
     screenBody: { gap: 0 },
     padded: { paddingHorizontal: 16, gap: SPACE.md },
     titleRow: {
@@ -1829,7 +1858,7 @@ const styles = StyleSheet.create({
         width: "100%",
         alignSelf: "center",
     },
-    pageBack: { alignSelf: "flex-start", marginLeft: -SPACE.lg, marginBottom: SPACE.sm },
+    pageBack: { marginLeft: -SPACE.xl, marginBottom: SPACE.xs },
     pageLine: { fontFamily: FONT.sans500, fontSize: 16, lineHeight: 24, color: COLOR.ink2 },
     pageBody: { marginTop: SPACE.lg, gap: SPACE.lg },
 
@@ -1852,7 +1881,13 @@ const styles = StyleSheet.create({
     rowText: { flex: 1, gap: 2 },
     rowLabel: { fontFamily: FONT.sans600, fontSize: 15, color: COLOR.ink },
     rowDetail: { fontFamily: FONT.sans500, fontSize: 12.5, lineHeight: 17, color: COLOR.muted },
-    rowValue: { fontFamily: FONT.sans600, fontSize: 14, color: COLOR.muted },
+    rowValue: {
+        fontFamily: FONT.sans600,
+        fontSize: 14,
+        color: COLOR.muted,
+        flexShrink: 1,
+        textAlign: "right",
+    },
 
     banner: {
         minHeight: 36,
@@ -1922,13 +1957,14 @@ const styles = StyleSheet.create({
     plateSmall: { fontFamily: FONT.sans600, fontSize: 12, opacity: 0.85 },
     plateName: { fontFamily: FONT.display900, fontSize: 34, letterSpacing: -1.36, lineHeight: 38 },
     plateDetail: {
-        fontFamily: FONT.sans600,
+        fontFamily: FONT.mono500,
         fontSize: 12,
         opacity: 0.8,
         fontVariant: ["tabular-nums"],
     },
 
     bug: {
+        marginTop: 14,
         marginHorizontal: 14,
         height: 92,
         borderRadius: RADIUS.key,
@@ -1948,7 +1984,7 @@ const styles = StyleSheet.create({
     bugThemTop: { flexDirection: "row", alignItems: "center", gap: 5 },
     bugName: { fontFamily: FONT.sans600, fontSize: 12, lineHeight: 16, color: COLOR.white },
     bugRating: {
-        fontFamily: FONT.sans500,
+        fontFamily: FONT.mono400,
         fontSize: 10.5,
         color: COLOR.white,
         opacity: 0.75,
@@ -2020,14 +2056,12 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
+        transform: [{ translateY: 0 }, { skewX: "0deg" }],
     },
     keyLarge: { height: 76 },
     keyDigit: { backgroundColor: COLOR.white, borderWidth: 1.5, borderColor: COLOR.line },
     keyFn: { backgroundColor: "transparent" },
-    keyPressed: {
-        borderWidth: 0,
-        transform: [{ translateY: 2 }, { skewX: "-6deg" }, { scale: 0.98 }],
-    },
+    keyPressed: { transform: [{ translateY: 2 }, { skewX: "-6deg" }] },
     keyDim: { opacity: 0.35 },
     keyEdge: {
         position: "absolute",

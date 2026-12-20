@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { PlayerCard } from "@rally/contract/primitives";
 
 import { api } from "./api.ts";
 import { copy } from "./copy.ts";
 import { longDate } from "./pro-card.tsx";
+import { Text } from "./text.tsx";
 import { Avatar, Button, COLOR, Notice, Row, Screen, Skeleton, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.blocked;

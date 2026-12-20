@@ -28,10 +28,5 @@ pnpm app               # Metro on 9503
 
 `pnpm check` runs formatting, lint, type checks, unit tests and the ports and env checks.
 
-To view the design pages, serve the scratchpad:
-
-```sh
-cd .scratchpad && python3 -m http.server 9482 --bind 127.0.0.1
-```
-
-Then open http://127.0.0.1:9482/rally/.
+To view the design pages, serve the scratchpad with `pnpm design` and open
+http://127.0.0.1:9516/rally/.

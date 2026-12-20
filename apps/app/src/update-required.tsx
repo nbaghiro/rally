@@ -1,7 +1,8 @@
 import * as Application from "expo-application";
-import { Linking, Platform, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, StyleSheet, View } from "react-native";
 
 import { copy } from "./copy.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Mark, SPACE, TYPE } from "./ui.tsx";
 
 /**

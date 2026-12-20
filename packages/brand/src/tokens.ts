@@ -49,6 +49,8 @@ export const FONT = {
     sans600: "Manrope-SemiBold",
     sans700: "Manrope-Bold",
     sans800: "Manrope-ExtraBold",
+    mono400: "JetBrainsMono-Regular",
+    mono500: "JetBrainsMono-Medium",
 } as const;
 
 export type FontName = (typeof FONT)[keyof typeof FONT];

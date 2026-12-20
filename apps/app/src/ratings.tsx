@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { ModeStats } from "@rally/contract/profile";
 import { DEMOTION_MARGIN, DIVISION_FLOORS, DIVISIONS } from "@rally/rules/divisions";
@@ -10,6 +10,7 @@ import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
 import { ratingText, useMyProfile } from "./profile.tsx";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,

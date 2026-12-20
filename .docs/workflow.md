@@ -76,7 +76,7 @@ Workflow({ scriptPath: "/Users/naib/Documents/code/duels-tmp/.claude/workflows/b
 It uses the shared simulator "Shared iPhone 17 Pro", the existing `Linework_Pixel` emulator and
 ports 9500 to 9519 (tests on 19500 to 19519). It waits for any other Maestro run, and it leaves
 other projects' ports, containers and apps alone. The design pages are read from the
-scratchpad server on 9482.
+scratchpad server that `pnpm design` starts on 9516.
 
 ## Size and cost
 

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { COLOR, FONT } from "@rally/brand/tokens";
 
@@ -9,6 +9,7 @@ import { copy } from "./copy.ts";
 import { goHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { offered, signInWith, type Provider } from "./social.ts";
+import { Text } from "./text.tsx";
 import { Button, Notice, Page } from "./ui.tsx";
 
 /** Product.md 1.4: Apple (iPhone and the web), Google, and email with a code and a link. */

@@ -2,7 +2,7 @@ import * as Clipboard from "expo-clipboard";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useNetworkState } from "expo-network";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, Share, StyleSheet, View } from "react-native";
 
 import type { Daily as DailyData, DailyResult, DailyStep } from "@rally/contract/daily";
 import { addDays, localDate } from "@rally/rules/calendar";
@@ -15,6 +15,7 @@ import { boardFromPath, clockText } from "./match.ts";
 import { Motion } from "./motion.tsx";
 import { ProCard } from "./pro-card.tsx";
 import { deviceTimezone } from "./session.ts";
+import { FixedType, Text } from "./text.tsx";
 import {
     Avatar,
     Banner,
@@ -484,144 +485,146 @@ export function PuzzleBoard({
     };
 
     return (
-        <View testID={testID}>
-            <Panel tone="hatch" style={styles.target}>
-                {clock ? (
-                    <Text
-                        style={styles.clock}
-                        accessibilityLabel={copy.daily.clockLabel(clock)}
-                        testID="puzzle-clock"
-                    >
-                        {clock}
+        <FixedType value>
+            <View testID={testID}>
+                <Panel tone="hatch" style={styles.target}>
+                    {clock ? (
+                        <Text
+                            style={styles.clock}
+                            accessibilityLabel={copy.daily.clockLabel(clock)}
+                            testID="puzzle-clock"
+                        >
+                            {clock}
+                        </Text>
+                    ) : null}
+                    <Text style={styles.targetSmall}>{copy.daily.reachExactly}</Text>
+                    <Num size={104} color={COLOR.white} testID="puzzle-target">
+                        {target}
+                    </Num>
+                    <Text style={styles.now} accessibilityLiveRegion="polite">
+                        {status}
                     </Text>
-                ) : null}
-                <Text style={styles.targetSmall}>{copy.daily.reachExactly}</Text>
-                <Num size={104} color={COLOR.white} testID="puzzle-target">
-                    {target}
-                </Num>
-                <Text style={styles.now} accessibilityLiveRegion="polite">
-                    {status}
-                </Text>
-            </Panel>
-            <View style={styles.steps}>
-                {board.steps.map((step, i) => (
-                    <View key={i} style={styles.step}>
-                        <Text style={styles.stepKey}>{i + 1}</Text>
-                        <Text style={styles.stepText}>
-                            {`${board.tiles[step.a]} ${DISPLAY[step.op]} ${board.tiles[step.b]}`}
-                        </Text>
-                        <Text style={[styles.stepText, styles.stepEq, { color: you.you }]}>
-                            {`= ${step.value}`}
-                        </Text>
-                    </View>
-                ))}
-                {firstValue !== null && live ? (
-                    <View style={[styles.step, styles.stepCurrent, { borderColor: you.you }]}>
-                        <Text style={styles.stepKey}>{board.steps.length + 1}</Text>
-                        <Text style={styles.stepText}>
-                            {op ? `${firstValue} ${DISPLAY[op]}` : `${firstValue}`}
-                        </Text>
-                        <Motion
-                            name="blink"
-                            style={[styles.stepCaret, { backgroundColor: you.you }]}
-                        />
-                    </View>
-                ) : null}
-            </View>
-            <View style={styles.tiles}>
-                {board.tiles.map((value, index) => {
-                    const made = index >= tiles.length;
-                    const used = board.used[index] === true;
-                    if (used && made) return null;
-                    const selected = index === first;
-                    const offered =
-                        first !== null &&
-                        op !== null &&
-                        index !== first &&
-                        !used &&
-                        stepValue(board.tiles[first] as number, op, value) !== null;
-                    const dim =
-                        first !== null && op !== null && index !== first && !offered && !used;
-                    return (
-                        <Pressable
-                            key={index}
-                            accessibilityRole="button"
-                            accessibilityLabel={copy.reach.tileLabel(value, made, used)}
-                            accessibilityState={{ disabled: used || !live, selected }}
-                            onPress={() => pickTile(index)}
-                            style={[
-                                styles.tile,
-                                used && styles.tileUsed,
-                                made && !used && { backgroundColor: you.you },
-                                selected && styles.tileSelected,
-                                dim && styles.dim,
-                            ]}
-                            testID={`puzzle-tile-${index}`}
-                        >
-                            {made && !used ? (
-                                <Text style={styles.madeTag}>{copy.reach.made}</Text>
-                            ) : null}
-                            <Text
+                </Panel>
+                <View style={styles.steps}>
+                    {board.steps.map((step, i) => (
+                        <View key={i} style={styles.step}>
+                            <Text style={styles.stepKey}>{i + 1}</Text>
+                            <Text style={styles.stepText}>
+                                {`${board.tiles[step.a]} ${DISPLAY[step.op]} ${board.tiles[step.b]}`}
+                            </Text>
+                            <Text style={[styles.stepText, styles.stepEq, { color: you.you }]}>
+                                {`= ${step.value}`}
+                            </Text>
+                        </View>
+                    ))}
+                    {firstValue !== null && live ? (
+                        <View style={[styles.step, styles.stepCurrent, { borderColor: you.you }]}>
+                            <Text style={styles.stepKey}>{board.steps.length + 1}</Text>
+                            <Text style={styles.stepText}>
+                                {op ? `${firstValue} ${DISPLAY[op]}` : `${firstValue}`}
+                            </Text>
+                            <Motion
+                                name="blink"
+                                style={[styles.stepCaret, { backgroundColor: you.you }]}
+                            />
+                        </View>
+                    ) : null}
+                </View>
+                <View style={styles.tiles}>
+                    {board.tiles.map((value, index) => {
+                        const made = index >= tiles.length;
+                        const used = board.used[index] === true;
+                        if (used && made) return null;
+                        const selected = index === first;
+                        const offered =
+                            first !== null &&
+                            op !== null &&
+                            index !== first &&
+                            !used &&
+                            stepValue(board.tiles[first] as number, op, value) !== null;
+                        const dim =
+                            first !== null && op !== null && index !== first && !offered && !used;
+                        return (
+                            <Pressable
+                                key={index}
+                                accessibilityRole="button"
+                                accessibilityLabel={copy.reach.tileLabel(value, made, used)}
+                                accessibilityState={{ disabled: used || !live, selected }}
+                                onPress={() => pickTile(index)}
                                 style={[
-                                    styles.tileText,
-                                    used && styles.tileTextUsed,
-                                    ((made && !used) || selected) && { color: COLOR.white },
+                                    styles.tile,
+                                    used && styles.tileUsed,
+                                    made && !used && { backgroundColor: you.you },
+                                    selected && styles.tileSelected,
+                                    dim && styles.dim,
                                 ]}
+                                testID={`puzzle-tile-${index}`}
                             >
-                                {value}
-                            </Text>
-                        </Pressable>
-                    );
-                })}
-            </View>
-            <View style={styles.ops}>
-                {REACH_OPS.map((o) => {
-                    const on = op === o;
-                    const usable =
-                        live &&
-                        firstValue !== null &&
-                        board.tiles.some(
-                            (t, i) =>
-                                i !== first &&
-                                !board.used[i] &&
-                                stepValue(firstValue, o, t) !== null,
+                                {made && !used ? (
+                                    <Text style={styles.madeTag}>{copy.reach.made}</Text>
+                                ) : null}
+                                <Text
+                                    style={[
+                                        styles.tileText,
+                                        used && styles.tileTextUsed,
+                                        ((made && !used) || selected) && { color: COLOR.white },
+                                    ]}
+                                >
+                                    {value}
+                                </Text>
+                            </Pressable>
                         );
-                    return (
-                        <Pressable
-                            key={o}
-                            accessibilityRole="button"
-                            accessibilityLabel={copy.reach.opLabel[o]}
-                            accessibilityState={{ selected: on, disabled: !usable }}
-                            onPress={() => {
-                                if (!usable) return;
-                                feedback.tap();
-                                setOp(on ? null : o);
-                            }}
-                            style={[
-                                styles.op,
-                                on && styles.opOn,
-                                !usable && firstValue !== null && styles.dim,
-                            ]}
-                            testID={`puzzle-op-${o}`}
-                        >
-                            <Text style={[styles.opText, on && { color: COLOR.white }]}>
-                                {DISPLAY[o]}
-                            </Text>
-                        </Pressable>
-                    );
-                })}
-                <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={copy.reach.undo}
-                    accessibilityState={{ disabled: !live || path.length === 0 }}
-                    onPress={undo}
-                    style={[styles.op, styles.opWide]}
-                    testID="puzzle-undo"
-                >
-                    <Text style={styles.opSmall}>{copy.reach.undo}</Text>
-                </Pressable>
+                    })}
+                </View>
+                <View style={styles.ops}>
+                    {REACH_OPS.map((o) => {
+                        const on = op === o;
+                        const usable =
+                            live &&
+                            firstValue !== null &&
+                            board.tiles.some(
+                                (t, i) =>
+                                    i !== first &&
+                                    !board.used[i] &&
+                                    stepValue(firstValue, o, t) !== null,
+                            );
+                        return (
+                            <Pressable
+                                key={o}
+                                accessibilityRole="button"
+                                accessibilityLabel={copy.reach.opLabel[o]}
+                                accessibilityState={{ selected: on, disabled: !usable }}
+                                onPress={() => {
+                                    if (!usable) return;
+                                    feedback.tap();
+                                    setOp(on ? null : o);
+                                }}
+                                style={[
+                                    styles.op,
+                                    on && styles.opOn,
+                                    !usable && firstValue !== null && styles.dim,
+                                ]}
+                                testID={`puzzle-op-${o}`}
+                            >
+                                <Text style={[styles.opText, on && { color: COLOR.white }]}>
+                                    {DISPLAY[o]}
+                                </Text>
+                            </Pressable>
+                        );
+                    })}
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={copy.reach.undo}
+                        accessibilityState={{ disabled: !live || path.length === 0 }}
+                        onPress={undo}
+                        style={[styles.op, styles.opWide]}
+                        testID="puzzle-undo"
+                    >
+                        <Text style={styles.opSmall}>{copy.reach.undo}</Text>
+                    </Pressable>
+                </View>
             </View>
-        </View>
+        </FixedType>
     );
 }
 
@@ -815,7 +818,7 @@ const styles = StyleSheet.create({
         position: "absolute",
         left: 16,
         bottom: 12,
-        fontFamily: FONT.sans500,
+        fontFamily: FONT.mono400,
         fontSize: 11,
         color: COLOR.white,
         opacity: 0.8,
@@ -831,7 +834,7 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     stepCurrent: { backgroundColor: COLOR.white, borderWidth: 2 },
-    stepKey: { fontFamily: FONT.sans500, fontSize: 10.5, color: COLOR.muted, width: 16 },
+    stepKey: { fontFamily: FONT.mono400, fontSize: 10.5, color: COLOR.muted, width: 16 },
     stepText: { fontFamily: FONT.display800, fontSize: 19, color: COLOR.ink },
     stepEq: { marginLeft: "auto" },
     stepCaret: { width: 3, height: 22, marginLeft: 6, transform: [{ skewX: "-12deg" }] },
@@ -853,7 +856,7 @@ const styles = StyleSheet.create({
         position: "absolute",
         top: 5,
         right: 8,
-        fontFamily: FONT.sans500,
+        fontFamily: FONT.mono400,
         fontSize: 9,
         color: COLOR.white,
         opacity: 0.8,

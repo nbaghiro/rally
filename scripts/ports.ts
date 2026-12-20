@@ -20,6 +20,7 @@ export const PORTS = {
     bots: 9511,
     spike: 9512,
     spikeInspector: 9513,
+    design: 9516,
     deviceRelay: 9515,
 } as const;
 
@@ -48,6 +49,7 @@ export const EXPECTED: [file: string, needle: string][] = [
     ["packages/db/package.json", `--port ${PORTS.studio}`],
     ["apps/fakes/src/server.ts", `FAKES_PORT = ${PORTS.fakes}`],
     ["scripts/bots.ts", `BOTS_PORT = ${PORTS.bots}`],
+    ["package.json", `http.server ${PORTS.design} --bind 127.0.0.1`],
     ["scripts/device-relay.ts", `RELAY_PORT = ${PORTS.deviceRelay}`],
     ["apps/spike/wrangler.jsonc", `"port": ${PORTS.spike}`],
     ["apps/spike/wrangler.jsonc", `"inspector_port": ${PORTS.spikeInspector}`],

@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import type { Settings } from "@rally/contract/account";
 
@@ -14,6 +14,7 @@ import {
     type PushPermission,
 } from "./push.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     Label,

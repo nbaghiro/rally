@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import type { ProView } from "@rally/contract/purchases";
 
@@ -11,6 +11,7 @@ import { Motion } from "./motion.tsx";
 import { longDate, ProBanner, storeName } from "./pro-card.tsx";
 import { fetchPro, purchases, type Offer, type Plan } from "./purchase.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,

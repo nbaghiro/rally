@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { WRONG_LOCK_MS, pressKey, type Key } from "@rally/rules/keypad";
 import { questionText } from "@rally/rules/sprint";
@@ -9,6 +9,7 @@ import type { MatchSession } from "./duel.tsx";
 import { secondsText, sprintTarget, type MatchView } from "./match.ts";
 import { Motion } from "./motion.tsx";
 import { usePrefs } from "./prefs.ts";
+import { Text } from "./text.tsx";
 import { AnswerField, COLOR, ComboPill, FONT, Keypad, Lanes, SPACE, feedback } from "./ui.tsx";
 
 /**
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
         paddingTop: SPACE.md,
         minHeight: 44,
     },
-    last: { fontFamily: FONT.sans500, fontSize: 11, color: COLOR.muted },
+    last: { fontFamily: FONT.mono400, fontSize: 11, color: COLOR.muted },
     question: { flex: 1, alignItems: "center", justifyContent: "center", overflow: "hidden" },
     expr: {
         fontFamily: FONT.display800,

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { Leaderboard } from "@rally/contract/leaderboard";
 import type { Mode } from "@rally/contract/primitives";
@@ -11,6 +11,7 @@ import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
 import { usePrefs } from "./prefs.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,

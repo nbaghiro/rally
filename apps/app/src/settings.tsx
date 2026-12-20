@@ -1,10 +1,11 @@
 import { useRouter, type Href } from "expo-router";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 
 import { copy } from "./copy.ts";
 import { SITE } from "./deep-link.ts";
 import { appVersion } from "./device.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Label, Panel, Row, Screen, SPACE, TYPE } from "./ui.tsx";
 
 type Item = { label: string; href: Href; id: string; detail?: string };

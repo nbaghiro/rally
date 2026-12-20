@@ -29,6 +29,19 @@ const tokens = [
     `--hatch-b: ${COLOR.hatchB}`,
 ].join("; ");
 const year = new Date().getFullYear();
+// Plays each .reveal once as it enters view. It runs before the body paints, so pages without
+// script stay fully visible and pages with it never flash.
+const REVEAL = `document.documentElement.classList.add("js");
+addEventListener("DOMContentLoaded", () => {
+    const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+        }
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+});`;
 ---
 
 <!doctype html>
@@ -71,6 +84,7 @@ const year = new Date().getFullYear();
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <style set:html={`:root { ${tokens} }`}></style>
+        <script is:inline set:html={REVEAL} />
     </head>
     <body>
         <a class="skip" href="#main">

@@ -6,6 +6,8 @@ import { PlayerCard } from "./primitives.ts";
 /** `GET /v1/league`: this week's group, computed from XP and cached 30 seconds. */
 export const LeagueRow = z.object({
     player: PlayerCard,
+    /** Their Sprint rating as shown, from the ratings cache. */
+    rating: z.number().int(),
     place: z.number().int().positive(),
     points: z.number().int().nonnegative(),
     move: z.union([z.literal(1), z.literal(0), z.literal(-1)]),

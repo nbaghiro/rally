@@ -1,6 +1,6 @@
 import { useRouter, type Href } from "expo-router";
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { addDays } from "@rally/rules/calendar";
 
@@ -9,6 +9,7 @@ import { copy } from "./copy.ts";
 import { today } from "./daily.tsx";
 import { ProCard } from "./pro-card.tsx";
 import { usePro } from "./purchase.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Notice, RADIUS, Row, Screen, Skeleton, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.dailyArchive;

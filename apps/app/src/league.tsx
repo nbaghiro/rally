@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
 
 import type { League as LeagueData, LeagueRow } from "@rally/contract/league";
@@ -11,6 +11,7 @@ import { copy } from "./copy.ts";
 import { useNow } from "./duel.tsx";
 import { Motion } from "./motion.tsx";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Banner,
     Button,
@@ -106,7 +107,7 @@ function lines(rows: readonly LeagueRow[], me: string | null, full: boolean): Ta
     return out;
 }
 
-/** The dashed cut line in your colour (app.html `.lcut`). */
+/** The dashed cut line (app.html `.lcut`): ink for promotion, your colour for relegation. */
 function Cut({ label, down }: { label: string; down: boolean }) {
     const you = useYou();
     const [width, setWidth] = useState(0);
@@ -120,7 +121,7 @@ function Cut({ label, down }: { label: string; down: boolean }) {
                         y1={1}
                         x2={width}
                         y2={1}
-                        stroke={you.you}
+                        stroke={down ? you.you : COLOR.ink}
                         strokeWidth={2}
                         strokeDasharray="6 5"
                     />
@@ -211,6 +212,7 @@ export function League() {
     return (
         <Screen title={t.heading(tier)} right={t.week(isoWeek(data.week))} testID="league-screen">
             <View style={styles.section}>
+                {failed ? <Banner text={t.stale} tone="wash" testID="league-stale" /> : null}
                 {moved && (data.state === "none" || ended) ? (
                     <Banner text={moved} tone="you" testID="league-moved" />
                 ) : null}
@@ -238,10 +240,10 @@ export function League() {
                 </View>
             ) : (
                 <>
-                    <Panel tone="you" stripes={false} style={styles.head} testID="league-head">
+                    <Panel tone="ink" style={styles.head} testID="league-head">
                         <View style={styles.flex}>
                             <Motion name="flip" replay={mine?.place ?? 0}>
-                                <Num size={26}>
+                                <Num size={26} color={COLOR.white}>
                                     {mine ? t.place(mine.place, data.rows.length) : tier}
                                 </Num>
                             </Motion>
@@ -259,7 +261,9 @@ export function League() {
                             accessibilityLabel={`${t.leftLabel(left)}. ${t.ends(endsText(data.endsAt))}`}
                         >
                             <Motion name="flip" replay={left}>
-                                <Num size={22}>{left}</Num>
+                                <Num size={22} color={COLOR.white}>
+                                    {left}
+                                </Num>
                             </Motion>
                             <Text style={styles.headSmall}>{t.ends(endsText(data.endsAt))}</Text>
                         </View>
@@ -317,6 +321,9 @@ export function League() {
                                             numberOfLines={1}
                                         >
                                             {isMe ? `${name} ${t.you}` : name}
+                                            <Text style={[styles.rating, { color: soft }]}>
+                                                {` ${row.rating}`}
+                                            </Text>
                                         </Text>
                                         {row.badge ? (
                                             <Tag label={t.badge} tone={isMe ? "ink" : "you"} />
@@ -403,7 +410,7 @@ const styles = StyleSheet.create({
     headSmall: {
         fontFamily: FONT.sans600,
         fontSize: 12,
-        color: "rgba(17,17,17,0.7)",
+        color: "rgba(255,255,255,0.65)",
         marginTop: 2,
     },
     rows: { marginHorizontal: 16, marginTop: 10, gap: 4 },
@@ -411,15 +418,17 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         gap: 10,
-        height: 38,
+        minHeight: 38,
+        paddingVertical: 6,
         paddingHorizontal: 12,
         borderRadius: RADIUS.tile,
     },
     place: { width: 24, fontFamily: FONT.display800, fontSize: 16 },
     nameCell: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6 },
     name: { fontFamily: FONT.sans600, fontSize: 13.5, flexShrink: 1 },
+    rating: { fontFamily: FONT.mono400, fontSize: 10.5 },
     points: { width: 46, textAlign: "right", fontFamily: FONT.display800, fontSize: 16 },
-    move: { width: 40, textAlign: "right", fontFamily: FONT.sans600, fontSize: 10.5 },
+    move: { width: 40, textAlign: "right", fontFamily: FONT.mono500, fontSize: 10.5 },
     cut: {
         flexDirection: "row",
         alignItems: "center",
@@ -427,7 +436,7 @@ const styles = StyleSheet.create({
         marginVertical: 4,
         marginHorizontal: 12,
     },
-    cutText: { ...TYPE.label, fontSize: 10, letterSpacing: 0.6 },
+    cutText: { ...TYPE.label, fontSize: 10, letterSpacing: 0.7 },
     gapDots: {
         textAlign: "center",
         color: COLOR.muted,

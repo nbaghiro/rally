@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { Friend, Friends as FriendsData } from "@rally/contract/friends";
 import type { IncomingChallenge, PlayerServerMessage } from "@rally/contract/player";
@@ -12,8 +12,10 @@ import { useNow } from "./duel.tsx";
 import { Motion } from "./motion.tsx";
 import { useSession } from "./session.ts";
 import { useLive, type PlayerSocket } from "./socket.ts";
+import { Text } from "./text.tsx";
 import {
     Avatar,
+    Banner,
     Button,
     COLOR,
     FONT,
@@ -24,11 +26,11 @@ import {
     Panel,
     RADIUS,
     Row,
+    SPACE,
     Screen,
     Skeleton,
-    SPACE,
-    TimeBar,
     TYPE,
+    TimeBar,
     useYou,
 } from "./ui.tsx";
 
@@ -378,6 +380,9 @@ export function Friends() {
             ) : null}
 
             <View style={styles.section}>
+                {failed && data !== null ? (
+                    <Banner text={t.stale} tone="wash" testID="friends-stale" />
+                ) : null}
                 {data === null && !failed ? (
                     <View style={styles.list}>
                         {[0, 1, 2].map((i) => (
@@ -591,7 +596,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-between",
         paddingHorizontal: 16,
-        height: 52,
+        paddingVertical: SPACE.sm,
+        minHeight: 52,
     },
     outgoingText: { fontFamily: FONT.sans700, fontSize: 14, color: COLOR.white, flex: 1 },
     outgoingLeft: { fontFamily: FONT.sans600, fontSize: 13, color: COLOR.white },

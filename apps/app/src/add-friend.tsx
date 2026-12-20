@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useRouter, type Href } from "expo-router";
 import { useRef, useState } from "react";
-import { Platform, Share, StyleSheet, Text, View } from "react-native";
+import { Platform, Share, StyleSheet, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
 import { Username } from "@rally/contract/primitives";
@@ -10,6 +10,7 @@ import { api, errorCode } from "./api.ts";
 import { copy } from "./copy.ts";
 import { readLink, SITE } from "./deep-link.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Field, Notice, Panel, RADIUS, Screen, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.addFriend;

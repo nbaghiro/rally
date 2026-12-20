@@ -30,7 +30,7 @@ describe("tokens", () => {
     });
 
     it("lists every embedded font once", () => {
-        expect(new Set(FONT_FILES).size).toBe(10);
+        expect(new Set(FONT_FILES).size).toBe(12);
     });
 
     it("draws the mark with both plates", () => {

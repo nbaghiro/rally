@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { REACH_OPS, stepValue, type ReachOp } from "@rally/rules/reach";
 
@@ -7,6 +7,7 @@ import { copy } from "./copy.ts";
 import { seatName, type MatchSession } from "./duel.tsx";
 import { boardFromPath, reachBestOf, type MatchView, type ReachEnd } from "./match.ts";
 import { Motion } from "./motion.tsx";
+import { Text } from "./text.tsx";
 import { COLOR, FONT, Num, Panel, RADIUS, SPACE, Stripes, HATCH, feedback, useYou } from "./ui.tsx";
 
 /**

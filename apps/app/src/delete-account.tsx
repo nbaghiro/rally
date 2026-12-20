@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, Platform, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, StyleSheet, View } from "react-native";
 
 import { api, currentSessionToken } from "./api.ts";
 import { copy } from "./copy.ts";
@@ -8,6 +8,7 @@ import { goHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { purchases, usePro } from "./purchase.ts";
 import { signOut, useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Field, Label, Notice, Panel, Screen, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.deleteAccount;

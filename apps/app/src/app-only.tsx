@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 
 import { siteUrl } from "@rally/brand/product";
 
 import { copy } from "./copy.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Mark, SPACE, TYPE } from "./ui.tsx";
 
 const SITE = siteUrl(process.env.EXPO_PUBLIC_SITE_URL);

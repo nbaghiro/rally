@@ -192,6 +192,7 @@ export const copy = {
         guest: "Leagues are for accounts. Save your rating to join this week's league.",
         save: "Save your rating",
         loadFailed: "The league table couldn't be loaded. Check your connection and try again.",
+        stale: "Rally couldn't refresh the table. This is how it stood at your last connection.",
         retry: "Try again",
         leaderboards: "Leaderboards",
         leaderboardsLine: "Global, country and friends, per mode",
@@ -242,6 +243,7 @@ export const copy = {
         guest: "Friends are for accounts. Save your rating to add friends, challenge them and play in rooms.",
         save: "Save your rating",
         loadFailed: "Your friends couldn't be loaded. Check your connection and try again.",
+        stale: "Rally couldn't refresh your friends. This list is from your last connection.",
         retry: "Try again",
         actionFailed: "That didn't go through. Check your connection and try again.",
         deleted: "Deleted player",
@@ -310,6 +312,7 @@ export const copy = {
         change: (change: number) =>
             `${change > 0 ? "+" : change < 0 ? "−" : "±"}${Math.abs(Math.round(change))}`,
         loadFailed: "Your profile couldn't be loaded. Check your connection and try again.",
+        stale: "Rally couldn't refresh your profile. These numbers are from your last connection.",
         retry: "Try again",
     },
     saveRating: {
@@ -426,8 +429,8 @@ export const copy = {
         range: (low: number, high: number) => `${low} to ${high}`,
         rangeLabel: (window: number) =>
             window >= 350
-                ? `Rating range · ±${window}, widest`
-                : `Rating range · ±${window}, widening`,
+                ? `Rating range · ±${Math.round(window)}, widest`
+                : `Rating range · ±${Math.round(window)}, widening`,
         vs: "VS",
         starting: (mode: string, rated: boolean) =>
             `${mode}, ${rated ? "rated" : "unrated"}. Starting in a moment.`,
@@ -662,7 +665,9 @@ export const copy = {
         retry: "Try again",
         xp: "XP and league points",
         xpRated: (xp: number) => `+${xp}`,
-        xpUnrated: (xp: number) => `+${xp}, up to 50 a day from unrated duels`,
+        xpUnrated: (xp: number) => `+${xp}`,
+        xpUnratedCap: "Up to 50 a day from unrated duels",
+        noValue: "–",
         streak: "Streak",
         streakLine: (days: number, today: boolean) =>
             `${days} ${days === 1 ? "day" : "days"}${today ? ", today counts" : ""}`,

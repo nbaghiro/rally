@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { track } from "./analytics.ts";
 import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
 import { usePro } from "./purchase.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Banner, Button, COLOR, FONT, Panel, SPACE, TYPE } from "./ui.tsx";
 
 /** The store the player pays through, as the subscription copy names it. */

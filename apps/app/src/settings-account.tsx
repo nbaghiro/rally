@@ -1,7 +1,7 @@
 import { getLocales } from "expo-localization";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { usernameProblem } from "@rally/rules/usernames";
 
@@ -10,6 +10,7 @@ import { copy } from "./copy.ts";
 import { goHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { checkUsername, setMe, signOut, useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Field, Label, Notice, Panel, Row, Screen, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.settingsAccount;

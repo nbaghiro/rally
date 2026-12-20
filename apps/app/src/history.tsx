@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Polyline } from "react-native-svg";
 
 import type { HistoryEntry } from "@rally/contract/history";
@@ -12,6 +12,7 @@ import { copy } from "./copy.ts";
 import { ProCard } from "./pro-card.tsx";
 import { ResultTile } from "./profile.tsx";
 import { usePro } from "./purchase.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     Card,

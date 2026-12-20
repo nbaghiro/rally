@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import type { ErrorCode } from "@rally/contract/errors";
 import type { Friend } from "@rally/contract/friends";
@@ -26,6 +26,7 @@ import { usePrefs } from "./prefs.ts";
 import { useSession } from "./session.ts";
 import { askForPush } from "./push.ts";
 import { useMessages, useSocketStatus } from "./socket.ts";
+import { Text } from "./text.tsx";
 import {
     Banner,
     Button,

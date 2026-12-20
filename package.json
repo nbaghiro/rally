@@ -34,6 +34,7 @@
         "app": "pnpm --filter app start",
         "web": "pnpm --filter app web",
         "bots": "node scripts/bots.ts",
+        "design": "python3 -m http.server 9516 --bind 127.0.0.1 --directory .scratchpad",
         "spike": "pnpm --filter spike dev",
         "spike:hibernation": "node scripts/spike-hibernation.ts",
         "spike:latency": "node scripts/spike-latency.ts",

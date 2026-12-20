@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { COLOR, FONT } from "@rally/brand/tokens";
 import { bornValid } from "@rally/rules/age";
@@ -19,6 +19,7 @@ import {
     suggestUsername,
     useSession,
 } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, Field, Notice, Page, RADIUS, SPACE } from "./ui.tsx";
 
 type NameState =

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { DEMO_ACCOUNTS } from "@rally/db/demo";
 
@@ -10,6 +10,7 @@ import { copy } from "./copy.ts";
 import { parseDevLink, PRO_EVENTS, type BotRequest, type DevLink, type Job } from "./dev-link.ts";
 import { setPrefs } from "./prefs.ts";
 import { playAsGuest, playerId, sendCode, signOut, useSession, verifyCode } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, Card, COLOR, FONT, Label, Screen, SPACE, TYPE } from "./ui.tsx";
 
 /**

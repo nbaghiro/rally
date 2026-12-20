@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { SPRINT_RULES, SPRINT_VERSION, sprintBand, sprintStream } from "@rally/rules/sprint";
 
@@ -19,6 +19,7 @@ import {
 import { clockText } from "./match.ts";
 import { Motion } from "./motion.tsx";
 import { useMyProfile } from "./profile.tsx";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,
@@ -31,6 +32,7 @@ import {
     SPACE,
     TYPE,
     feedback,
+    useYou,
 } from "./ui.tsx";
 
 /**
@@ -44,6 +46,7 @@ const TARGET = SPRINT_RULES.target ?? 20;
 
 export function Pace() {
     const router = useRouter();
+    const you = useYou();
     const params = useLocalSearchParams<{ mode?: string; rating?: string }>();
     const { profile } = useMyProfile();
     const mine = profile?.modes.find((m) => m.mode === "sprint");
@@ -173,7 +176,7 @@ export function Pace() {
             <View style={styles.plates}>
                 <Plate side="you" small={copy.pace.plateYou} name={copy.duel.you} />
                 <Motion name="vsin" style={styles.vs}>
-                    <Text style={styles.vsText}>{copy.pace.vs}</Text>
+                    <Text style={[styles.vsText, { color: you.you }]}>{copy.pace.vs}</Text>
                 </Motion>
                 <Plate
                     side="them"
@@ -202,7 +205,7 @@ export function Pace() {
 const styles = StyleSheet.create({
     plates: { gap: SPACE.lg, marginVertical: SPACE.md },
     vs: { alignSelf: "center" },
-    vsText: { fontFamily: FONT.display900, fontSize: 48, color: COLOR.signal },
+    vsText: { fontFamily: FONT.display900, fontSize: 48 },
     muted: { color: COLOR.muted },
     outcome: { fontFamily: FONT.display900, fontSize: 28, color: COLOR.white, letterSpacing: -1 },
     detail: { fontFamily: FONT.sans600, fontSize: 14, color: COLOR.white, opacity: 0.9 },

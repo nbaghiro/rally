@@ -1,12 +1,13 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { FriendRequest } from "@rally/contract/friends";
 
 import { api, errorCode } from "./api.ts";
 import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
+import { Text } from "./text.tsx";
 import {
     Avatar,
     Button,

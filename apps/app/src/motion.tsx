@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import Animated, {
     css,
@@ -403,7 +403,8 @@ export function useAnimation(name: MotionName, timing: Timing = {}) {
 
 /**
  * A view that plays one of the design's animations. Change `replay` to play a one-shot
- * animation again (a score flip on each new point, a shake on each wrong answer).
+ * animation again (a score flip on each new point, a shake on each wrong answer). `still` keeps
+ * it from playing, for a remount that shouldn't animate, such as the first render.
  */
 export function Motion({
     name,
@@ -412,10 +413,12 @@ export function Motion({
     children,
     pointerEvents,
     testID,
+    still = false,
     ...timing
 }: Timing & {
     name: MotionName;
     replay?: string | number | undefined;
+    still?: boolean;
     style?: StyleProp<ViewStyle>;
     children?: ReactNode;
     pointerEvents?: "auto" | "none" | "box-none" | "box-only" | undefined;
@@ -425,13 +428,27 @@ export function Motion({
     return (
         <Animated.View
             key={replay === undefined ? undefined : String(replay)}
-            style={[style, animation]}
+            style={[style, still ? null : animation]}
             pointerEvents={pointerEvents}
             testID={testID}
         >
             {children}
         </Animated.View>
     );
+}
+
+/**
+ * Whether a number just went up: false on the first render and when it falls or holds, so a
+ * score flip or combo swell plays only on a gain.
+ */
+export function useRise(value: number): boolean {
+    const [seen, setSeen] = useState({ value, rose: false });
+    if (seen.value !== value) {
+        const rose = value > seen.value;
+        setSeen({ value, rose });
+        return rose;
+    }
+    return seen.rose;
 }
 
 /**

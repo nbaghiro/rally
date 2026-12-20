@@ -74,7 +74,7 @@ These are choices made while setting up the repo. They don't change the plan.
 - **Fonts are committed as static TTFs** in `packages/brand/fonts`: Kanit's five italic weights
   from Google Fonts, and Manrope cut at 400 to 800 from the variable font by
   `instance-fonts.py`. `pnpm brand` copies them to the app and the site. JetBrains Mono, which the
-  design uses for small labels, isn't embedded yet.
+  design uses for small labels, wasn't embedded then (it was on 20 December).
 - **Wrangler's usage metrics are off** (`send_metrics: false`), so local development sends
   nothing to Cloudflare.
 - **The site's dev script passes `--ignore-lock`.** Astro 7 moves `astro dev` into the background
@@ -497,14 +497,16 @@ table or a stored derived value.
 - **One kit file.** The buttons, fields, notices, pages and mark that sign-in used are folded
   into `ui.tsx` with the rest of the primitives, so a screen imports its building blocks from
   one place. `motion.tsx` holds every animation.
-- **The hatch is an SVG pattern.** The design's `repeating-linear-gradient(-62deg, ...)` is a
-  10-unit pattern (7 of ink, 3 of lighter ink) rotated to match, drawn by `Stripes`. Moving
-  stripes (the searching plate, the lobby card) slide the pattern by one period and loop.
+- **The hatch is drawn as SVG polygons.** The design's `repeating-linear-gradient(-62deg, ...)`
+  (7 of ink, 3 of lighter ink) becomes one parallelogram per band per period, sized from the
+  box's layout, drawn by `Stripes` (geometry in `apps/app/src/stripes.ts`). A rotated pattern
+  tile, the first version, rendered as a sawtooth on iOS. Moving stripes (the searching plate,
+  the lobby card) slide by one horizontal period and loop.
 - **Labels for opponents.** Live opponents carry LIVE on the hatch, ghosts GHOST in a dashed
   outline and pace lines PACE in a solid outline, on plates, the scoreboard and the badges, so
   the kind of opponent never rests on colour.
-- **The mono labels are Manrope** in capitals with letter spacing. The design's JetBrains Mono
-  isn't embedded; adding a third family for small labels didn't seem worth the weight.
+- **The mono labels are JetBrains Mono** (400 and 500), as the design sets them, since
+  20 December (see that entry). They were Manrope before.
 - **Sounds are synthesised** by `packages/brand/src/sounds.ts` and written to
   `apps/app/assets/sounds` by `pnpm brand`: short tones, no samples, so there's nothing to
   license. Each plays at 60% volume, mixes with music and follows the silent switch.
@@ -876,3 +878,26 @@ each v1 surface and the `@s<id>` tags on Playwright and API tests and the `tags:
 flows, then writes `.docs/surface-coverage.md`. It isn't part of `pnpm check` yet, because most
 cells are waiting on the E2E phase. `.docs/test-plan.md` lists every surface's states with the
 test that covers or will cover each, and the rows that stay manual.
+
+## 20 December 2026: design fidelity, round 1
+
+These follow the design review against `.scratchpad/rally/`. Build defaults, pending Naib's
+confirmation where marked.
+
+- **JetBrains Mono is embedded** (default, pending confirmation). The review counted the Manrope
+  labels as a wrong font, so the design's third face now ships: static 400 and 500 cuts in
+  `packages/brand/fonts` (OFL), `FONT.mono400` and `FONT.mono500` in the app, and `--mono` on
+  the site and in the admin console. Each WOFF2 the site serves is about 20 KB. If Naib prefers
+  two families, the earlier Manrope labels come back by changing `TYPE.label`.
+- **The blue palette swaps every accent.** Primary buttons, the caret, wrong-answer and notice
+  colours, the pace VS and the drill's low timer read your palette rather than fixed orange.
+  Orange stays only in the logo mark.
+- **The site's reveals play once on a timer,** as the design's do, from a small inline script
+  in the layout that adds `js` to the page and runs one IntersectionObserver. Without script
+  nothing is hidden. The scroll-driven version never ran: the CSS minifier folds
+  `animation-timeline` into the `animation` shorthand, which browsers then drop.
+  `apps/site/src/motion.test.ts` fails if that pattern comes back.
+- **The design pages are served by `pnpm design` on 9516,** inside Rally's range. Port 9482 was
+  outside it and now belongs to another project's server.
+- **Menus scale with Dynamic Type up to 1.6 times;** the duel and the daily puzzle, which are
+  timed, keep their own fixed sizes.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { pressKey, type Key } from "@rally/rules/keypad";
 
@@ -8,6 +8,7 @@ import { seatName, type MatchSession } from "./duel.tsx";
 import { secondsText, type MatchView, type RecallSequence } from "./match.ts";
 import { Motion } from "./motion.tsx";
 import { usePrefs } from "./prefs.ts";
+import { Text } from "./text.tsx";
 import {
     AnswerField,
     COLOR,

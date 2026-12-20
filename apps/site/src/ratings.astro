@@ -223,33 +223,13 @@ const line =
         display: block;
         margin-top: 14px;
     }
-    @media (prefers-reduced-motion: no-preference) {
-        @supports (animation-timeline: view()) {
-            .chart .line {
-                stroke-dasharray: 1200;
-                animation: draw linear both;
-                animation-timeline: view();
-                animation-range: entry 20% cover 55%;
-            }
-            .brow .bar i {
-                animation: grow linear both;
-                animation-timeline: view();
-                animation-range: entry calc(30% + var(--i) * 4%) cover calc(45% + var(--i) * 3%);
-            }
-        }
+    :global(.js) .chart .line {
+        stroke-dasharray: 1200;
+        stroke-dashoffset: 1200;
+        transition: stroke-dashoffset 2s cubic-bezier(0.3, 0.7, 0.2, 1);
     }
-    @keyframes draw {
-        from {
-            stroke-dashoffset: 1200;
-        }
-        to {
-            stroke-dashoffset: 0;
-        }
-    }
-    @keyframes grow {
-        from {
-            width: 0;
-        }
+    :global(.js) .in .chart .line {
+        stroke-dashoffset: 0;
     }
     .math {
         display: grid;
@@ -329,6 +309,14 @@ const line =
         background: rgba(255, 255, 255, 0.16);
         transform: skewX(-14deg);
         border-radius: 4px;
+    }
+    :global(.js) .brow .bar i {
+        width: 0;
+        transition: width 1.2s cubic-bezier(0.2, 0.9, 0.2, 1);
+        transition-delay: calc(var(--i) * 70ms);
+    }
+    :global(.js) .in .brow .bar i {
+        width: var(--w);
     }
     .brow .bar span {
         position: relative;

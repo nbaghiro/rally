@@ -264,13 +264,15 @@ queue with a bot already searching. Unknown keys are listed on the screen. Store
 | `pnpm web`           | The web player in Expo's dev server on 9504                                                    |
 | `pnpm bots`          | The bots control server on 9511                                                                |
 | `pnpm spike`         | The spike Worker on 9512 (inspector 9513)                                                      |
+| `pnpm design`        | Serves the design pages in `.scratchpad` on 9516                                               |
 | `pnpm spike:hibernation`, `spike:latency`, `spike:neon` | The spike scripts; `--dry-run` runs each locally against the stand-ins |
 | `pnpm brand`         | Renders the icons, splash, favicons and social image, and copies the fonts                    |
 | `pnpm e2e:site` and the other `e2e:*` scripts | Playwright projects (`site`, `web`, `admin`, `store`, `api`) and Maestro (`ios`, `android`); `e2e:all` runs every suite |
 | `pnpm check:coverage` | Fails for every v1 surface and required platform with no tagged e2e test, and regenerates `.docs/surface-coverage.md`; `.docs/test-plan.md` lists every test by surface |
 
 To re-cut the fonts: `python3 packages/brand/instance-fonts.py <Manrope[wght].ttf> <folder with
-Kanit-*.ttf>` with fontTools installed, then `pnpm brand`.
+Kanit-*.ttf> <JetBrainsMono[wght].ttf>` with fontTools installed, then `pnpm brand` and
+`pnpm --filter site fonts`.
 
 ## Versions
 
@@ -300,7 +302,8 @@ iPhone, Android API 29 minimum.
 | 9512 / 9513   | Spike Worker / its inspector                                                 |                         |
 | 9514          | Sign-in code relay for `pnpm e2e:signin`                                     |                         |
 | 9515          | Device relay for the Maestro runs (push delivery, recordings, offline)       |                         |
-| 9516 to 9519  | Spare                                                                        |                         |
+| 9516          | Design pages (`pnpm design`, the scratchpad over `python3 -m http.server`)   |                         |
+| 9517 to 9519  | Spare                                                                        |                         |
 | 19500 to 19519 | Test stacks for the e2e suites                                              |                         |
 
 Nothing outside these blocks; `pnpm check:ports` fails on any address or port setting outside
@@ -326,7 +329,7 @@ time.
   colour. The blue alternative for "you" is `#1F5BFF`. Colour is never the only cue: every score
   has a name label and the opponent always keeps the hatch.
 - **Type:** Kanit in italic (500 to 900) for display and numbers, Manrope (400 to 800) for
-  everything else, both under the OFL. The app embeds static TTFs named by PostScript name
+  text, and JetBrains Mono (400 and 500) for the small labels and figures, all under the OFL. The app embeds static TTFs named by PostScript name
   (`FONT` in `packages/brand/src/tokens.ts`); the web player loads the same files at start.
 - **Mark:** two slanted plates on a 34 by 24 grid, the other player behind on the left in ink
   (white on ink) and you in front on the right in orange, beside RALLY in Kanit Black italic.

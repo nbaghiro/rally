@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { useReducedMotion as useSystemReducedMotion } from "react-native-reanimated";
 
 import type { Settings, SettingsPatch } from "@rally/contract/account";
@@ -8,6 +8,7 @@ import { MAX_DIGITS, type Key } from "@rally/rules/keypad";
 
 import { copy } from "./copy.ts";
 import { setPrefs, usePrefs } from "./prefs.ts";
+import { Text } from "./text.tsx";
 import {
     AnswerField,
     Button,

@@ -1,7 +1,7 @@
 import { useNetworkState } from "expo-network";
 import { useRouter, type Href } from "expo-router";
 import { useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Polygon } from "react-native-svg";
 
@@ -9,6 +9,7 @@ import { copy } from "./copy.ts";
 import { rememberNext } from "./deep-link.ts";
 import { Motion } from "./motion.tsx";
 import { playAsGuest } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,

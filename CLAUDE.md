@@ -27,8 +27,8 @@ surface, and `.docs/decisions.md` holds Naib's decisions, which override both.
   for anything, create cloud resources, run `wrangler deploy` or create Neon branches.
 - Never print, log, echo, cat or commit `.env` or `.dev.vars`; refer to variables by name. Every
   variable the code reads goes in an example file, which `pnpm check:env` enforces.
-- The design is the Rally direction in `.scratchpad/rally/` (served at
-  `http://localhost:9482/rally/`): Kanit and Manrope, orange for you and hatched ink for them,
+- The design is the Rally direction in `.scratchpad/rally/` (`pnpm design` serves it at
+  `http://127.0.0.1:9516/rally/`): Kanit and Manrope, orange for you and hatched ink for them,
   with the blue alternative. The site and app match it, animations included, rebuilt in CSS and
   Reanimated with reduced motion as `product.md` 5.1 says. Nothing from Matiks ships.
 - The iOS simulator is "Shared iPhone 17 Pro" (`79F65AB7-1C89-46C4-8748-BA64272A6136`) and the

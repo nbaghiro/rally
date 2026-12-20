@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, Share, StyleSheet, View } from "react-native";
 
 import { CLOSE_CODES, type ErrorCode } from "@rally/contract/errors";
 import type { Mode } from "@rally/contract/primitives";
@@ -13,6 +13,7 @@ import { roomCode, SITE } from "./deep-link.ts";
 import { Motion } from "./motion.tsx";
 import { useSession } from "./session.ts";
 import { openRoom, useMessages, useSocketStatus, type RoomSocket } from "./socket.ts";
+import { FixedType, Text } from "./text.tsx";
 import {
     Avatar,
     Banner,
@@ -451,16 +452,18 @@ export function Room() {
                     accessibilityLabel={t.codeLabel(code)}
                     testID="room-code"
                 >
-                    {code.split("").map((letter, i) => (
-                        <Motion
-                            key={`${letter}${i}`}
-                            name="flip"
-                            delay={i * 70}
-                            style={styles.letterBox}
-                        >
-                            <Text style={styles.letter}>{letter}</Text>
-                        </Motion>
-                    ))}
+                    <FixedType value>
+                        {code.split("").map((letter, i) => (
+                            <Motion
+                                key={`${letter}${i}`}
+                                name="flip"
+                                delay={i * 70}
+                                style={styles.letterBox}
+                            >
+                                <Text style={styles.letter}>{letter}</Text>
+                            </Motion>
+                        ))}
+                    </FixedType>
                 </View>
                 <Text style={styles.codeLine}>
                     {room
@@ -704,7 +707,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: 10,
         paddingHorizontal: 12,
-        height: 58,
+        paddingVertical: SPACE.sm,
+        minHeight: 58,
         borderRadius: RADIUS.card,
         backgroundColor: COLOR.wash,
     },
@@ -721,7 +725,8 @@ const styles = StyleSheet.create({
     },
     readyText: { ...TYPE.label, color: COLOR.white },
     seat: {
-        height: 58,
+        minHeight: 58,
+        paddingVertical: SPACE.sm,
         borderRadius: RADIUS.card,
         borderWidth: 2,
         borderStyle: "dashed",

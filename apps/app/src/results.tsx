@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, Share, StyleSheet, View } from "react-native";
 
 import type { SeatResultView } from "@rally/contract/duel";
 import type { MatchRecord } from "@rally/contract/history";
@@ -40,6 +40,7 @@ import {
 } from "./match.ts";
 import { RematchPanel } from "./rematch.tsx";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     Card,
@@ -564,7 +565,11 @@ function SprintDetail({
                 <Stat label={copy.results.accuracy} value={`${stats.correct}/${stats.attempts}`} />
                 <Stat
                     label={copy.results.average}
-                    value={stats.averageMs === null ? "" : secondsText(stats.averageMs)}
+                    value={
+                        stats.averageMs === null
+                            ? copy.results.noValue
+                            : secondsText(stats.averageMs)
+                    }
                 />
                 <Stat label={copy.results.bestCombo} value={String(stats.bestCombo)} />
             </View>
@@ -772,7 +777,12 @@ function Below({
     return (
         <View style={styles.below} testID="results-below">
             <View style={styles.belowRow}>
-                <Text style={styles.belowLabel}>{copy.results.xp}</Text>
+                <View style={styles.belowText}>
+                    <Text style={styles.belowLabel}>{copy.results.xp}</Text>
+                    {summary.rated ? null : (
+                        <Text style={styles.belowDetail}>{copy.results.xpUnratedCap}</Text>
+                    )}
+                </View>
                 <Text style={styles.belowValue}>
                     {summary.rated ? copy.results.xpRated(xp) : copy.results.xpUnrated(xp)}
                 </Text>
@@ -912,6 +922,8 @@ const styles = StyleSheet.create({
         paddingBottom: SPACE.xl,
     },
     belowRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+    belowText: { flexShrink: 1, gap: 2 },
     belowLabel: { fontFamily: FONT.sans600, fontSize: 14, color: COLOR.ink },
+    belowDetail: { fontFamily: FONT.sans500, fontSize: 12.5, lineHeight: 17, color: COLOR.muted },
     belowValue: { marginLeft: "auto", fontFamily: FONT.sans600, fontSize: 14, color: COLOR.ink2 },
 });

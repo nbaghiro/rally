@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { track } from "./analytics.ts";
 import { copy } from "./copy.ts";
 import { kindOf, seatName, type MatchSession } from "./duel.tsx";
 import type { MatchView } from "./match.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, FONT, Progress, SPACE } from "./ui.tsx";
 
 /**

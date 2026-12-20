@@ -1,10 +1,11 @@
 import { Link } from "expo-router";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { COLOR, FONT } from "@rally/brand/tokens";
 
 import { copy } from "./copy.ts";
+import { Text } from "./text.tsx";
 import { SPACE } from "./ui.tsx";
 
 export function NotFound() {

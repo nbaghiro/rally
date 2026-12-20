@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { ApiError, api } from "./api.ts";
 import { copy } from "./copy.ts";
 import { problemFor } from "./problems.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Notice, Screen, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.exportData;

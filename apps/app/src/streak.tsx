@@ -1,10 +1,11 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { MAX_FREEZES } from "@rally/rules/streaks";
 
 import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
 import { isFullStreak, nextFreezeAt, useMyProfile } from "./profile.tsx";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,

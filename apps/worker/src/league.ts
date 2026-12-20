@@ -8,7 +8,9 @@ import type { League, LeagueRow } from "@rally/contract/league";
 import type { Driver } from "@rally/db/driver";
 import { dueGroups, groupsOf, joinGroup, memberships, openGroups, settle } from "@rally/db/leagues";
 import { isGuest, playerById } from "@rally/db/players";
+import { ratingsFor } from "@rally/db/ratings";
 import { zoneOffset } from "@rally/rules/calendar";
+import { START } from "@rally/rules/glicko";
 import type { Division } from "@rally/rules/divisions";
 import {
     BANDS,
@@ -94,10 +96,11 @@ async function cachedTable(db: Driver, group: LeagueGroup): Promise<TableRow[]> 
     return rows;
 }
 
-function leagueRow(row: TableRow, settled: boolean): LeagueRow {
+function leagueRow(row: TableRow, settled: boolean, rating: number): LeagueRow {
     const move = settled && row.stored !== null ? row.stored : row.move;
     return {
         player: { id: row.playerId, username: row.username },
+        rating: Math.round(rating),
         place: row.place,
         points: Math.round(row.points),
         move: move > 0 ? 1 : move < 0 ? -1 : 0,
@@ -142,6 +145,17 @@ leagues.get("/v1/league", async (c) => {
     const ended = at >= weekEnds(current.week, current.band);
     const rows = await cachedTable(db, current);
     const mine = rows.find((r) => r.playerId === player.id);
+    const ratings = new Map(
+        rows.length > 0
+            ? (
+                  await ratingsFor(
+                      db,
+                      rows.map((r) => r.playerId),
+                      "sprint",
+                  )
+              ).map((r) => [r.playerId, r.rating])
+            : [],
+    );
     const settled = rows.length > 0 && rows.every((r) => r.stored !== null);
     const lastMove = settled
         ? { week: current.week, tier: current.tier, move: mine?.stored ?? 0 }
@@ -155,7 +169,7 @@ leagues.get("/v1/league", async (c) => {
         startsAt: iso(weekStarts(current.week, current.band)),
         endsAt: iso(weekEnds(current.week, current.band)),
         state: ended && !settled ? "settling" : "open",
-        rows: rows.map((r) => leagueRow(r, settled)),
+        rows: rows.map((r) => leagueRow(r, settled, ratings.get(r.playerId) ?? START.rating)),
         promotionGap: mine ? promotionGap(rows, player.id, current.tier) : null,
         lastMove,
     });

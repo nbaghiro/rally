@@ -1,12 +1,13 @@
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { copy } from "./copy.ts";
 import { SITE } from "./deep-link.ts";
 import { appVersion } from "./device.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Field, Icon, Notice, Segmented, Screen, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.help;

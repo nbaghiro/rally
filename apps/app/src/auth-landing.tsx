@@ -9,7 +9,7 @@ import { goHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { verifyCode } from "./session.ts";
 import { finishRedirect } from "./social.ts";
-import { Button, Notice, Page } from "./ui.tsx";
+import { Button, Notice, Page, useYou } from "./ui.tsx";
 
 /**
  * `/auth`: where a redirect sign-in lands (`rally://auth?handoff=…`, or `/play/auth` on the web)
@@ -17,6 +17,7 @@ import { Button, Notice, Page } from "./ui.tsx";
  */
 export function AuthLanding() {
     const router = useRouter();
+    const you = useYou();
     const params = useLocalSearchParams<{
         handoff?: string;
         error?: string;
@@ -56,7 +57,7 @@ export function AuthLanding() {
     if (!problem) {
         return (
             <View style={styles.wait} testID="auth-working" accessibilityLabel={copy.auth.working}>
-                <ActivityIndicator color={COLOR.signal} size="large" />
+                <ActivityIndicator color={you.you} size="large" />
             </View>
         );
     }

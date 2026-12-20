@@ -1,16 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-    AppState,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-    type DimensionValue,
-} from "react-native";
+import { AppState, Platform, Pressable, StyleSheet, View, type DimensionValue } from "react-native";
 import Animated from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Text as SvgText } from "react-native-svg";
 
 import type { SeatPlate } from "@rally/contract/duel";
 import type { PlayerServerMessage } from "@rally/contract/player";
@@ -29,6 +22,7 @@ import { clockText, searchRange } from "./match.ts";
 import { Motion, useTransition } from "./motion.tsx";
 import { playAsGuest, useSession } from "./session.ts";
 import { useLive, useMessages, useSocketStatus } from "./socket.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,
@@ -59,11 +53,14 @@ type Stopped = Extract<PlayerServerMessage, { type: "searchStopped" }>;
 /** The scale either side of your rating that the range bar draws. */
 const SCALE = WINDOW_CAP + 50;
 
+/** The VS mark (`.vs-big`): Kanit 900 at 58 with a 2 pt ink outline, over both plates. */
+const VS = { size: 58, width: 110, height: 76, baseline: 60 } as const;
+
 const RUSH = [
     { top: "12%", width: 90, color: "you", duration: 1600, delay: 0 },
-    { top: "38%", width: 140, color: COLOR.wash2, duration: 1400, delay: 600 },
-    { top: "52%", width: 70, color: COLOR.wash2, duration: 1100, delay: 300 },
-    { top: "80%", width: 120, color: "tint", duration: 1800, delay: 1000 },
+    { top: "38%", width: 140, color: COLOR.wash2, duration: 1400, delay: -600 },
+    { top: "52%", width: 70, color: COLOR.wash2, duration: 1100, delay: -300 },
+    { top: "80%", width: 120, color: "tint", duration: 1800, delay: -1000 },
 ] as const;
 
 export function Matchmaking() {
@@ -287,10 +284,28 @@ export function Matchmaking() {
                         testID="plate-them"
                     />
                 )}
-                <View style={styles.vs} pointerEvents="none">
-                    <Num size={58} color={you.you}>
-                        {copy.matchmaking.vs}
-                    </Num>
+                <View
+                    style={styles.vs}
+                    pointerEvents="none"
+                    accessible
+                    accessibilityLabel={copy.matchmaking.vs}
+                >
+                    <Svg width={VS.width} height={VS.height}>
+                        <SvgText
+                            x={VS.width / 2}
+                            y={VS.baseline}
+                            textAnchor="middle"
+                            fontFamily={FONT.display900}
+                            fontSize={VS.size}
+                            letterSpacing={-0.04 * VS.size}
+                            fill={you.you}
+                            stroke={COLOR.ink}
+                            strokeWidth={2}
+                            strokeLinejoin="round"
+                        >
+                            {copy.matchmaking.vs}
+                        </SvgText>
+                    </Svg>
                 </View>
             </View>
 
@@ -493,7 +508,15 @@ const styles = StyleSheet.create({
     },
     stack: { marginTop: 36, height: 292 },
     plateThem: { marginTop: 52 },
-    vs: { position: "absolute", left: 0, right: 0, top: 116, alignItems: "center" },
+    vs: {
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: 116 - 8,
+        alignItems: "center",
+        zIndex: 2,
+        elevation: 2,
+    },
     reveal: {
         fontFamily: FONT.sans600,
         fontSize: 15,
@@ -529,7 +552,7 @@ const styles = StyleSheet.create({
         transform: [{ skewX: "-14deg" }],
     },
     ends: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
-    end: { fontFamily: FONT.sans500, fontSize: 11, color: COLOR.muted },
+    end: { fontFamily: FONT.mono400, fontSize: 11, color: COLOR.muted },
     offer: {
         marginTop: 18,
         marginHorizontal: 16,

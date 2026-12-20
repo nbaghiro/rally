@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { SPRINT_TEMPLATES } from "@rally/rules/sprint";
 
@@ -10,6 +10,7 @@ import { usePendingDrills, useUntimed } from "./drill.tsx";
 import { median, rowsFromRecord, secondsText, type Row as AnswerRow } from "./match.ts";
 import { useMyProfile } from "./profile.tsx";
 import { playerId } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Banner,
     Button,

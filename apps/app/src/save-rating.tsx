@@ -1,12 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { Linking, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Linking, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
 import { track } from "./analytics.ts";
 import { copy } from "./copy.ts";
 import { rememberNext, SITE } from "./deep-link.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { Button, COLOR, FONT, Label, Panel, Screen, SPACE, TYPE, useYou } from "./ui.tsx";
 
 /**

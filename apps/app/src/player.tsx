@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { Profile } from "@rally/contract/profile";
 import { MODES } from "@rally/rules/modes";
@@ -11,6 +11,7 @@ import { Motion } from "./motion.tsx";
 import { RatingTile, ResultTile } from "./profile.tsx";
 import { ReportActions } from "./report.tsx";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Avatar,
     Button,

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { ReportReason } from "@rally/contract/reports";
 
@@ -8,6 +8,7 @@ import { track } from "./analytics.ts";
 import { api, errorCode } from "./api.ts";
 import { copy } from "./copy.ts";
 import { Motion } from "./motion.tsx";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,

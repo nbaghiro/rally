@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { RoomSettings } from "@rally/contract/room";
 
@@ -10,6 +10,7 @@ import { copy } from "./copy.ts";
 import { roomCode } from "./deep-link.ts";
 import { usePrefs } from "./prefs.ts";
 import { defaultSettings, lastRoom, RoomSettingsForm } from "./room.tsx";
+import { Text } from "./text.tsx";
 import { Button, COLOR, Field, FONT, Notice, Row, Screen, SPACE, TYPE } from "./ui.tsx";
 
 const t = copy.rooms;

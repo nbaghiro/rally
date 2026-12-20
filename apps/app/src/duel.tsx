@@ -1,9 +1,9 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { AppState, Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { DuelClientMessage, SeatPlate } from "@rally/contract/duel";
 
@@ -25,6 +25,7 @@ import { RecallBoard } from "./recall.tsx";
 import { useSession } from "./session.ts";
 import { openDuel, useSocketStatus, type DuelSocket } from "./socket.ts";
 import { SprintBoard } from "./sprint.tsx";
+import { FixedType, Text } from "./text.tsx";
 import {
     Banner,
     Button,
@@ -189,6 +190,7 @@ export function Duel() {
     const view = useMatchView(session);
     const status = useSocketStatus(session?.socket ?? null);
     const you = useYou();
+    const insets = useSafeAreaInsets();
     const now = useNow(100, view?.phase !== "ended");
     useKeepAwake();
 
@@ -255,105 +257,107 @@ export function Duel() {
     const guest = sessionState.status === "guest" || sessionState.status === "out";
 
     return (
-        <SafeAreaView style={styles.page} edges={["top", "left", "right"]} testID="duel-screen">
-            <View style={styles.top}>
-                <Text style={styles.topText} testID="duel-mode-line">
-                    {copy.duel.modeLine(view.mode, view.rated, kind)}
-                </Text>
-                <Num
-                    size={20}
-                    color={timer.low ? you.you : COLOR.ink}
-                    style={styles.timer}
-                    testID="duel-timer"
-                >
-                    {timer.text}
-                </Num>
-                {view.phase === "countdown" || view.phase === "playing" ? (
-                    <Resign
-                        onResign={() => {
-                            track("resign", { mode: view.mode, kind: view.kind });
-                            session.send({ type: "resign" });
+        <FixedType value>
+            <SafeAreaView style={styles.page} edges={["top", "left", "right"]} testID="duel-screen">
+                <View style={styles.top}>
+                    <Text style={styles.topText} testID="duel-mode-line">
+                        {copy.duel.modeLine(view.mode, view.rated, kind)}
+                    </Text>
+                    <Num
+                        size={20}
+                        color={timer.low ? you.you : COLOR.ink}
+                        style={styles.timer}
+                        testID="duel-timer"
+                    >
+                        {timer.text}
+                    </Num>
+                    {view.phase === "countdown" || view.phase === "playing" ? (
+                        <Resign
+                            onResign={() => {
+                                track("resign", { mode: view.mode, kind: view.kind });
+                                session.send({ type: "resign" });
+                            }}
+                        />
+                    ) : (
+                        <View style={styles.resignSpace} />
+                    )}
+                </View>
+                <TimeBar fraction={timer.fraction} />
+                {reconnecting && view.phase !== "ended" ? (
+                    <Banner text={copy.duel.reconnecting} testID="duel-reconnecting" />
+                ) : null}
+                {!reconnecting && view.connected[themSeat] === false && kind === "live" ? (
+                    <Banner
+                        text={copy.duel.theyReconnect(seatName(them))}
+                        tone="wash"
+                        testID="duel-opponent-away"
+                    />
+                ) : null}
+                {view.problem === "match_over" && !view.result ? (
+                    <Banner text={copy.duel.over} tone="wash" />
+                ) : null}
+                <View>
+                    <Scoreboard
+                        you={{
+                            name: copy.duel.you,
+                            rating: ratingText(mine),
+                            score: view.scores[view.you] ?? 0,
                         }}
+                        them={{
+                            name: seatName(them),
+                            rating: ratingText(them),
+                            score: view.scores[themSeat] ?? 0,
+                        }}
+                        kind={kind}
+                        testID="duel-scoreboard"
                     />
-                ) : (
-                    <View style={styles.resignSpace} />
-                )}
-            </View>
-            <TimeBar fraction={timer.fraction} />
-            {reconnecting && view.phase !== "ended" ? (
-                <Banner text={copy.duel.reconnecting} testID="duel-reconnecting" />
-            ) : null}
-            {!reconnecting && view.connected[themSeat] === false && kind === "live" ? (
-                <Banner
-                    text={copy.duel.theyReconnect(seatName(them))}
-                    tone="wash"
-                    testID="duel-opponent-away"
-                />
-            ) : null}
-            {view.problem === "match_over" && !view.result ? (
-                <Banner text={copy.duel.over} tone="wash" />
-            ) : null}
-            <View style={styles.board}>
-                <Scoreboard
-                    you={{
-                        name: copy.duel.you,
-                        rating: ratingText(mine),
-                        score: view.scores[view.you] ?? 0,
-                    }}
-                    them={{
-                        name: seatName(them),
-                        rating: ratingText(them),
-                        score: view.scores[themSeat] ?? 0,
-                    }}
-                    kind={kind}
-                    testID="duel-scoreboard"
-                />
-                {view.seats.length > 2 ? (
-                    <Text style={styles.roomLine}>{copy.duel.roomLine(view.seats.length)}</Text>
-                ) : null}
-            </View>
-            <View style={styles.body}>
-                {view.mode === "sprint" ? (
-                    <SprintBoard
-                        session={session}
-                        view={view}
-                        now={now}
-                        enabled={enabled}
-                        them={themSeat}
-                        hint={guest && view.kind === "ghost"}
-                    />
-                ) : view.mode === "reach" ? (
-                    <ReachBoard
-                        session={session}
-                        view={view}
-                        now={now}
-                        enabled={enabled}
-                        them={themSeat}
-                    />
-                ) : (
-                    <RecallBoard
-                        session={session}
-                        view={view}
-                        now={now}
-                        enabled={enabled}
-                        them={themSeat}
-                    />
-                )}
-                {counting !== null || view.phase === "connecting" ? (
-                    <View style={styles.overlay} testID="duel-countdown">
-                        {counting !== null ? (
-                            <Motion name="zoomin" replay={counting} style={styles.countBox}>
-                                <Num size={120} color={you.you}>
-                                    {counting}
-                                </Num>
-                            </Motion>
-                        ) : (
-                            <Connecting view={view} />
-                        )}
-                    </View>
-                ) : null}
-            </View>
-        </SafeAreaView>
+                    {view.seats.length > 2 ? (
+                        <Text style={styles.roomLine}>{copy.duel.roomLine(view.seats.length)}</Text>
+                    ) : null}
+                </View>
+                <View style={[styles.body, { paddingBottom: insets.bottom + 16 }]}>
+                    {view.mode === "sprint" ? (
+                        <SprintBoard
+                            session={session}
+                            view={view}
+                            now={now}
+                            enabled={enabled}
+                            them={themSeat}
+                            hint={guest && view.kind === "ghost"}
+                        />
+                    ) : view.mode === "reach" ? (
+                        <ReachBoard
+                            session={session}
+                            view={view}
+                            now={now}
+                            enabled={enabled}
+                            them={themSeat}
+                        />
+                    ) : (
+                        <RecallBoard
+                            session={session}
+                            view={view}
+                            now={now}
+                            enabled={enabled}
+                            them={themSeat}
+                        />
+                    )}
+                    {counting !== null || view.phase === "connecting" ? (
+                        <View style={styles.overlay} testID="duel-countdown">
+                            {counting !== null ? (
+                                <Motion name="zoomin" replay={counting} style={styles.countBox}>
+                                    <Num size={120} color={you.you}>
+                                        {counting}
+                                    </Num>
+                                </Motion>
+                            ) : (
+                                <Connecting view={view} />
+                            )}
+                        </View>
+                    ) : null}
+                </View>
+            </SafeAreaView>
+        </FixedType>
     );
 }
 
@@ -511,7 +515,6 @@ const styles = StyleSheet.create({
     },
     resignFill: { position: "absolute", left: 0, top: 0, bottom: 0 },
     resignSpace: { minWidth: 64 },
-    board: { marginHorizontal: -4 },
     roomLine: {
         fontFamily: FONT.sans600,
         fontSize: 12,

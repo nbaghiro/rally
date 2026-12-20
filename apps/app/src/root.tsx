@@ -40,6 +40,8 @@ const WEB_FONTS =
               [FONT.sans600]: require("../assets/fonts/Manrope-SemiBold.ttf"),
               [FONT.sans700]: require("../assets/fonts/Manrope-Bold.ttf"),
               [FONT.sans800]: require("../assets/fonts/Manrope-ExtraBold.ttf"),
+              [FONT.mono400]: require("../assets/fonts/JetBrainsMono-Regular.ttf"),
+              [FONT.mono500]: require("../assets/fonts/JetBrainsMono-Medium.ttf"),
           }
         : {};
 

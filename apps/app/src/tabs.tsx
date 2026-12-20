@@ -1,11 +1,12 @@
 import { BlurView } from "expo-blur";
 import { Redirect, Tabs } from "expo-router";
 import type { ComponentProps } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { copy } from "./copy.ts";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import { COLOR, FONT, Icon, useYou, type IconName } from "./ui.tsx";
 
 /**

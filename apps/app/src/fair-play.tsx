@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 
 import type { FairPlay as FairPlayData, FairPlayNotice } from "@rally/contract/reports";
 
@@ -10,6 +10,7 @@ import { SITE } from "./deep-link.ts";
 import { Motion } from "./motion.tsx";
 import { longDate } from "./pro-card.tsx";
 import { useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Button,
     COLOR,

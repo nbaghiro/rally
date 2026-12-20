@@ -11,7 +11,7 @@ import {
     useSyncExternalStore,
     type ReactNode,
 } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { DailyStep } from "@rally/contract/daily";
@@ -47,6 +47,7 @@ import { boardFromPath, clockText, median, secondsText } from "./match.ts";
 import { Motion } from "./motion.tsx";
 import { usePrefs } from "./prefs.ts";
 import { useMyProfile } from "./profile.tsx";
+import { FixedType, Text } from "./text.tsx";
 import {
     AnswerField,
     Button,
@@ -305,6 +306,7 @@ export function SoloSprint({
 }) {
     const { keypad } = usePrefs();
     const insets = useSafeAreaInsets();
+    const you = useYou();
     const [startAt] = useState(() => Date.now() + (untimedMode ? 600 : COUNTDOWN_MS));
     const now = useNow(100);
     const running = now >= startAt;
@@ -493,7 +495,8 @@ export function SoloSprint({
                     <Text
                         style={[
                             styles.timer,
-                            durationMs !== null && durationMs - elapsed < 10_000 && styles.timerLow,
+                            durationMs !== null &&
+                                durationMs - elapsed < 10_000 && { color: you.you },
                         ]}
                     >
                         {clock}
@@ -587,7 +590,7 @@ export function SoloSprint({
 export function RunScreen({ testID, children }: { testID: string; children: ReactNode }) {
     return (
         <SafeAreaView style={styles.runScreen} edges={["top", "left", "right"]} testID={testID}>
-            {children}
+            <FixedType value>{children}</FixedType>
         </SafeAreaView>
     );
 }
@@ -1102,7 +1105,6 @@ const styles = StyleSheet.create({
         color: COLOR.ink,
         fontVariant: ["tabular-nums"],
     },
-    timerLow: { color: COLOR.signal },
     lane: { marginTop: 12, marginHorizontal: 18 },
     scoreboard: { marginTop: 12 },
     feed: {

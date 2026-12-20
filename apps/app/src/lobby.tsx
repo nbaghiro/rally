@@ -1,7 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useNetworkState } from "expo-network";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import type { Mode } from "@rally/contract/primitives";
@@ -14,6 +14,7 @@ import { api, useServerConfig } from "./api.ts";
 import { copy } from "./copy.ts";
 import { ProBanner } from "./pro-card.tsx";
 import { playerId, useSession } from "./session.ts";
+import { Text } from "./text.tsx";
 import {
     Banner,
     Button,

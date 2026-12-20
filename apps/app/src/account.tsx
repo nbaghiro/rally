@@ -1,19 +1,21 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { Me } from "@rally/contract/account";
 import { COLOR, FONT } from "@rally/brand/tokens";
 
 import { copy } from "./copy.ts";
 import { signOut } from "./session.ts";
-import { Button, Page, RADIUS, SPACE } from "./ui.tsx";
+import { Text } from "./text.tsx";
+import { Button, Page, RADIUS, SPACE, useYou } from "./ui.tsx";
 
 /** The signed-in account: the username on the orange plate, the email, and Sign out. */
 export function Account({ me }: { me: Me }) {
     const [busy, setBusy] = useState(false);
+    const you = useYou();
     return (
         <Page title={copy.account.title} testID="account-screen">
-            <View style={styles.plate}>
+            <View style={[styles.plate, { backgroundColor: you.you }]}>
                 <Text style={styles.handle} testID="account-username">
                     {copy.account.handle(me.username ?? "")}
                 </Text>
@@ -35,7 +37,6 @@ export function Account({ me }: { me: Me }) {
 
 const styles = StyleSheet.create({
     plate: {
-        backgroundColor: COLOR.signal,
         borderRadius: RADIUS.card,
         padding: SPACE.lg,
         gap: SPACE.xs,
