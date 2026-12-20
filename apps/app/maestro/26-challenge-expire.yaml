@@ -10,6 +10,8 @@ tags: [s2.10, ios, android]
 - runFlow:
     file: shared/dev.yaml
     env: { LINK: "open=/u/${output.bot}", SCREEN: "player-screen" }
+# Challenge stays disabled until the profile knows whether this player can be challenged.
+- extendedWaitUntil: { visible: { id: "player-challenge", enabled: true }, timeout: 15000 }
 - tapOn: { id: "player-challenge" }
 - extendedWaitUntil: { visible: { id: "challenge-send" }, timeout: 10000 }
 - tapOn: { id: "challenge-rated-unrated" }

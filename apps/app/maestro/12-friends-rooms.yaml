@@ -72,7 +72,17 @@ tags: [s2.10, s4.1, s3.4, ios, android]
 - extendedWaitUntil: { visible: { id: "incoming-challenge" }, timeout: 20000 }
 - assertVisible: "${output.bot} challenged you"
 - takeScreenshot: challenge-incoming
+# The card slides in; a tap during the slide can land before Accept is under it.
+- waitForAnimationToEnd: { timeout: 3000 }
 - tapOn: { id: "challenge-accept" }
+- extendedWaitUntil:
+    visible: { id: "(challenge-matched|duel-screen)" }
+    timeout: 10000
+    optional: true
+- runFlow:
+    when: { visible: { id: "incoming-challenge" } }
+    commands:
+      - tapOn: { id: "challenge-accept" }
 - extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 30000 }
 - assertVisible: { id: "reach-board" }
 - runFlow: shared/resign.yaml
@@ -112,6 +122,9 @@ tags: [s2.10, s4.1, s3.4, ios, android]
 - takeScreenshot: room-board
 - scrollUntilVisible: { element: { id: "room-close" }, timeout: 30000, visibilityPercentage: 50 }
 - tapOn: { id: "room-close" }
+# The confirmation opens below Close, which can be under the bottom edge on a small screen.
+- scrollUntilVisible:
+    { element: { id: "room-close-confirm" }, timeout: 15000, visibilityPercentage: 100 }
 - tapOn: { id: "room-close-confirm" }
 - extendedWaitUntil:
     { visible: { id: "rooms-screen|room-unavailable|lobby-screen" }, timeout: 20000 }

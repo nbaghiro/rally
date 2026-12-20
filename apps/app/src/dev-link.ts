@@ -114,7 +114,10 @@ export function parseDevLink(params: Record<string, string | string[] | undefine
         const value = params[key];
         return Array.isArray(value) ? value[0] : value;
     };
-    const unknown = Object.keys(params).filter((key) => !KNOWN.has(key));
+    // Expo's own `__expo_` parameters ride along on the link for the development build.
+    const unknown = Object.keys(params).filter(
+        (key) => !KNOWN.has(key) && !key.startsWith("__expo_"),
+    );
 
     const asValue = get("as");
     const as =

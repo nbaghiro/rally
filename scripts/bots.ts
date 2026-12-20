@@ -60,6 +60,7 @@ let counter = 0;
 export async function startBot(input: StartRequest): Promise<Bot> {
     const options = botOptions(input);
     if (input.action === "accept" && !options.acceptFrom) options.acceptFrom = "*";
+    if (input.action === "idle") options.ignoreChallenges = true;
     counter++;
     const bot = new Bot(`bot-${counter}`, options);
     await bot.start();

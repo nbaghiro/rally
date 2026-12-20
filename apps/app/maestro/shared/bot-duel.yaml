@@ -5,8 +5,9 @@ appId: ${APP_ID}
 - tapOn: { id: "lobby-mode-${MODE}" }
 - extendedWaitUntil: { visible: { id: "lobby-rating", text: "[0-9]+.*" }, timeout: 20000 }
 - copyTextFrom: { id: "lobby-rating" }
-- runScript: { file: queue-bot.js, env: { MODE: "${MODE}", RATING: "${maestro.copiedText}" } }
+# Search first, then queue the bot: a slow emulator can tap Play after the bot stopped looking.
 - tapOn: { id: "lobby-play" }
+- runScript: { file: queue-bot.js, env: { MODE: "${MODE}", RATING: "${maestro.copiedText}" } }
 - extendedWaitUntil: { visible: { id: "duel-screen" }, timeout: 60000 }
 - assertNotVisible: { id: "duel-scoreboard", text: ".*\\((ghost|pace line)\\).*" }
 - extendedWaitUntil: { notVisible: { id: "duel-countdown" }, timeout: 20000, optional: true }

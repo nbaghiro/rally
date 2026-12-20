@@ -354,6 +354,8 @@ function DoneLink({ onPress }: { onPress: () => void }) {
             accessibilityRole="button"
             accessibilityLabel={copy.results.done}
             onPress={onPress}
+            // Done sits where Resign was; a hold meant for Resign shouldn't skip the result.
+            onLongPress={() => undefined}
             hitSlop={10}
             testID="results-done"
         >
@@ -630,6 +632,8 @@ function ReachDetail({ summary }: { summary: Summary }) {
         summary.reach.length > 0
             ? summary.reach.map((end) => end.round)
             : [...new Set([...mine, ...theirs].map((r) => r.idx))].sort((a, b) => a - b);
+    // A duel resigned before the first round ended has nothing to list.
+    if (rounds.length === 0) return null;
     return (
         <View style={styles.rounds} testID="results-rounds">
             <Label>{copy.results.rounds}</Label>
@@ -669,7 +673,13 @@ function ReachDetail({ summary }: { summary: Summary }) {
                             return (
                                 <View key={seat} style={styles.pathLine}>
                                     <PathMark mine={seat === summary.you} />
-                                    <Text style={styles.pathName}>{name}</Text>
+                                    <Text
+                                        style={styles.pathName}
+                                        numberOfLines={1}
+                                        ellipsizeMode="tail"
+                                    >
+                                        {name}
+                                    </Text>
                                     <Text style={styles.pathSteps} numberOfLines={2}>
                                         {path
                                             ? path.path.length > 0
@@ -704,6 +714,7 @@ function RecallDetail({ summary }: { summary: Summary }) {
     const theirs = summary.rows[summary.them] ?? [];
     const reached = Math.max(0, ...[...mine, ...theirs].map((r) => r.idx + 1));
     const rounds = Array.from({ length: reached }, (_, i) => i);
+    if (reached === 0) return null;
     return (
         <View style={styles.rounds} testID="results-rounds">
             <Label>{copy.results.reached(reached)}</Label>
@@ -730,7 +741,13 @@ function RecallDetail({ summary }: { summary: Summary }) {
                         ].map(({ seat, row, name }) => (
                             <View key={seat} style={styles.pathLine}>
                                 <PathMark mine={seat === summary.you} />
-                                <Text style={styles.pathName}>{name}</Text>
+                                <Text
+                                    style={styles.pathName}
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                >
+                                    {name}
+                                </Text>
                                 <Text style={styles.pathTime}>
                                     {row?.ms != null ? secondsText(row.ms) : copy.results.missed}
                                 </Text>
@@ -914,7 +931,7 @@ const styles = StyleSheet.create({
         transform: [{ skewX: "-20deg" }],
     },
     pathMarkThem: { backgroundColor: COLOR.ink },
-    pathName: { fontFamily: FONT.sans700, fontSize: 13, color: COLOR.ink, width: 76 },
+    pathName: { fontFamily: FONT.sans700, fontSize: 13, color: COLOR.ink, width: 96 },
     pathSteps: { flex: 1, fontFamily: FONT.sans500, fontSize: 12.5, color: COLOR.ink2 },
     pathTime: { marginLeft: "auto", fontFamily: FONT.sans600, fontSize: 12.5, color: COLOR.ink },
     below: {

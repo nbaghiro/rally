@@ -1,6 +1,7 @@
-# The league's other states. A new account with no XP this week isn't in a league yet and is asked
-# to play. After the week ends and before the hourly job settles it, amara's table says it's being
-# settled; once the job has run, the table shows again with the week's final places. The clock
+# The league's states. A new account with no XP this week isn't in a league yet and is asked to
+# play. After it plays the daily it joins one; once the week ends and before the hourly job settles
+# it, the table says it's being settled, and once the job has run the table shows again with the
+# week's final places. Each run uses a new account, since a settled week stays settled. The clock
 # goes back when the flow ends.
 appId: ${APP_ID}
 name: 27-league-states
@@ -8,14 +9,69 @@ tags: [s3.2, ios, android]
 onFlowComplete:
   - runScript: shared/clock-reset.js
 ---
-- runFlow: { file: shared/as.yaml, env: { WHO: newcomer, OPEN: /league, SCREEN: league-screen } }
+- evalScript: ${output.stamp = String(Date.now()).slice(-8)}
+- evalScript: ${output.email = EMAIL_BASE.replace("@", "+league-" + maestro.platform + "-" + output.stamp + "@")}
+- evalScript: ${output.username = "lg_" + maestro.platform.charAt(0) + output.stamp}
+- runFlow: shared/open.yaml
+- runFlow: { file: shared/dev.yaml, env: { LINK: "as=out&open=/", SCREEN: "welcome-sign-in" } }
+- tapOn: { id: "welcome-sign-in" }
+- extendedWaitUntil: { visible: { id: "sign-in-email" }, timeout: 20000 }
+- tapOn: { id: "sign-in-email" }
+- tapOn: { id: "sign-in-email-field" }
+- inputText: ${output.email}
+- tapOn: { id: "sign-in-send" }
+- extendedWaitUntil: { visible: { id: "sign-in-code" }, timeout: 20000 }
+- runFlow: { file: shared/email-code.yaml, env: { EMAIL: "${output.email}" } }
+- tapOn: { id: "sign-in-code" }
+- inputText: ${output.code}
+- extendedWaitUntil: { visible: { id: "sign-up-submit" }, timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { id: "sign-up-month-5" }
+- tapOn: { id: "sign-up-year" }
+- inputText: "1996"
+- tapOn: "Set up your account"
+- extendedWaitUntil: { visible: "That username is (free|taken).*", timeout: 20000 }
+# The tap can put the cursor before the suggestion's last letter, so check and clear again.
+- tapOn: { id: "sign-up-username" }
+- eraseText: 40
+- inputText: ${output.username}
+- runFlow:
+    when: { notVisible: { id: "sign-up-username", text: "${output.username}" } }
+    commands:
+      - eraseText: 40
+      - inputText: ${output.username}
+- assertVisible: { id: "sign-up-username", text: "${output.username}" }
+- extendedWaitUntil: { visible: "That username is free.", timeout: 20000 }
+- hideKeyboard
+- tapOn: { id: "sign-up-submit" }
+- extendedWaitUntil: { visible: { id: "lobby-screen" }, timeout: 30000 }
+
+- tapOn: { id: "tab-league" }
 - extendedWaitUntil: { visible: { id: "league-none" }, timeout: 15000 }
 - assertVisible: "Play a rated duel or the daily to join this week's league."
 - assertVisible: { id: "league-play" }
 - takeScreenshot: league-none
 
-- runFlow: { file: shared/dev.yaml, env: { LINK: "as=amara&open=/lobby", SCREEN: "lobby-screen" } }
-- runScript: { file: shared/league-end.js, env: { USER: "amara_o", MINUTES: "10" } }
+# The daily's XP puts the account in this week's league.
+- tapOn: { id: "tab-daily" }
+- extendedWaitUntil: { visible: { id: "daily-start", enabled: true }, timeout: 30000 }
+- tapOn: { id: "daily-start" }
+- extendedWaitUntil: { visible: { id: "five-start" }, timeout: 15000 }
+- tapOn: { id: "five-start" }
+- extendedWaitUntil: { visible: { id: "drill-question" }, timeout: 15000 }
+- repeat:
+    while: { visible: { id: "drill-question" } }
+    times: 12
+    commands: [{ runFlow: shared/answer.yaml }]
+- extendedWaitUntil: { visible: { id: "puzzle-target" }, timeout: 20000 }
+- repeat:
+    while: { notVisible: "Tap again to give up" }
+    times: 3
+    commands: [{ tapOn: { id: "daily-give-up" } }]
+- tapOn: { id: "daily-give-up" }
+- extendedWaitUntil: { visible: { id: "daily-result" }, timeout: 20000 }
+
+- runScript: { file: shared/league-end.js, env: { USER: "${output.username}", MINUTES: "10" } }
 - runFlow: { file: shared/dev.yaml, env: { LINK: "open=/league", SCREEN: "league-screen" } }
 - extendedWaitUntil: { visible: { id: "league-settling" }, timeout: 15000 }
 - assertVisible: "This week's league is being settled.*"

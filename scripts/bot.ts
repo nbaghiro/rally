@@ -26,6 +26,8 @@ export type BotOptions = {
     games: number;
     /** Accept challenges from this username only (or anyone, with "*"). */
     acceptFrom?: string;
+    /** Leave challenges unanswered, so they run out. */
+    ignoreChallenges?: boolean;
 };
 
 export type BotResult = {
@@ -174,7 +176,7 @@ export class Bot {
             this.note(`matched ${String(message.matchId)}`);
             await wait(Number(message.revealUntil) - (Date.now() + this.offset));
             await this.play(String(message.matchId));
-        } else if (message.type === "challenge") {
+        } else if (message.type === "challenge" && !this.options.ignoreChallenges) {
             const challenge = message.challenge as { id: string; from: { username: string } };
             const from = this.options.acceptFrom;
             const accept = from === "*" || from === challenge.from.username;

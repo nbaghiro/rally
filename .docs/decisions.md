@@ -934,3 +934,8 @@ confirmation where marked.
 - **`POST /v1/dev/config`** sets maintenance or the minimum protocol without staff sign-in, for
   the device flows. Like every dev route it answers only with the stand-ins on, and it writes the
   same audit rows as the console, under `dev@rally.localhost`.
+- **Settling a league drops its cached table,** so the "being settled" banner goes as soon as
+  the hourly job writes the moves, rather than up to 30 seconds later.
+- **Development links ignore Expo's own `__expo_` parameters,** which the development build adds
+  to every link and which the dev screen used to report as not understood.
+- **An `idle` bot leaves challenges unanswered,** so a device flow can watch one run out.

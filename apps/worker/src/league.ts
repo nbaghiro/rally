@@ -83,9 +83,17 @@ export async function enrol(db: Driver, playerId: string, at: number): Promise<b
 type TableRow = Awaited<ReturnType<typeof tableOf>>[number];
 
 /** The table, kept 30 seconds in the Cache API so an open league screen doesn't recompute it. */
+function tableKey(leagueId: string): Request {
+    return new Request(`https://cache.rally.internal/leagues/${leagueId}`);
+}
+
+async function tableCache(): Promise<Cache | null> {
+    return typeof caches === "undefined" ? null : caches.open("rally");
+}
+
 async function cachedTable(db: Driver, group: LeagueGroup): Promise<TableRow[]> {
-    const key = new Request(`https://cache.rally.internal/leagues/${group.leagueId}`);
-    const cache = typeof caches === "undefined" ? null : await caches.open("rally");
+    const key = tableKey(group.leagueId);
+    const cache = await tableCache();
     const hit = await cache?.match(key);
     if (hit) return (await hit.json()) as TableRow[];
     const rows = await tableOf(db, group);
@@ -213,6 +221,8 @@ export async function settleLeagues(env: Env, db: Driver, at: number): Promise<s
             move: (r.move > 0 ? 1 : r.move < 0 ? -1 : 0) as -1 | 0 | 1,
         }));
         const { rows: written } = await db.query(settle(group.id, moves));
+        // A cached table would keep saying the week is being settled.
+        await (await tableCache())?.delete(tableKey(group.id));
         const mine = new Set(written.map((r) => String(r.player_id)));
         const told = moves.filter((m) => mine.has(m.playerId));
         members += told.length;

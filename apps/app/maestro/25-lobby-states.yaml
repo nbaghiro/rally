@@ -23,7 +23,13 @@ onFlowComplete:
 - runScript: { file: shared/config.js, env: { PROTOCOL: "999" } }
 - runFlow: shared/open.yaml
 - extendedWaitUntil: { visible: { id: "update-required-screen" }, timeout: 30000 }
-- assertVisible: { id: "update-required-action" }
+- assertVisible: "Update Rally to keep playing"
+# The button needs a store page: Google Play's follows from the package; the App Store's needs the
+# listing's id, which doesn't exist yet.
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - assertVisible: { id: "update-required-action" }
 - assertNotVisible: { id: "welcome-play" }
 - takeScreenshot: update-required
 - runScript: { file: shared/config.js, env: { PROTOCOL: "1" } }
