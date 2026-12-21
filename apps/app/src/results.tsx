@@ -205,7 +205,11 @@ export function Results() {
 
     const done = () => {
         if (id) leaveMatch(id);
-        router.replace((takeWaiting() ?? (Platform.OS === "web" ? "/" : "/lobby")) as Href);
+        const waiting = takeWaiting();
+        if (waiting) router.replace(waiting as Href);
+        else if (Platform.OS === "web") router.replace("/");
+        // Back to the lobby already under the result, so the stack never holds two.
+        else router.dismissTo("/lobby");
     };
     const again = () => {
         if (id) leaveMatch(id);

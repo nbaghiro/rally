@@ -1,4 +1,6 @@
 # Answers the Sprint question on screen (a duel's, a drill's or five a day's) with the keypad.
+# The duel's clock keeps the screen moving, so a tap that waits for it to settle can land after
+# the result has replaced the keypad, on whatever sits there. Key taps don't wait or retry.
 appId: ${APP_ID}
 ---
 - runFlow: menu.yaml
@@ -6,16 +8,71 @@ appId: ${APP_ID}
 - runScript: answer.js
 - runFlow:
     when: { true: "${output.neg == '1'}" }
-    commands: [{ tapOn: { id: "key-minus", optional: true } }]
+    commands:
+      [
+        {
+          tapOn:
+            {
+              id: "key-minus",
+              optional: true,
+              retryTapIfNoChange: false,
+              waitToSettleTimeoutMs: 200,
+            },
+        },
+      ]
 - runFlow:
     when: { true: "${output.n >= 1}" }
-    commands: [{ tapOn: { id: "key-${output.d0}", optional: true } }]
+    commands:
+      [
+        {
+          tapOn:
+            {
+              id: "key-${output.d0}",
+              optional: true,
+              retryTapIfNoChange: false,
+              waitToSettleTimeoutMs: 200,
+            },
+        },
+      ]
 - runFlow:
     when: { true: "${output.n >= 2}" }
-    commands: [{ tapOn: { id: "key-${output.d1}", optional: true } }]
+    commands:
+      [
+        {
+          tapOn:
+            {
+              id: "key-${output.d1}",
+              optional: true,
+              retryTapIfNoChange: false,
+              waitToSettleTimeoutMs: 200,
+            },
+        },
+      ]
 - runFlow:
     when: { true: "${output.n >= 3}" }
-    commands: [{ tapOn: { id: "key-${output.d2}", optional: true } }]
+    commands:
+      [
+        {
+          tapOn:
+            {
+              id: "key-${output.d2}",
+              optional: true,
+              retryTapIfNoChange: false,
+              waitToSettleTimeoutMs: 200,
+            },
+        },
+      ]
 - runFlow:
     when: { true: "${output.n >= 4}" }
-    commands: [{ tapOn: { id: "key-${output.d3}", optional: true } }]
+    commands:
+      [
+        {
+          tapOn:
+            {
+              id: "key-${output.d3}",
+              optional: true,
+              retryTapIfNoChange: false,
+              waitToSettleTimeoutMs: 200,
+            },
+        },
+      ]

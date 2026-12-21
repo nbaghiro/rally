@@ -30,16 +30,14 @@ appId: ${APP_ID}
 - extendedWaitUntil: { notVisible: { id: "duel-countdown" }, timeout: 20000, optional: true }
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 61-duel-${MODE}
+# The store's first screenshot is a Sprint duel in play, so it is taken after one answer, well
+# inside the 90 seconds even while the device records, and the flow fails if the duel is over.
 - runFlow:
-    when: { visible: { id: "sprint-question" } }
+    when: { true: "${MODE == 'sprint'}" }
     commands:
-      - repeat:
-          times: 2
-          commands: [{ runFlow: answer.yaml }]
-      # Slower devices can reach the end of the duel here; only a duel still on is saved.
-      - runFlow:
-          when: { visible: { id: "sprint-question" } }
-          commands: [{ takeScreenshot: "62-duel-${MODE}-playing" }]
+      - runFlow: answer.yaml
+      - assertVisible: { id: "sprint-question" }
+      - takeScreenshot: "62-duel-${MODE}-playing"
 - runFlow:
     when: { true: "${RECORD == '1'}" }
     commands:

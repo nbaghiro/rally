@@ -3,7 +3,9 @@
 appId: ${APP_ID}
 ---
 - runFlow: menu.yaml
-- scrollUntilVisible: { element: { id: "results-done" }, timeout: 15000, optional: true }
+# Done is in the header, so a result scrolled down is scrolled back up to it.
+- scrollUntilVisible:
+    { element: { id: "results-done" }, direction: UP, timeout: 15000, optional: true }
 - repeat:
     while: { visible: { id: "results-done" } }
     times: 3

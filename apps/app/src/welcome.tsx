@@ -1,7 +1,7 @@
 import { useNetworkState } from "expo-network";
 import { useRouter, type Href } from "expo-router";
 import { useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Polygon } from "react-native-svg";
 
@@ -27,6 +27,10 @@ import {
 /** A Sprint ghost duel, unrated, marked as the player's first for the keypad hint. */
 const FIRST_DUEL = "/search?mode=sprint&rated=0&ghost=1&first=1";
 
+/** The text column's width, and the window width from which the slab moves beside it. */
+const COLUMN = 480;
+const WIDE = 900;
+
 /**
  * The one welcome screen (product.md 1.3): the logo, the line, Play a duel and a quieter "I have
  * an account". Play a duel makes a guest and goes straight to a Sprint ghost duel, with no
@@ -40,6 +44,10 @@ export function Welcome() {
     const offline = network.isConnected === false || network.isInternetReachable === false;
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
+    const size = useWindowDimensions();
+    // On a wide window the centred text would run across the slab, so the slab keeps to the
+    // margin beside the column.
+    const field = size.width >= WIDE ? { width: (size.width - COLUMN) / 2 - SPACE.xl } : null;
 
     function play() {
         setBusy(true);
@@ -60,7 +68,7 @@ export function Welcome() {
 
     return (
         <View style={styles.page} testID="welcome-screen">
-            <View style={styles.field} pointerEvents="none">
+            <View style={[styles.field, field]} pointerEvents="none">
                 <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <Polygon points="34,0 100,0 100,100 0,100" fill={you.you} />
                 </Svg>
@@ -148,7 +156,7 @@ const styles = StyleSheet.create({
     middle: {
         flex: 1,
         justifyContent: "center",
-        maxWidth: 480,
+        maxWidth: COLUMN,
         width: "100%",
         alignSelf: "center",
     },
@@ -183,7 +191,7 @@ const styles = StyleSheet.create({
         color: COLOR.ink,
     },
     detail: { color: COLOR.ink2, marginTop: SPACE.md },
-    actions: { gap: SPACE.sm, width: "100%", maxWidth: 480, alignSelf: "center" },
+    actions: { gap: SPACE.sm, width: "100%", maxWidth: COLUMN, alignSelf: "center" },
     fine: {
         fontFamily: FONT.sans500,
         fontSize: 13,

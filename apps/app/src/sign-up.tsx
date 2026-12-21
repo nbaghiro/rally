@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from "expo-router";
+import { Redirect } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -9,7 +9,7 @@ import { usernameProblem } from "@rally/rules/usernames";
 import { track } from "./analytics.ts";
 import { ApiError } from "./api.ts";
 import { copy } from "./copy.ts";
-import { goHome } from "./go-home.ts";
+import { useGoHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import {
     ageBlocked,
@@ -49,7 +49,7 @@ function nameProblem(name: string): string | null {
  * typed. Under 13 removes the identity and keeps this device from trying again for a day.
  */
 export function SignUp() {
-    const router = useRouter();
+    const goHome = useGoHome();
     const session = useSession();
     const [month, setMonth] = useState<number | null>(null);
     const [year, setYear] = useState("");
@@ -122,7 +122,7 @@ export function SignUp() {
         return (
             <Page title={copy.profile.blockedTitle} testID="age-blocked-screen">
                 <Text style={styles.body}>{copy.profile.blockedBody}</Text>
-                <Button label={copy.profile.blockedAction} onPress={() => goHome(router)} />
+                <Button label={copy.profile.blockedAction} onPress={() => goHome()} />
             </Page>
         );
     }
@@ -146,7 +146,7 @@ export function SignUp() {
                     method: done.me.methods[0] ?? null,
                     merged: done.merged,
                 });
-                goHome(router);
+                goHome();
             })
             .catch((error: unknown) => {
                 setBusy(false);
@@ -268,7 +268,7 @@ export function SignUp() {
                 disabled={busy}
                 onPress={() => {
                     signOut()
-                        .then(() => goHome(router))
+                        .then(() => goHome())
                         .catch(() => undefined);
                 }}
                 testID="sign-up-sign-out"

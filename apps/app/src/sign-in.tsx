@@ -6,7 +6,7 @@ import { COLOR, FONT } from "@rally/brand/tokens";
 
 import { AppleLogo, GoogleLogo } from "./brand-logos.tsx";
 import { copy } from "./copy.ts";
-import { goHome } from "./go-home.ts";
+import { useGoHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { offered, signInWith, type Provider } from "./social.ts";
 import { Text } from "./text.tsx";
@@ -15,6 +15,7 @@ import { Button, Notice, Page } from "./ui.tsx";
 /** Product.md 1.4: Apple (iPhone and the web), Google, and email with a code and a link. */
 export function SignIn() {
     const router = useRouter();
+    const goHome = useGoHome();
     const [busy, setBusy] = useState<Provider | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
 
@@ -25,7 +26,7 @@ export function SignIn() {
             .then((result) => {
                 if (result === "redirected") return;
                 setBusy(null);
-                if (result === "signed_in") goHome(router);
+                if (result === "signed_in") goHome();
                 else if (result === "failed") setProblem(copy.signIn.failed);
             })
             .catch((error: unknown) => {

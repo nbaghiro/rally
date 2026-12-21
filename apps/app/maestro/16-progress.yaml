@@ -1,7 +1,7 @@
 # Progress for amara: the You tab with ratings, division, level and streak; the ratings screen
 # with each mode's division; the streak with its freezes and calendar; level and XP; the league
-# table with the promotion line and the time left; leaderboards by mode and scope with her place;
-# another player's profile with the head to head. A new account shows provisional ratings with a
+# table with the promotion line (or the small-group note) and the time left; leaderboards by mode
+# and scope with her place; another player's profile with the head to head. A new account shows provisional ratings with a
 # "?" and is told why it isn't on the boards yet.
 appId: ${APP_ID}
 name: 16-progress
@@ -53,7 +53,17 @@ tags: [s3.1, s3.2, s3.3, s3.4, s3.5, s3.6, ios, android]
 - assertVisible: { id: "league-head" }
 - assertVisible: ".*league.*"
 - assertVisible: ".* left this week.*"
-- assertVisible: "Promotion to .*"
+# Groups fill as players earn XP, so early in the week amara's group can be too small to have
+# anyone below the promotion line. The screen says so instead of drawing the line.
+- runFlow:
+    when: { notVisible: "Promotion to .*" }
+    commands:
+      - assertVisible: "Everyone in this group is in the promotion places so far."
+      - assertVisible: ".*This group has [0-9]+ players? so far.*"
+- runFlow:
+    when: { visible: "Promotion to .*" }
+    commands:
+      - assertNotVisible: "Everyone in this group is in the promotion places so far."
 - takeScreenshot: league
 - scrollUntilVisible:
     { element: { id: "league-more" }, timeout: 30000, visibilityPercentage: 50, optional: true }

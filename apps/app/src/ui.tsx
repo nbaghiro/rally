@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
     ActivityIndicator,
+    Keyboard,
     KeyboardAvoidingView,
     Platform,
     Pressable,
@@ -12,6 +13,7 @@ import {
     TextInput,
     View,
     type DimensionValue,
+    type ScrollViewInstance,
     type StyleProp,
     type TextInputProps,
     type TextStyle,
@@ -847,6 +849,9 @@ function BackButton({
     );
 }
 
+/** Room under a focused field for its help or problem line. */
+const FIELD_BELOW = 72;
+
 /** A form screen: an optional back button, the Kanit title, a line under it and the content. */
 export function Page({
     title,
@@ -863,15 +868,41 @@ export function Page({
     testID?: string;
     children: ReactNode;
 }) {
+    const scroll = useRef<ScrollViewInstance>(null);
+    const shown = useRef(0);
+    // Keeps the focused field's help or problem line, which sits under it, above the keyboard.
+    useEffect(() => {
+        const sub = Keyboard.addListener("keyboardDidShow", () => {
+            const field = TextInput.State.currentlyFocusedInput();
+            const view = scroll.current;
+            const content = view?.getInnerViewRef();
+            if (!field || !view || !content) return;
+            // After the avoiding view has given the keyboard its room.
+            setTimeout(() => {
+                field.measureLayout(content, (_x, y, _w, height) => {
+                    const bottom = y + height + FIELD_BELOW;
+                    if (bottom > shown.current) {
+                        view.scrollTo({ y: bottom - shown.current, animated: true });
+                    }
+                });
+            }, 120);
+        });
+        return () => sub.remove();
+    }, []);
     return (
         <SafeAreaView style={styles.screen} testID={testID}>
             <KeyboardAvoidingView
                 style={styles.screen}
-                behavior={Platform.OS === "ios" ? "padding" : undefined}
+                // Android draws edge to edge, so the window no longer shrinks for the keyboard.
+                behavior="padding"
             >
                 <ScrollView
+                    ref={scroll}
                     contentContainerStyle={styles.pageContent}
                     keyboardShouldPersistTaps="handled"
+                    onLayout={(event) => {
+                        shown.current = event.nativeEvent.layout.height;
+                    }}
                 >
                     {back && backLabel ? (
                         <BackButton label={backLabel} onPress={back} style={styles.pageBack} />

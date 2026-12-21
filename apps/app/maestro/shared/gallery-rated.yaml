@@ -28,7 +28,8 @@ appId: ${APP_ID}
 # On a slow emulator the duel can end under the answer taps, and one lands on Share result.
 - runFlow:
     when: { visible: "Sharing text", platform: Android }
-    commands: [{ back }]
+    commands:
+      - back
 - extendedWaitUntil: { visible: { id: "results-screen" }, timeout: 300000 }
 - extendedWaitUntil: { visible: { id: "results-change" }, timeout: 20000, optional: true }
 - takeScreenshot: 64-results-rated-rematch

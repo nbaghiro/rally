@@ -147,4 +147,16 @@ describe("league table", () => {
         expect(promotionGap(rows, "p09", 5)).toBeNull();
         expect(promotionGap(rows, "nobody", 2)).toBeNull();
     });
+
+    it("has no gap while everyone in a small group is in the promotion places", () => {
+        const rows = table(
+            [
+                { playerId: "a", points: 65, reachedAt: 1 },
+                { playerId: "b", points: 5, reachedAt: 2 },
+            ],
+            3,
+        );
+        expect(rows.map((row) => row.move)).toEqual([1, 1]);
+        expect(promotionGap(rows, "a", 3)).toBeNull();
+    });
 });

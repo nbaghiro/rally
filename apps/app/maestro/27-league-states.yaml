@@ -53,6 +53,7 @@ onFlowComplete:
 - takeScreenshot: league-none
 
 # The daily's XP puts the account in this week's league.
+- runScript: { file: shared/league-gap.js, env: { USER: "${output.username}" } }
 - tapOn: { id: "tab-daily" }
 - extendedWaitUntil: { visible: { id: "daily-start", enabled: true }, timeout: 30000 }
 - tapOn: { id: "daily-start" }

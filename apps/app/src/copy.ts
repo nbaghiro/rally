@@ -187,8 +187,13 @@ export const copy = {
                 : move < 0
                   ? `You moved down to the ${tier} league.`
                   : `You stayed in the ${tier} league.`,
-        rules: (ends: string) =>
-            `When the week ends, ${ends}, the top 7 move up and the bottom 5 move down. Ties go to whoever reached the score first.`,
+        allUp: "Everyone in this group is in the promotion places so far.",
+        rules: (ends: string, size?: number) =>
+            `${
+                size !== undefined && size < 30
+                    ? `This group has ${size} ${size === 1 ? "player" : "players"} so far and fills up to 30 as players earn XP this week. `
+                    : ""
+            }When the week ends, ${ends}, the top 7 move up and the bottom 5 move down. In a smaller group nobody in the top 7 moves down. Ties go to whoever reached the score first.`,
         guest: "Leagues are for accounts. Save your rating to join this week's league.",
         save: "Save your rating",
         loadFailed: "The league table couldn't be loaded. Check your connection and try again.",

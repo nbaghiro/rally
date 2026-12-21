@@ -7,7 +7,7 @@ import { usernameProblem } from "@rally/rules/usernames";
 
 import { ApiError, api } from "./api.ts";
 import { copy } from "./copy.ts";
-import { goHome } from "./go-home.ts";
+import { useGoHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { checkUsername, setMe, signOut, useSession } from "./session.ts";
 import { Text } from "./text.tsx";
@@ -55,6 +55,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
  */
 export function SettingsAccount() {
     const router = useRouter();
+    const goHome = useGoHome();
     const session = useSession();
     const [busy, setBusy] = useState<"here" | "everywhere" | "name" | "country" | null>(null);
     const [editing, setEditing] = useState(false);
@@ -137,7 +138,7 @@ export function SettingsAccount() {
     const leave = (everywhere: boolean) => {
         setBusy(everywhere ? "everywhere" : "here");
         signOut(everywhere)
-            .then(() => goHome(router))
+            .then(() => goHome())
             .catch(() => setBusy(null));
     };
 

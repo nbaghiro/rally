@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Email } from "@rally/contract/auth";
 
 import { copy } from "./copy.ts";
-import { goHome } from "./go-home.ts";
+import { useGoHome } from "./go-home.ts";
 import { needsNewCode, problemFor } from "./problems.ts";
 import { sendCode, verifyCode } from "./session.ts";
 import { Button, Field, Notice, Page } from "./ui.tsx";
@@ -15,6 +15,7 @@ import { Button, Field, Notice, Page } from "./ui.tsx";
  */
 export function SignInEmail() {
     const router = useRouter();
+    const goHome = useGoHome();
     const params = useLocalSearchParams<{ email?: string }>();
     const [email, setEmail] = useState(params.email ?? "");
     const [step, setStep] = useState<"email" | "code">("email");
@@ -61,7 +62,7 @@ export function SignInEmail() {
         setProblem(null);
         setInfo(null);
         verifyCode(email, value)
-            .then(() => goHome(router))
+            .then(() => goHome())
             .catch((error: unknown) => {
                 setBusy(false);
                 setProblem(problemFor(error));

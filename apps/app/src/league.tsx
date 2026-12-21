@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Line } from "react-native-svg";
 
 import type { League as LeagueData, LeagueRow } from "@rally/contract/league";
-import { TIERS } from "@rally/rules/leagues";
+import { PROMOTED, TIERS } from "@rally/rules/leagues";
 
 import { api } from "./api.ts";
 import { copy } from "./copy.ts";
@@ -252,7 +252,9 @@ export function League() {
                                     ? t.topTier
                                     : data.promotionGap !== null
                                       ? t.gap(data.promotionGap)
-                                      : ""}
+                                      : data.rows.length <= PROMOTED
+                                        ? t.allUp
+                                        : ""}
                             </Text>
                         </View>
                         <View
@@ -376,7 +378,9 @@ export function League() {
                         </View>
                     ) : null}
                     <View style={styles.section}>
-                        <Text style={styles.help}>{t.rules(endsText(data.endsAt))}</Text>
+                        <Text style={styles.help}>
+                            {t.rules(endsText(data.endsAt), data.rows.length)}
+                        </Text>
                     </View>
                 </>
             )}

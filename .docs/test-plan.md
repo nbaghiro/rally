@@ -110,7 +110,7 @@ The e2e suites run against `pnpm stack` (19500 to 19519). Maestro runs on the sh
 | 3.1 | Ratings and divisions in the profile reply | api | `e2e/api/progress.e2e.ts` | Planned |
 | 3.1 | Glicko-2, demotion margin, overall weights | rules | `glicko.test.ts`, `divisions.test.ts`, `ratings.test.ts` | Exists |
 | 3.1 | `rebuild-ratings` matches `ratings` | db | `ratings.db.test.ts` | Exists |
-| 3.2 | League table, promotion and relegation lines, countdown, not joined, settling | ios, android | `16-progress.yaml`, `27-league-states.yaml` | Exists. The settled banner itself isn't asserted: it compares the week's end with the phone's clock, which the dev clock doesn't move |
+| 3.2 | League table, promotion and relegation lines (or, early in the week, the note that a small group is all in the promotion places), countdown, not joined, settling | ios, android | `16-progress.yaml`, `27-league-states.yaml` | Exists. The settled banner itself isn't asserted: it compares the week's end with the phone's clock, which the dev clock doesn't move. Run between Sunday 21:00 and the next week's start, 27 moves the dev clock into the next week first, since XP in that gap joins no league |
 | 3.2 | Settlement across timezone bands with the dev clock and the cron | api, objects | `e2e/api/leagues.e2e.ts`, `progress.workerd.test.ts` | Planned, exists |
 | 3.2 | Tiers and settlement | rules | `leagues.test.ts` | Exists |
 | 3.3 | Boards by mode and scope, your place, not eligible reasons (holds never shown) | ios, android, api | `16-progress.yaml`, `e2e/api/leaderboards.e2e.ts` | Exists (apps), planned (api) |

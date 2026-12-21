@@ -1,10 +1,9 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 
 import { api, currentSessionToken } from "./api.ts";
 import { copy } from "./copy.ts";
-import { goHome } from "./go-home.ts";
+import { useGoHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { purchases, usePro } from "./purchase.ts";
 import { signOut, useSession } from "./session.ts";
@@ -20,7 +19,7 @@ const t = copy.deleteAccount;
  * store's own page. Typing the username confirms.
  */
 export function DeleteAccount() {
-    const router = useRouter();
+    const goHome = useGoHome();
     const session = useSession();
     const { pro } = usePro();
     const [typed, setTyped] = useState("");
@@ -37,7 +36,7 @@ export function DeleteAccount() {
         setProblem(null);
         api("DELETE /v1/me", { body: { confirm: true, session: token } })
             .then(() => signOut())
-            .then(() => goHome(router))
+            .then(() => goHome())
             .catch((error: unknown) => {
                 setBusy(false);
                 setProblem(error instanceof Error ? problemFor(error) : t.failed);

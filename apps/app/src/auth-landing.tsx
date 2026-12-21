@@ -5,7 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { COLOR } from "@rally/brand/tokens";
 
 import { copy } from "./copy.ts";
-import { goHome } from "./go-home.ts";
+import { useGoHome } from "./go-home.ts";
 import { problemFor } from "./problems.ts";
 import { verifyCode } from "./session.ts";
 import { finishRedirect } from "./social.ts";
@@ -17,6 +17,7 @@ import { Button, Notice, Page, useYou } from "./ui.tsx";
  */
 export function AuthLanding() {
     const router = useRouter();
+    const goHome = useGoHome();
     const you = useYou();
     const params = useLocalSearchParams<{
         handoff?: string;
@@ -42,7 +43,7 @@ export function AuthLanding() {
         run()
             .then((result) => {
                 if (!live) return;
-                if (result === "signed_in") goHome(router);
+                if (result === "signed_in") goHome();
                 else if (result === "cancelled") router.replace("/sign-in");
                 else setProblem(copy.signIn.failed);
             })
@@ -52,7 +53,7 @@ export function AuthLanding() {
         return () => {
             live = false;
         };
-    }, [code, email, handoff, error, router]);
+    }, [code, email, handoff, error, router, goHome]);
 
     if (!problem) {
         return (

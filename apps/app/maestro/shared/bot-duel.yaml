@@ -3,6 +3,7 @@
 appId: ${APP_ID}
 ---
 - tapOn: { id: "lobby-mode-${MODE}" }
+- extendedWaitUntil: { visible: { id: "lobby-mode-${MODE}", selected: true }, timeout: 10000 }
 - extendedWaitUntil: { visible: { id: "lobby-rating", text: "[0-9]+.*" }, timeout: 20000 }
 - copyTextFrom: { id: "lobby-rating" }
 # Search first, then queue the bot: a slow emulator can tap Play after the bot stopped looking.

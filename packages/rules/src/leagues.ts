@@ -156,7 +156,7 @@ export function table(standings: readonly Standing[], tier: number): Row[] {
 /**
  * Points between a player and the promotion line: positive is the lead over the first place
  * below the line, negative is how far they are from the last place above it. Null in the top
- * tier or for a player not in the table.
+ * tier, for a player not in the table, or while the group is too small to have anyone below it.
  */
 export function promotionGap(rows: readonly Row[], playerId: string, tier: number): number | null {
     if (clampTier(tier) === TIERS.length - 1) {
@@ -168,7 +168,7 @@ export function promotionGap(rows: readonly Row[], playerId: string, tier: numbe
     }
     if (me.place <= PROMOTED) {
         const below = rows[PROMOTED];
-        return below === undefined ? me.points : me.points - below.points;
+        return below === undefined ? null : me.points - below.points;
     }
     const line = rows[PROMOTED - 1];
     return line === undefined ? 0 : me.points - line.points;
