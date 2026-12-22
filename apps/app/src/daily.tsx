@@ -34,6 +34,7 @@ import {
     TYPE,
     feedback,
     useYou,
+    overhang,
 } from "./ui.tsx";
 
 /**
@@ -903,6 +904,7 @@ const styles = StyleSheet.create({
     resultTitle: {
         fontFamily: FONT.display900,
         fontSize: 30,
+        ...overhang(30),
         color: COLOR.white,
         letterSpacing: -1,
     },

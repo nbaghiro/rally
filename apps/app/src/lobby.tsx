@@ -2,7 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useNetworkState } from "expo-network";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
 
 import type { Mode } from "@rally/contract/primitives";
 import type { Lobby as LobbyData, ModeStats } from "@rally/contract/profile";
@@ -221,7 +221,7 @@ export function Lobby() {
             </View>
 
             {loading ? (
-                <Skeleton height={210} radius={RADIUS.panel} style={styles.hero} />
+                <Skeleton height={210} radius={RADIUS.panel} style={styles.skeleton} />
             ) : (
                 <Panel tone="you" drift style={styles.hero} testID="lobby-card">
                     <View style={styles.heroTop}>
@@ -242,7 +242,7 @@ export function Lobby() {
                     >
                         {stats ? ratingText(stats) : ""}
                     </Num>
-                    {spark.length > 1 ? <Spark points={spark} /> : null}
+                    {spark.length > SPARK_GAMES ? <Spark points={spark} /> : null}
                     <View style={styles.meta}>
                         {stats?.division ? (
                             <Text style={[styles.chip, styles.chipWhite]}>
@@ -411,20 +411,27 @@ export function Lobby() {
     );
 }
 
+/** Rated games in a mode before the card shows the sparkline; fewer read as noise. */
+const SPARK_GAMES = 5;
+/** The smallest rating range the sparkline spans, so a small swing doesn't fill its height. */
+const SPARK_SPAN = 100;
+
 /** The card's sparkline: your rating over the last rated games in this mode. */
 function Spark({ points }: { points: number[] }) {
     const width = 120;
     const height = 44;
     const low = Math.min(...points);
     const high = Math.max(...points);
-    const span = Math.max(1, high - low);
-    const d = points
-        .map((p, i) => {
-            const x = 2 + (i / (points.length - 1)) * (width - 4);
-            const y = height - 4 - ((p - low) / span) * (height - 8);
-            return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-        })
+    const span = Math.max(SPARK_SPAN, high - low);
+    const floor = (low + high) / 2 - span / 2;
+    const xy = points.map((p, i) => ({
+        x: 4 + (i / (points.length - 1)) * (width - 8),
+        y: height - 4 - ((p - floor) / span) * (height - 8),
+    }));
+    const d = xy
+        .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
         .join(" ");
+    const last = xy[xy.length - 1] as { x: number; y: number };
     return (
         <View
             style={styles.spark}
@@ -440,7 +447,9 @@ function Spark({ points }: { points: number[] }) {
                     strokeLinejoin="round"
                     strokeLinecap="round"
                 />
+                <Circle cx={last.x} cy={last.y} r={4} fill={COLOR.white} />
             </Svg>
+            <Text style={styles.sparkCaption}>{copy.lobby.sparkCaption(points.length - 1)}</Text>
         </View>
     );
 }
@@ -449,11 +458,20 @@ const styles = StyleSheet.create({
     streak: { flexDirection: "row", alignItems: "center", gap: 6 },
     streakText: { fontFamily: FONT.sans700, fontSize: 13, color: COLOR.ink },
     banners: { gap: SPACE.sm, marginHorizontal: 16, marginBottom: SPACE.sm },
-    hero: { marginHorizontal: 16, height: 210, paddingHorizontal: 20, paddingVertical: 18 },
+    hero: { marginHorizontal: 16, minHeight: 210, paddingHorizontal: 20, paddingVertical: 18 },
+    skeleton: { marginHorizontal: 16 },
     heroTop: { flexDirection: "row", justifyContent: "space-between" },
     heroSmall: { fontFamily: FONT.sans600, fontSize: 12.5, color: COLOR.white, opacity: 0.92 },
     heroRating: { marginTop: 14 },
-    spark: { position: "absolute", right: 16, bottom: 50 },
+    // Held from the top so chips that wrap onto a second row grow the card below it.
+    spark: { position: "absolute", right: 16, top: 94, alignItems: "flex-end" },
+    sparkCaption: {
+        fontFamily: FONT.sans600,
+        fontSize: 11,
+        color: COLOR.white,
+        opacity: 0.85,
+        marginTop: 2,
+    },
     meta: { flexDirection: "row", gap: 8, marginTop: 12, flexWrap: "wrap" },
     chip: {
         height: 26,

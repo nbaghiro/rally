@@ -33,6 +33,7 @@ import {
     TYPE,
     feedback,
     useYou,
+    overhang,
 } from "./ui.tsx";
 
 /**
@@ -207,6 +208,12 @@ const styles = StyleSheet.create({
     vs: { alignSelf: "center" },
     vsText: { fontFamily: FONT.display900, fontSize: 48 },
     muted: { color: COLOR.muted },
-    outcome: { fontFamily: FONT.display900, fontSize: 28, color: COLOR.white, letterSpacing: -1 },
+    outcome: {
+        fontFamily: FONT.display900,
+        fontSize: 28,
+        color: COLOR.white,
+        letterSpacing: -1,
+        ...overhang(28),
+    },
     detail: { fontFamily: FONT.sans600, fontSize: 14, color: COLOR.white, opacity: 0.9 },
 });

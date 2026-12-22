@@ -311,7 +311,7 @@ Nothing outside these blocks; `pnpm check:ports` fails on any address or port se
 them. Every dev server uses a strict port and stops rather than moving. Don't restart Docker or
 touch other projects' containers, processes or ports; other builds run on this machine at the
 same time. The names come from `local.yaml`; after changing it, run
-`node ~/Documents/code/dev-proxy/sync.mjs --project duels-tmp`.
+`node ~/Documents/code/dev-proxy/sync.mjs --project rally`.
 
 The iOS simulator is "Shared iPhone 17 Pro" (`79F65AB7-1C89-46C4-8748-BA64272A6136`), shared by
 every project. The Android emulator is the existing `Linework_Pixel`; from inside it this Mac is

@@ -59,6 +59,7 @@ export async function startStack(log: (line: string) => void = () => undefined):
     await database.db.close();
     rmSync(STATE, { recursive: true, force: true });
     mkdirSync(STATE, { recursive: true });
+    mkdirSync(join(ROOT, "apps/worker/public"), { recursive: true });
     // The admin suite seeds its cases into the stack's database, so it needs to find it.
     writeFileSync(STACK_DATABASE, database.url);
     const children: ChildProcess[] = [];

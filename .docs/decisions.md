@@ -939,3 +939,18 @@ confirmation where marked.
 - **Development links ignore Expo's own `__expo_` parameters,** which the development build adds
   to every link and which the dev screen used to report as not understood.
 - **An `idle` bot leaves challenges unanswered,** so a device flow can watch one run out.
+
+## 21 December 2026: the lobby sparkline and the launch QA plan
+
+- **The lobby sparkline** (Naib, 20 December). It hides until 5 rated games in the mode, spans at
+  least 100 rating points so a small swing stays a gentle slope, has the caption "Last N duels"
+  and a dot on the latest point. Before, it scaled to the points' own range, so a 67-point drop
+  over 3 games looked like a crash.
+- **The lobby card grows.** It has a minimum height of 210 rather than a fixed one, so a wrapped
+  chip row isn't cut off.
+- **Italic display text gets room for its overhang.** `overhang()` in `apps/app/src/ui.tsx` pads
+  the right of Kanit italic numbers and headings by 8% of their size, with a matching negative
+  margin so layouts keep their width.
+- **The build's last device QA rounds were skipped.** The open rows from round 3, and Android,
+  which didn't finish it, moved to the launch QA tickets in `launch-qa.md`, which Linear tracks
+  through `scripts/linear-setup.ts`.

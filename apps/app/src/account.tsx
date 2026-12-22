@@ -7,7 +7,7 @@ import { COLOR, FONT } from "@rally/brand/tokens";
 import { copy } from "./copy.ts";
 import { signOut } from "./session.ts";
 import { Text } from "./text.tsx";
-import { Button, Page, RADIUS, SPACE, useYou } from "./ui.tsx";
+import { Button, Page, RADIUS, SPACE, useYou, overhang } from "./ui.tsx";
 
 /** The signed-in account: the username on the orange plate, the email, and Sign out. */
 export function Account({ me }: { me: Me }) {
@@ -41,6 +41,12 @@ const styles = StyleSheet.create({
         padding: SPACE.lg,
         gap: SPACE.xs,
     },
-    handle: { fontFamily: FONT.display900, fontSize: 32, color: COLOR.white, letterSpacing: -0.5 },
+    handle: {
+        fontFamily: FONT.display900,
+        fontSize: 32,
+        color: COLOR.white,
+        letterSpacing: -0.5,
+        ...overhang(32),
+    },
     email: { fontFamily: FONT.sans600, fontSize: 14, color: COLOR.white },
 });

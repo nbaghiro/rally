@@ -22,7 +22,8 @@ describe("calendar", () => {
 
     it("finds offsets, including half hours", () => {
         expect(zoneOffset(at, "Asia/Kolkata")).toBe(5.5 * 3_600_000);
-        expect(zoneOffset(at, "America/Vancouver")).toBe(-8 * 3_600_000);
+        expect(zoneOffset(Date.UTC(2025, 11, 18), "America/Vancouver")).toBe(-8 * 3_600_000);
+        expect(zoneOffset(Date.UTC(2026, 6, 18), "America/Vancouver")).toBe(-7 * 3_600_000);
     });
 
     it("finds where a local date starts, across a clock change", () => {

@@ -30,6 +30,7 @@ import {
     SPACE,
     Stripes,
     TYPE,
+    overhang,
 } from "./ui.tsx";
 
 const t = copy.player;
@@ -334,7 +335,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         marginTop: SPACE.sm,
     },
-    name: { fontFamily: FONT.display900, fontSize: 28, letterSpacing: -1, color: COLOR.ink },
+    name: {
+        fontFamily: FONT.display900,
+        fontSize: 28,
+        letterSpacing: -1,
+        color: COLOR.ink,
+        ...overhang(28),
+    },
     since: { ...TYPE.small, color: COLOR.muted, fontFamily: FONT.sans500 },
     h2h: { marginHorizontal: 16, marginTop: SPACE.lg, padding: SPACE.lg, gap: SPACE.xs },
     h2hRow: { flexDirection: "row", alignItems: "baseline", gap: SPACE.md },

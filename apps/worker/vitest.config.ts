@@ -48,6 +48,7 @@ export default defineConfig({
                 ],
                 test: {
                     name: "workerd",
+                    maxWorkers: 1,
                     include: ["src/**/*.workerd.test.ts"],
                     globalSetup: ["./vitest.objects.ts"],
 

@@ -1,7 +1,7 @@
 # Local hostnames for this repo, served at http://<name>.localhost by ~/Documents/code/dev-proxy.
 # After changing this file, run: node ~/Documents/code/dev-proxy/sync.mjs
-# The project label matches the folder name, which a scoped sync (--project duels-tmp) needs.
-name: duels-tmp
+# The project label matches the folder name, which a scoped sync (--project rally) needs.
+name: rally
 hosts:
   rally: 9500 # marketing site (pnpm site)
   api.rally: 9501 # Worker and Durable Objects (pnpm worker)

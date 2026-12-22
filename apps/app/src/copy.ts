@@ -382,6 +382,7 @@ export const copy = {
         league: (tier: string) => `${tier} league`,
         leagueLabel: (place: number, tier: string) => `${ordinal(place)} in the ${tier} league`,
         leagueWeek: "This week's table",
+        sparkCaption: (games: number) => `Last ${games} duels`,
         streakLabel: (days: number) => `Streak, ${days} ${days === 1 ? "day" : "days"}`,
         challenges: (count: number) =>
             count === 1 ? "You have a challenge waiting." : `You have ${count} challenges waiting.`,

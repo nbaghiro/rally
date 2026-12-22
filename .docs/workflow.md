@@ -55,8 +55,8 @@ delivered to the simulator with `xcrun simctl push` or opened by deep link on An
 Start it from a Claude Code session in this repo:
 
 ```
-Workflow({ scriptPath: "/Users/naib/Documents/code/duels-tmp/.claude/workflows/build-app.js",
-           args: { repo: "/Users/naib/Documents/code/duels-tmp", commit: true } })
+Workflow({ scriptPath: "/Users/naib/Documents/code/rally/.claude/workflows/build-app.js",
+           args: { repo: "/Users/naib/Documents/code/rally", commit: true } })
 ```
 
 - `commit: true` makes it commit after each step with a single-line message and no trailer. It

@@ -8,7 +8,7 @@ import { Motion } from "./motion.tsx";
 import { usePro } from "./purchase.ts";
 import { useSession } from "./session.ts";
 import { Text } from "./text.tsx";
-import { Banner, Button, COLOR, FONT, Panel, SPACE, TYPE } from "./ui.tsx";
+import { Banner, Button, COLOR, FONT, Panel, SPACE, TYPE, overhang } from "./ui.tsx";
 
 /** The store the player pays through, as the subscription copy names it. */
 export function storeName(): string {
@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
     title: {
         fontFamily: FONT.display900,
         fontSize: 26,
+        ...overhang(26),
         letterSpacing: -1,
         lineHeight: 30,
         color: COLOR.white,

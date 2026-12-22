@@ -20,6 +20,7 @@ import {
     Stripes,
     feedback,
     useYou,
+    overhang,
 } from "./ui.tsx";
 
 /**
@@ -305,6 +306,7 @@ const styles = StyleSheet.create({
     number: {
         fontFamily: FONT.display900,
         fontSize: 120,
+        ...overhang(120),
         lineHeight: 128,
         letterSpacing: -4,
         color: COLOR.ink,

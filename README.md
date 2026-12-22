@@ -4,7 +4,7 @@ Rally is a live mental-maths duel app by GalleoApp, Inc. Two players race throug
 questions in Sprint, Reach and Recall, with ghosts when the queue is thin, a daily puzzle, weekly
 leagues, friends and rooms. This repo holds the Expo app (iOS, Android and the web player), the
 Cloudflare Worker with its Durable Objects, the Astro site, the admin console and the shared
-packages. The repo is scaffolded; the plan's milestones build the rest.
+packages. Development uses local stand-ins for external services.
 
 - `.docs/architecture.md`: the folder map, rules, versions, ports and brand.
 - `.docs/plan.md`: the build plan on Cloudflare Durable Objects with Neon Postgres and Neon Auth,
@@ -26,7 +26,9 @@ pnpm dev               # Worker on 9501, site on 9500, admin on 9505, fakes on 9
 pnpm app               # Metro on 9503
 ```
 
-`pnpm check` runs formatting, lint, type checks, unit tests and the ports and env checks.
+`pnpm check` runs formatting, lint, type checks, tests and repository checks.
+Run `pnpm test:db` for database integration tests and `pnpm e2e:api` for multiplayer journeys.
+Build the site, admin console and web player with `pnpm build:assets` before browser tests.
 
 To view the design pages, serve the scratchpad with `pnpm design` and open
 http://127.0.0.1:9516/rally/.

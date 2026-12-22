@@ -54,12 +54,51 @@ export const RADIUS = { sharp: 3, key: 4, tile: 5, card: 6, panel: 8 } as const;
  * Text styles from the design: Kanit italic for display and numbers, Manrope for text and
  * JetBrains Mono for small labels.
  */
+/**
+ * Room for the italic's overhang. Kanit's slanted glyphs reach up to 8% of the size past their
+ * advance, and the tight letter spacing pulls the last one further out, so display text clips on
+ * the right without padding. The negative margin keeps the layout width unchanged.
+ */
+export function overhang(size: number) {
+    return { paddingRight: 0.08 * size, marginRight: -0.08 * size };
+}
+
 export const TYPE = StyleSheet.create({
-    hero: { fontFamily: FONT.display900, fontSize: 92, letterSpacing: -3.7, lineHeight: 96 },
-    display: { fontFamily: FONT.display900, fontSize: 34, letterSpacing: -0.6, lineHeight: 40 },
-    title: { fontFamily: FONT.display900, fontSize: 30, letterSpacing: -1.35, lineHeight: 36 },
-    heading: { fontFamily: FONT.display800, fontSize: 22, letterSpacing: -0.66, lineHeight: 28 },
-    subheading: { fontFamily: FONT.display800, fontSize: 18, letterSpacing: -0.54, lineHeight: 24 },
+    hero: {
+        fontFamily: FONT.display900,
+        fontSize: 92,
+        letterSpacing: -3.7,
+        lineHeight: 96,
+        ...overhang(92),
+    },
+    display: {
+        fontFamily: FONT.display900,
+        fontSize: 34,
+        letterSpacing: -0.6,
+        lineHeight: 40,
+        ...overhang(34),
+    },
+    title: {
+        fontFamily: FONT.display900,
+        fontSize: 30,
+        letterSpacing: -1.35,
+        lineHeight: 36,
+        ...overhang(30),
+    },
+    heading: {
+        fontFamily: FONT.display800,
+        fontSize: 22,
+        letterSpacing: -0.66,
+        lineHeight: 28,
+        ...overhang(22),
+    },
+    subheading: {
+        fontFamily: FONT.display800,
+        fontSize: 18,
+        letterSpacing: -0.54,
+        lineHeight: 24,
+        ...overhang(18),
+    },
     body: { fontFamily: FONT.sans500, fontSize: 15, lineHeight: 22 },
     bodyStrong: { fontFamily: FONT.sans700, fontSize: 15, lineHeight: 22 },
     small: { fontFamily: FONT.sans600, fontSize: 13, lineHeight: 18 },
@@ -281,7 +320,13 @@ export function Num({
             testID={testID}
             style={[
                 styles.num,
-                { fontSize: size, lineHeight: size * 1.05, letterSpacing: -0.04 * size, color },
+                {
+                    fontSize: size,
+                    lineHeight: size * 1.05,
+                    letterSpacing: -0.04 * size,
+                    color,
+                    ...overhang(size),
+                },
                 style,
             ]}
         >
@@ -2032,7 +2077,13 @@ const styles = StyleSheet.create({
     plateTextThem: { paddingLeft: 58, paddingRight: 26 },
     plateSmallRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     plateSmall: { fontFamily: FONT.sans600, fontSize: 12, opacity: 0.85 },
-    plateName: { fontFamily: FONT.display900, fontSize: 34, letterSpacing: -1.36, lineHeight: 36 },
+    plateName: {
+        fontFamily: FONT.display900,
+        fontSize: 34,
+        letterSpacing: -1.36,
+        lineHeight: 36,
+        ...overhang(34),
+    },
     plateDetail: {
         fontFamily: FONT.mono500,
         fontSize: 12,
@@ -2076,6 +2127,7 @@ const styles = StyleSheet.create({
         lineHeight: 54,
         letterSpacing: -1,
         color: COLOR.white,
+        ...overhang(50),
         fontVariant: ["tabular-nums"],
     },
     lanes: { gap: 5, marginTop: 12, marginHorizontal: 18 },
@@ -2123,6 +2175,7 @@ const styles = StyleSheet.create({
         fontSize: 40,
         lineHeight: 48,
         fontVariant: ["tabular-nums"],
+        ...overhang(40),
     },
     answerTextLarge: { fontSize: 50, lineHeight: 58 },
     caret: { width: 3, height: 32, transform: [{ skewX: "-12deg" }] },

@@ -69,6 +69,7 @@ import {
     TYPE,
     feedback,
     useYou,
+    overhang,
 } from "./ui.tsx";
 
 /**
@@ -1120,6 +1121,7 @@ const styles = StyleSheet.create({
     expr: {
         fontFamily: FONT.display800,
         fontSize: 64,
+        ...overhang(64),
         lineHeight: 70,
         letterSpacing: -1.9,
         color: COLOR.ink,
@@ -1138,6 +1140,7 @@ const styles = StyleSheet.create({
     flash: {
         fontFamily: FONT.display900,
         fontSize: 120,
+        ...overhang(120),
         lineHeight: 128,
         letterSpacing: -4,
         color: COLOR.ink,

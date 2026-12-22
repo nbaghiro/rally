@@ -8,7 +8,7 @@ import { copy } from "./copy.ts";
 import { rememberNext, SITE } from "./deep-link.ts";
 import { useSession } from "./session.ts";
 import { Text } from "./text.tsx";
-import { Button, COLOR, FONT, Label, Panel, Screen, SPACE, TYPE, useYou } from "./ui.tsx";
+import { Button, COLOR, FONT, Label, Panel, Screen, SPACE, TYPE, useYou, overhang } from "./ui.tsx";
 
 /**
  * Save your rating (product.md 1.3 and 1.4): what a guest keeps by making an account, and the way
@@ -132,6 +132,7 @@ const styles = StyleSheet.create({
     title: {
         fontFamily: FONT.display900,
         fontSize: 34,
+        ...overhang(34),
         lineHeight: 38,
         letterSpacing: -1.2,
         color: COLOR.white,

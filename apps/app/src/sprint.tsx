@@ -10,7 +10,17 @@ import { secondsText, sprintTarget, type MatchView } from "./match.ts";
 import { Motion } from "./motion.tsx";
 import { usePrefs } from "./prefs.ts";
 import { Text } from "./text.tsx";
-import { AnswerField, COLOR, ComboPill, FONT, Keypad, Lanes, SPACE, feedback } from "./ui.tsx";
+import {
+    AnswerField,
+    COLOR,
+    ComboPill,
+    FONT,
+    Keypad,
+    Lanes,
+    SPACE,
+    feedback,
+    overhang,
+} from "./ui.tsx";
 
 /**
  * Sprint (product.md 2.4): both lanes of slanted bars, the combo pill and your last answer, the
@@ -234,6 +244,7 @@ const styles = StyleSheet.create({
     expr: {
         fontFamily: FONT.display800,
         fontSize: 64,
+        ...overhang(64),
         lineHeight: 70,
         letterSpacing: -1.9,
         color: COLOR.ink,

@@ -27,6 +27,7 @@ import {
     Tag,
     TYPE,
     useYou,
+    overhang,
 } from "./ui.tsx";
 
 const t = copy.subscription;
@@ -467,7 +468,13 @@ const styles = StyleSheet.create({
     note: { ...TYPE.small, color: COLOR.muted },
     section: { gap: SPACE.md },
     status: { padding: SPACE.lg, gap: SPACE.xs, minHeight: 130 },
-    statusName: { fontFamily: FONT.display900, fontSize: 30, letterSpacing: -1.2, lineHeight: 34 },
+    statusName: {
+        fontFamily: FONT.display900,
+        fontSize: 30,
+        letterSpacing: -1.2,
+        lineHeight: 34,
+        ...overhang(30),
+    },
     statusTitle: { ...TYPE.bodyStrong, marginTop: SPACE.xs },
     statusLine: { ...TYPE.body },
     features: { gap: SPACE.sm },

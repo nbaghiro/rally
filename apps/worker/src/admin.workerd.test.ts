@@ -436,11 +436,19 @@ describe("players, Pro and operations", () => {
         expect(pro).toMatchObject({ pro: true, status: "active", product: "rally_pro_grant" });
     });
 
-    it("schedules and swaps the daily, reports queue health and sets config", async () => {
+    it("schedules and swaps the daily, reports queue health and sets config", async ({
+        onTestFinished,
+    }) => {
         const admin = await staffer("admin");
         const schedule = await json(await as(admin, "GET", "/v1/admin/puzzles"), Schedule);
         expect(schedule.days).toHaveLength(60);
         const day = addDays(utcDate(Date.now()), 40);
+        onTestFinished(async () => {
+            await database(env).query({
+                text: "delete from puzzles where day = $1::date",
+                values: [day],
+            });
+        });
         const other = dailyPuzzle(1, addDays(day, 400));
         const swap = {
             tiles: other.tiles,

@@ -595,24 +595,24 @@ const unpassed = (rows) =>
       .map((p) => ({ surface: id, name, platform: p })),
   )
 
-const runGate = async (label) =>
-  (
-    await parallel(
-      [
-        ['site, web player, admin and store', 'pnpm e2e:site, pnpm e2e:web, pnpm e2e:admin and pnpm e2e:store'],
-        ['api, rules, objects and db', 'pnpm check, pnpm test:db, pnpm e2e:api and pnpm check:coverage'],
-        ['ios', 'pnpm e2e:ios'],
-        ['android', 'pnpm e2e:android'],
-      ].map(([what, cmd]) => () =>
-        agent(
-          `${BASE}\n\n## Your task: QA run (${label}${TRY}) for ${what}\n\nYou are QA, not a developer: don't edit any file. Make sure the services the suite needs are running (compose, wrangler dev with stand-ins, fakes, bots control, Metro, the simulator or emulator), then run ${cmd}. Maestro runs must not overlap with any other Maestro run on this machine: if one is active, wait for it (up to 60 minutes; if the device is still busy, mark those rows "not run" with the reason, which is no verdict on the app). Report one row per test-plan.md row for your platform(s), and for every v1 surface below that your platform must cover, one row with kind "e2e" and surface set to its id: pass, fail (with the error and likely cause), missing (no tagged e2e test exists for it), not run, or manual (only for rows test-plan.md marks manual). Use kind unit, objects or db for those test layers. Also open the screenshots the suite wrote and fail any screen that is visibly broken (clipped, overlapping, unreadable, placeholder text, wrong colours, type or animation against the Rally scratchpad).\n\nRequired e2e platforms per v1 surface:\n${SURFACE_TABLE}`,
-          { label: `QA ${label}: ${what}`, phase: 'QA gate', schema: QA },
-        ),
-      ),
+// iOS and Android run one after the other so only one device is busy at a time.
+const runGate = async (label) => {
+  const one = ([what, cmd]) =>
+    agent(
+      `${BASE}\n\n## Your task: QA run (${label}${TRY}) for ${what}\n\nYou are QA, not a developer: don't edit any file. Make sure the services the suite needs are running (compose, wrangler dev with stand-ins, fakes, bots control, Metro, the simulator or emulator), then run ${cmd}. Maestro runs must not overlap with any other Maestro run on this machine: if one is active, wait for it (up to 60 minutes; if the device is still busy, mark those rows "not run" with the reason, which is no verdict on the app). Report one row per test-plan.md row for your platform(s), and for every v1 surface below that your platform must cover, one row with kind "e2e" and surface set to its id: pass, fail (with the error and likely cause), missing (no tagged e2e test exists for it), not run, or manual (only for rows test-plan.md marks manual). Use kind unit, objects or db for those test layers. Also open the screenshots the suite wrote and fail any screen that is visibly broken (clipped, overlapping, unreadable, placeholder text, wrong colours, type or animation against the Rally scratchpad).\n\nRequired e2e platforms per v1 surface:\n${SURFACE_TABLE}`,
+      { label: `QA ${label}: ${what}`, phase: 'QA gate', schema: QA },
     )
-  )
-    .filter(Boolean)
-    .flatMap((r) => r.rows)
+  const [web, api, devices] = await parallel([
+    () => one(['site, web player, admin and store', 'pnpm e2e:site, pnpm e2e:web, pnpm e2e:admin and pnpm e2e:store']),
+    () => one(['api, rules, objects and db', 'pnpm check, pnpm test:db, pnpm e2e:api and pnpm check:coverage']),
+    async () => {
+      const ios = await one(['ios', 'pnpm e2e:ios']).catch(() => null)
+      const android = await one(['android', 'pnpm e2e:android']).catch(() => null)
+      return [ios, android]
+    },
+  ])
+  return [web, api, ...(devices || [])].filter(Boolean).flatMap((r) => r.rows)
+}
 
 let gateRows = []
 const qaLoop = async (label, rounds) => {

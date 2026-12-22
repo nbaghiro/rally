@@ -22,6 +22,7 @@ import {
     Stripes,
     TYPE,
     useYou,
+    overhang,
 } from "./ui.tsx";
 
 /** A Sprint ghost duel, unrated, marked as the player's first for the keypad hint. */
@@ -186,6 +187,7 @@ const styles = StyleSheet.create({
     title: {
         fontFamily: FONT.display900,
         fontSize: 44,
+        ...overhang(44),
         lineHeight: 46,
         letterSpacing: -1.9,
         color: COLOR.ink,
